@@ -2,7 +2,8 @@
 
 Squished Battler is a portrait 9:16 auto-battler for Android / Google Play. Fruits and veggies run for the
 top of the arena while a black ant army tries to eat them; every kill leaves juice on the floor.
-This repo holds all the art made so far and the Python tools that built it. The game itself is not coded yet.
+This repo holds all the art made so far, the Python tools that built it and a first battle test in Godot
+(see "Battle test"). The rest of the game is not coded yet.
 
 ## Working with Artem
 
@@ -124,6 +125,25 @@ working folder at `/home/claude/` (assets in `/home/claude/squished_assets`), so
   escaped counter, timer), banners (round won or lost, victory, defeat) and a Play Again button.
 - Feel: screen shake, hit-stop and squishy, satisfying kills. Sounds come later.
 
+## Battle test
+
+Godot 4.7, `project.godot` at the repo root so the art is used straight from `squished_assets/`; the code is in
+`game/`. `.gdignore` files keep Godot from importing the work folders; `.godot/` and `*.import` are not committed
+(the `[importer_defaults]` in `project.godot` turn mipmaps on for every texture, since the art is drawn ~5x bigger
+than it is shown).
+
+- One round on layout 8: fruits in the bottom rows, ants in the top rows, test armies from `game/config.gd`
+  (all gameplay numbers are there; most are guesses). No draft, hearts, AK or unit skills yet.
+- Fruits path-find to the top edge (around boxes, water and ant holes, over bridges). Inside bushes they are
+  hidden from ants and drawn faded (stand-in until bushes are separate sprites).
+- Ants chase the nearest fruit they can see, use linked ant holes when quicker (1 s inside, 3 s cooldown per
+  pair), go to where a fruit was last seen when it hides, and wander otherwise. Units walk through each other.
+- Eating: the ant grabs the fruit, which stops; the fruit's eaten strip and the ant's bite loop play together
+  at 12 fps x (ant `eat` / fruit `hp`), so a cherry takes longer than a grape. The ant steps in to each new
+  bite mark using `game/data/unit_meta.json` (made by `python3 scripts/godot_unit_meta.py`). The death splash
+  starts on frame 29. The bitten stills are not used yet (nothing interrupts eating).
+- Headless check: `godot --headless --path . --fixed-fps 60 --quit-after 2500` prints the round result.
+
 ## What's missing
 
 - The AK kit, effects, fruit bits, cards and HUD kit only exist as 768-px Gemini previews in
@@ -147,6 +167,7 @@ working folder at `/home/claude/` (assets in `/home/claude/squished_assets`), so
 | `squished_assets/map_layout8/` | The current map |
 | `squished_assets/previews/` | Gemini previews of every sheet (characters, map, AK kit, effects, cards, HUD) |
 | `scripts/` | Python tools: map engine, water, bridges, ant holes, rigs, splash generator |
+| `project.godot`, `game/` | The Godot battle test: `config.gd` (all numbers), `battle.gd`, `fruit.gd`, `ant.gd`, `arena.gd` |
 
 Artem's full design doc (Game Guide) is at https://claude.ai/artifact/DMFubKZovq1q8h649TNehi. It's private, so ask
 him if you need something from it.

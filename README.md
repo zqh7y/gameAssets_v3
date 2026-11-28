@@ -22,6 +22,18 @@ Notes for Claude Code (rules, units, animation specs, map format, tech plan): [C
 | `squished_assets/map_v3/` | Layout 1 (13 x 23), the first approved map |
 | `squished_assets/map_layout2` … `map_layout8` | The map versions, ending with the current 18 x 32 map |
 | `scripts/` | The tools that built everything (map engine, rigs, splash generator) |
+| `game/`, `project.godot` | The Godot battle test (see below) |
+
+## Battle test (Godot)
+
+Fruits and veggies start in the bottom rows of layout 8, the ants at the top, and one round plays itself.
+
+1. Install **Godot 4.7** (the standard version, not .NET) from godotengine.org.
+2. In Godot: **Import**, pick `project.godot` in this folder, then **Import & Edit**. The first time it
+   imports the art, which takes a minute or two.
+3. Press **F5** (or the Play button). After the round, click to play again. Press **R** to restart any time.
+
+Every gameplay number (armies, speeds, how long eating takes, round time) is in `game/config.gd`.
 
 Handy previews in `squished_assets/`: `brawlers_walking.gif`, `ants_eating_fruits.gif`, `death_splashes_all.png`.
 `squished_animations.zip` and `walk_animations.zip` are zipped copies of the export folders.
