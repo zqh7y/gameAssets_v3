@@ -1,0 +1,82 @@
+[
+ {
+  "k": 0,
+  "file": "squished_assets/parts/grape_tomato_00.png",
+  "x": 722,
+  "y": 54,
+  "w": 248,
+  "h": 314
+ },
+ {
+  "k": 1,
+  "file": "squished_assets/parts/grape_tomato_01.png",
+  "x": 429,
+  "y": 56,
+  "w": 215,
+  "h": 313
+ },
+ {
+  "k": 2,
+  "file": "squished_assets/parts/grape_tomato_02.png",
+  "x": 866,
+  "y": 363,
+  "w": 201,
+  "h": 208
+ },
+ {
+  "k": 3,
+  "file": "squished_assets/parts/grape_tomato_03.png",
+  "x": 1101,
+  "y": 363,
+  "w": 202,
+  "h": 207
+ },
+ {
+  "k": 4,
+  "file": "squished_assets/parts/grape_tomato_04.png",
+  "x": 74,
+  "y": 377,
+  "w": 194,
+  "h": 193
+ },
+ {
+  "k": 5,
+  "file": "squished_assets/parts/grape_tomato_05.png",
+  "x": 314,
+  "y": 377,
+  "w": 194,
+  "h": 193
+ },
+ {
+  "k": 6,
+  "file": "squished_assets/parts/grape_tomato_06.png",
+  "x": 922,
+  "y": 586,
+  "w": 71,
+  "h": 145
+ },
+ {
+  "k": 7,
+  "file": "squished_assets/parts/grape_tomato_07.png",
+  "x": 1183,
+  "y": 586,
+  "w": 69,
+  "h": 145
+ },
+ {
+  "k": 8,
+  "file": "squished_assets/parts/grape_tomato_08.png",
+  "x": 149,
+  "y": 587,
+  "w": 69,
+  "h": 143
+ },
+ {
+  "k": 9,
+  "file": "squished_assets/parts/grape_tomato_09.png",
+  "x": 392,
+  "y": 589,
+  "w": 70,
+  "h": 140
+ }
+]

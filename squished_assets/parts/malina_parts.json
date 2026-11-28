@@ -1,0 +1,82 @@
+[
+ {
+  "k": 0,
+  "file": "squished_assets/parts/malina_00.png",
+  "x": 324,
+  "y": 45,
+  "w": 229,
+  "h": 297
+ },
+ {
+  "k": 1,
+  "file": "squished_assets/parts/malina_01.png",
+  "x": 849,
+  "y": 115,
+  "w": 168,
+  "h": 218
+ },
+ {
+  "k": 2,
+  "file": "squished_assets/parts/malina_02.png",
+  "x": 443,
+  "y": 318,
+  "w": 173,
+  "h": 191
+ },
+ {
+  "k": 3,
+  "file": "squished_assets/parts/malina_03.png",
+  "x": 206,
+  "y": 319,
+  "w": 172,
+  "h": 191
+ },
+ {
+  "k": 4,
+  "file": "squished_assets/parts/malina_04.png",
+  "x": 1045,
+  "y": 386,
+  "w": 67,
+  "h": 117
+ },
+ {
+  "k": 5,
+  "file": "squished_assets/parts/malina_05.png",
+  "x": 799,
+  "y": 388,
+  "w": 65,
+  "h": 117
+ },
+ {
+  "k": 6,
+  "file": "squished_assets/parts/malina_06.png",
+  "x": 214,
+  "y": 515,
+  "w": 156,
+  "h": 167
+ },
+ {
+  "k": 7,
+  "file": "squished_assets/parts/malina_07.png",
+  "x": 452,
+  "y": 515,
+  "w": 156,
+  "h": 165
+ },
+ {
+  "k": 8,
+  "file": "squished_assets/parts/malina_08.png",
+  "x": 1052,
+  "y": 582,
+  "w": 61,
+  "h": 107
+ },
+ {
+  "k": 9,
+  "file": "squished_assets/parts/malina_09.png",
+  "x": 801,
+  "y": 583,
+  "w": 62,
+  "h": 106
+ }
+]

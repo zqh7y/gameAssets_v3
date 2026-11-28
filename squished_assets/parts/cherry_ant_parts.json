@@ -1,0 +1,74 @@
+[
+ {
+  "k": 0,
+  "file": "squished_assets/parts/cherry_ant_00.png",
+  "x": 441,
+  "y": 17,
+  "w": 197,
+  "h": 310
+ },
+ {
+  "k": 1,
+  "file": "squished_assets/parts/cherry_ant_01.png",
+  "x": 721,
+  "y": 109,
+  "w": 259,
+  "h": 212
+ },
+ {
+  "k": 2,
+  "file": "squished_assets/parts/cherry_ant_02.png",
+  "x": 486,
+  "y": 321,
+  "w": 185,
+  "h": 227
+ },
+ {
+  "k": 3,
+  "file": "squished_assets/parts/cherry_ant_03.png",
+  "x": 217,
+  "y": 322,
+  "w": 184,
+  "h": 226
+ },
+ {
+  "k": 4,
+  "file": "squished_assets/parts/cherry_ant_04.png",
+  "x": 817,
+  "y": 393,
+  "w": 63,
+  "h": 137
+ },
+ {
+  "k": 5,
+  "file": "squished_assets/parts/cherry_ant_05.png",
+  "x": 1044,
+  "y": 399,
+  "w": 69,
+  "h": 125
+ },
+ {
+  "k": 6,
+  "file": "squished_assets/parts/cherry_ant_06.png",
+  "x": 135,
+  "y": 538,
+  "w": 271,
+  "h": 211
+ },
+ {
+  "k": 7,
+  "file": "squished_assets/parts/cherry_ant_07.png",
+  "x": 566,
+  "y": 538,
+  "w": 270,
+  "h": 208
+ },
+ {
+  "k": 8,
+  "file": "squished_assets/parts/cherry_ant_08.png",
+  "x": 989,
+  "y": 543,
+  "w": 276,
+  "h": 206
+ }
+]

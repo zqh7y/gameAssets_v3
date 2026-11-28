@@ -1,0 +1,82 @@
+[
+ {
+  "k": 0,
+  "file": "squished_assets/parts/avocado_00.png",
+  "x": 402,
+  "y": 15,
+  "w": 254,
+  "h": 358
+ },
+ {
+  "k": 1,
+  "file": "squished_assets/parts/avocado_01.png",
+  "x": 763,
+  "y": 133,
+  "w": 155,
+  "h": 149
+ },
+ {
+  "k": 2,
+  "file": "squished_assets/parts/avocado_02.png",
+  "x": 40,
+  "y": 379,
+  "w": 246,
+  "h": 294
+ },
+ {
+  "k": 3,
+  "file": "squished_assets/parts/avocado_03.png",
+  "x": 285,
+  "y": 379,
+  "w": 246,
+  "h": 359
+ },
+ {
+  "k": 4,
+  "file": "squished_assets/parts/avocado_04.png",
+  "x": 886,
+  "y": 395,
+  "w": 162,
+  "h": 155
+ },
+ {
+  "k": 5,
+  "file": "squished_assets/parts/avocado_05.png",
+  "x": 1129,
+  "y": 399,
+  "w": 150,
+  "h": 144
+ },
+ {
+  "k": 6,
+  "file": "squished_assets/parts/avocado_06.png",
+  "x": 897,
+  "y": 564,
+  "w": 162,
+  "h": 155
+ },
+ {
+  "k": 7,
+  "file": "squished_assets/parts/avocado_07.png",
+  "x": 1136,
+  "y": 568,
+  "w": 149,
+  "h": 143
+ },
+ {
+  "k": 8,
+  "file": "squished_assets/parts/avocado_08.png",
+  "x": 536,
+  "y": 595,
+  "w": 68,
+  "h": 142
+ },
+ {
+  "k": 9,
+  "file": "squished_assets/parts/avocado_09.png",
+  "x": 671,
+  "y": 596,
+  "w": 69,
+  "h": 141
+ }
+]

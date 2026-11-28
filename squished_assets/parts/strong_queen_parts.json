@@ -1,0 +1,50 @@
+[
+ {
+  "k": 0,
+  "file": "squished_assets/parts/strong_queen_00.png",
+  "x": 927,
+  "y": 27,
+  "w": 423,
+  "h": 310
+ },
+ {
+  "k": 1,
+  "file": "squished_assets/parts/strong_queen_01.png",
+  "x": 41,
+  "y": 29,
+  "w": 421,
+  "h": 309
+ },
+ {
+  "k": 2,
+  "file": "squished_assets/parts/strong_queen_02.png",
+  "x": 502,
+  "y": 29,
+  "w": 420,
+  "h": 304
+ },
+ {
+  "k": 3,
+  "file": "squished_assets/parts/strong_queen_03.png",
+  "x": 35,
+  "y": 414,
+  "w": 454,
+  "h": 316
+ },
+ {
+  "k": 4,
+  "file": "squished_assets/parts/strong_queen_04.png",
+  "x": 486,
+  "y": 417,
+  "w": 454,
+  "h": 315
+ },
+ {
+  "k": 5,
+  "file": "squished_assets/parts/strong_queen_05.png",
+  "x": 916,
+  "y": 427,
+  "w": 437,
+  "h": 305
+ }
+]

@@ -1,0 +1,25 @@
+{
+ "pairs": [
+  [
+   [
+    10,
+    1
+   ],
+   [
+    18,
+    16
+   ]
+  ],
+  [
+   [
+    10,
+    16
+   ],
+   [
+    18,
+    1
+   ]
+  ]
+ ],
+ "note": "ant holes as [row, col]; an ant that walks into one hole pops out of its partner"
+}

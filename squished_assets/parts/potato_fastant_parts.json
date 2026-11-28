@@ -1,0 +1,74 @@
+[
+ {
+  "k": 0,
+  "file": "squished_assets/parts/potato_fastant_00.png",
+  "x": 414,
+  "y": 20,
+  "w": 241,
+  "h": 353
+ },
+ {
+  "k": 1,
+  "file": "squished_assets/parts/potato_fastant_01.png",
+  "x": 745,
+  "y": 103,
+  "w": 314,
+  "h": 231
+ },
+ {
+  "k": 2,
+  "file": "squished_assets/parts/potato_fastant_02.png",
+  "x": 774,
+  "y": 375,
+  "w": 261,
+  "h": 190
+ },
+ {
+  "k": 3,
+  "file": "squished_assets/parts/potato_fastant_03.png",
+  "x": 1058,
+  "y": 375,
+  "w": 263,
+  "h": 186
+ },
+ {
+  "k": 4,
+  "file": "squished_assets/parts/potato_fastant_04.png",
+  "x": 293,
+  "y": 378,
+  "w": 237,
+  "h": 295
+ },
+ {
+  "k": 5,
+  "file": "squished_assets/parts/potato_fastant_05.png",
+  "x": 53,
+  "y": 379,
+  "w": 237,
+  "h": 294
+ },
+ {
+  "k": 6,
+  "file": "squished_assets/parts/potato_fastant_06.png",
+  "x": 906,
+  "y": 556,
+  "w": 263,
+  "h": 185
+ },
+ {
+  "k": 7,
+  "file": "squished_assets/parts/potato_fastant_07.png",
+  "x": 536,
+  "y": 594,
+  "w": 70,
+  "h": 143
+ },
+ {
+  "k": 8,
+  "file": "squished_assets/parts/potato_fastant_08.png",
+  "x": 671,
+  "y": 595,
+  "w": 69,
+  "h": 144
+ }
+]
