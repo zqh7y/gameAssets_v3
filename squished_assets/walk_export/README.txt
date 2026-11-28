@@ -1,4 +1,4 @@
-Squished Battler - walk animations
+Fruits, veggies and ants - walk animations
 
 Each file is one horizontal strip of equal-size frames on a transparent background.
 Frame width = image width / frames. Play the frames left to right in a loop.

@@ -1,4 +1,4 @@
-Squished Battler - animations
+Fruits, veggies and ants - animations
 
 Each file is one horizontal strip of equal-size frames on a transparent background.
 Frame width = image width / frames. Play the frames left to right.
@@ -16,7 +16,6 @@ bites from the right.
 EATEN (fruits, play once, 32 frames at 12 fps): one ant eating the fruit. Scared and trembling,
 a bite with a flinch on frames 4, 12 and 20, then the rest is swallowed (frames 28-30) and
 frame 31 is empty. It lines up with 4 loops of an ant's BITE animation started together.
-The death splash starts on frame 29 (see DEATH SPLASHES below).
 
 Fruit frames: the fruit stands on a line 30 px above the bottom edge, centred left-right.
 
@@ -53,35 +52,3 @@ tomato_eaten.png | 32 | 479 x 379 | 12
 potato_eaten.png | 32 | 466 x 417 | 12
 avocado_eaten.png | 32 | 491 x 437 | 12
 avocado_pit_eaten.png | 32 | 303 x 194 | 12
-
-DEATH SPLASHES (folder death_splashes): the colour a unit leaves on the floor when it dies.
-Smooth round juice splash in the flat brush style: a round middle, chunky rounded fingers (some
-with a round drop at the tip), soft waves on the edge, a few drops around it, one flat colour.
-Every unit has 8 different splashes, so the floor never repeats the same mark:
-  {unit}_splash_{0..7}.png       the finished splash (stays on the floor).
-  {unit}_splash_{0..7}_anim.png  14-frame strip at 24 fps: a bright pop in the middle, the fingers
-                                 shoot out and settle, the drops fly out as teardrops and land,
-                                 a small bounce; the last frame is the finished splash.
-Every time a unit dies: pick one of its 8 splashes at random, turn it to a random angle (0-360),
-mirror it half of the time and scale it 0.9-1.1. That way no two splashes ever look the same.
-Draw splashes on the floor layer: under bushes, boxes and every character. Start the animation
-when a fruit is almost swallowed (frame 29 of its EATEN strip) or when an ant dies, centred on
-the spot where it stood, then keep the finished splash on the floor.
-Colours: cherry red, grape purple, malina and mini malina pink, tomato orange-red, potato golden
-yellow, avocado green, avocado pit brown, all ants dark grey. Small units leave smaller splashes.
-Every file is square and the splash is centred in it; sizes differ a little between the 8 shapes.
-_preview_all_splashes.png shows all 96 on the dirt floor.
-
-splash files | frame size of splash 0 / 1 / ... / 7 (px, square; the _anim strip is 14 frames wide)
-cherry_splash_0..7.png | 355 / 415 / 362 / 434 / 433 / 416 / 438 / 423
-grape_splash_0..7.png | 452 / 369 / 407 / 419 / 375 / 425 / 408 / 403
-malina_splash_0..7.png | 426 / 439 / 432 / 417 / 410 / 390 / 379 / 436
-malina_mini_splash_0..7.png | 303 / 307 / 273 / 303 / 335 / 306 / 276 / 296
-tomato_splash_0..7.png | 457 / 373 / 439 / 475 / 376 / 387 / 469 / 425
-potato_splash_0..7.png | 385 / 459 / 491 / 473 / 473 / 480 / 460 / 449
-avocado_splash_0..7.png | 501 / 445 / 426 / 371 / 481 / 420 / 475 / 485
-avocado_pit_splash_0..7.png | 264 / 243 / 264 / 311 / 271 / 278 / 234 / 256
-ant_small_splash_0..7.png | 386 / 401 / 345 / 321 / 405 / 373 / 381 / 345
-ant_fast_splash_0..7.png | 379 / 359 / 374 / 370 / 316 / 427 / 383 / 369
-ant_strong_splash_0..7.png | 497 / 473 / 459 / 354 / 500 / 534 / 502 / 448
-ant_queen_splash_0..7.png | 511 / 591 / 534 / 495 / 515 / 486 / 485 / 466
