@@ -18,7 +18,7 @@ Notes for Claude Code (rules, units, animation specs, map format, tech plan): [C
 | `squished_assets/anim_export/` | Game-ready strips with a README (frame sizes, frame counts, fps) |
 | `squished_assets/marks/` | Death splashes: 8 shapes per unit, each with a 14-frame pop animation |
 | `squished_assets/bush_set/` | The hedge drawing every bush is cut from, and the dirt floor |
-| `squished_assets/previews/` | First previews of every Gemini sheet (characters, map, effects, UI) |
+| `squished_assets/previews/` | First Gemini previews of the character sheets, fruit bits and the HUD kit |
 | `squished_assets/map_v3/` | Layout 1 (13 x 23), the first approved map |
 | `squished_assets/map_layout2` … `map_layout8` | The map versions, ending with the current 18 x 32 map |
 | `scripts/` | The tools that built everything (map engine, rigs, splash generator) |

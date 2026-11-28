@@ -146,8 +146,9 @@ than it is shown).
 
 ## What's missing
 
-- The AK kit, effects, fruit bits, cards and HUD kit only exist as 768-px Gemini previews in
-  `squished_assets/previews/`. They need full-size versions and cut-outs.
+- The AK kit, effects and cards have no art yet (Artem deleted their first Gemini previews).
+- Fruit bits and the HUD kit only exist as 768-px Gemini previews in `squished_assets/previews/`. They need
+  full-size versions and cut-outs.
 - Armed fruits still have to be put together from the AK kit, the hands and the bodies.
 - Effect animations: malina splitting, the avocado pit popping out, the tomato and potato puddles, queen eggs
   hatching, a box breaking, the ant hole teleport, muzzle flash and bullets, dust, hit stars, a sparkle when a
@@ -165,7 +166,7 @@ than it is shown).
 | `squished_assets/parts/`, `fullres/` | Cut-out character parts and the full-size Gemini sheets |
 | `squished_assets/bush_set/` | The hedge drawing all bushes are cut from, and the dirt floor |
 | `squished_assets/map_layout8/` | The current map |
-| `squished_assets/previews/` | Gemini previews of every sheet (characters, map, AK kit, effects, cards, HUD) |
+| `squished_assets/previews/` | Gemini previews: the character sheets, fruit bits and the HUD kit |
 | `scripts/` | Python tools: map engine, water, bridges, ant holes, rigs, splash generator |
 | `project.godot`, `game/` | The Godot battle test: `config.gd` (all numbers), `battle.gd`, `fruit.gd`, `ant.gd`, `arena.gd` |
 
