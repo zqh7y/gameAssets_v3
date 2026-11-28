@@ -6,6 +6,8 @@ All art was drawn with Gemini and then cut out, animated and put together with t
 
 Author: Artem (zzqxck)
 
+Notes for Claude Code (rules, units, animation specs, map format, tech plan): [CLAUDE.md](CLAUDE.md)
+
 ## Folders
 
 | Folder | What's in it |
