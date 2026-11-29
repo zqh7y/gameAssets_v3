@@ -2,7 +2,7 @@ Squished Battler - the main screen UI (v2, Nov 29 2026)
 
 The game's main screen, laid out like Legend of Slime (Artem's ask): the fight on top, upgrades at the bottom.
 Portrait 1080 x 1920. main_screen_mockup.png shows how it should look; layout.json has the x, y, width, height of
-every piece in it (px on the 1080 x 1920 screen) and the unit sizes. All UI art is from Gemini (gemini/ has the 9
+every piece in it (px on the 1080 x 1920 screen) and the unit sizes. All UI art is from Gemini (gemini/ has the 10
 full sheets) in the game's style; nothing in it has text: all text is drawn in code with Lilita One
 (squished_assets/ui/stage_banner/fonts/lilita-one-latin-400-normal.woff).
 Made by scripts/main_screen_mockup.py.
@@ -42,8 +42,8 @@ PIECES (sizes are the art's own pixels)
   buttons/button_grey.png         348 x 153  the same button when you can't pay
   buttons/skill_slot_empty.png, skill_slot_locked.png, skill_slot_add.png   228 x 224 (100 px on screen)
   buttons/button_auto.png         207 x 216  the round gear button ("AUTO" written over its bottom edge)
-  icons/coin.png (coins: a gold cherry coin with a bite out of it), sugar_cube.png (sugar cubes, the rare money: a
-        blue crystal sugar cube); flat like the rest (gemini/sheet9; the other 4 options are in
+  icons/coin.png (coins: a tilted gold coin with a $ sign, gemini/sheet10), sugar_cube.png (sugar cubes, the gems,
+        the rare money: a pink sugar crystal, gemini/sheet9); flat like the rest (the other options are in
         unused/ui/money_icon_options/, the painted ones in unused/ui/main_screen_painted_money/)
   icons/stat_damage, stat_hp, stat_hp_regen, stat_fire_rate, stat_crit_chance, stat_crit_damage .png
         the upgrade icons, flat sticker style (thick dark outline, flat colours, one small highlight), no circle

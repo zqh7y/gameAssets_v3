@@ -34,8 +34,8 @@ layout.json give every piece, size, position, text style and how it behaves.
 - **Bottom (y 692 to the end), the upgrades:** a wooden tray with 6 upgrade cards (Damage, Health, Health Regen,
   Fire Rate, Crit Chance, Crit Damage), each with its flat cartoon icon (thick outline, no circle behind it), level, name, value and a
   green Upgrade button showing its price in coins (grey when you can't pay). No tab bar (Artem: "no nav bar at all").
-- **Money:** coins from popped enemies (icon: a gold cherry coin with a bite out of it); sugar cubes are the rare
-  money (icon: a blue crystal sugar cube; the quest note that gave them was removed, Artem decides what gives them now).
+- **Money:** coins from popped enemies (icon: a gold coin with a $ sign); sugar cubes ("gems") are the rare
+  money (icon: a pink sugar crystal; the quest note that gave them was removed, Artem decides what gives them now).
 - **The hero:** only the cherry for now (Artem: "we are not using them now" about the other fruits).
 - **Enemies:** small ant, fast ant, mouse, butterfly. The strong ant and the queen were dropped; their files are in
   `squished_assets/unused/` (same folders), so they can come back.
