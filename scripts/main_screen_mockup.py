@@ -30,8 +30,9 @@ GROUND = KA.lay['ground_y'] * KS            # 524: everyone stands here
 FIGHT_H = int(round(GROUND + 34))           # the fight ends just under the counter top (the "green line")
 BAND_H = 140
 BAND_RGB = (122, 78, 44, 255)               # the skill band: one warm wood-brown colour
-BOARD_Y = FIGHT_H + BAND_H - 10
-CARD_H, CARD_X, CARD_PAD = 176, 40, 46        # 6 cards spread evenly down the board
+BOARD_Y = FIGHT_H + BAND_H - 6
+BOARD_M, BOARD_K = 100, 0.85                   # the board's 9-slice: 100 px corners in the art, drawn at 0.85
+CARD_H, CARD_X, CARD_PAD = 168, 66, 66        # 6 cards spread evenly inside the board's rim
 INK = (26, 26, 26, 255)
 WHITE = (255, 255, 255, 255)
 BROWN = (122, 74, 42, 255)                  # labels on cream
@@ -181,7 +182,7 @@ def skill_band(screen):
 
 def upgrades(screen):
     d = ImageDraw.Draw(screen)
-    board = nine_slice(art('panels/bottom_panel_board.png'), W, H - BOARD_Y, 70)
+    board = nine_slice(art('panels/bottom_panel_board.png'), W, H - BOARD_Y, BOARD_M, BOARD_K)
     place(screen, board, 0, BOARD_Y, 'upgrade_board')
     rows = [('stat_damage', 'Damage', '450', 44, '99', True), ('stat_hp', 'Health', '240', 14, '26', True),
             ('stat_hp_regen', 'Health Regen', '0.7%/s', 0, '10', True),
@@ -196,23 +197,23 @@ def upgrades(screen):
         y = int(round(y0 + i * (CARD_H + gap)))
         card = three_slice(card_art, W - 2 * CARD_X, CARD_H, 70, 70)
         place(screen, card, CARD_X, y, f'upgrade_card_{i + 1}')
-        cx, cy = CARD_X + 92, y + CARD_H / 2 - 18
+        cx, cy = CARD_X + 92, y + 0.42 * CARD_H
         ic = fit(art(f'icons/{icon}.png'), 124, 104)
         place(screen, ic, cx - ic.width / 2, cy - ic.height / 2, f'upgrade_card_{i + 1}_icon')
-        text(d, (cx, y + CARD_H - 40), f'Lv {lv}', 28, WHITE, 4, 'mm')
+        text(d, (cx, y + 0.76 * CARD_H), f'Lv {lv}', 28, WHITE, 4, 'mm')
         tx = CARD_X + 186
-        d.line([(tx - 18, y + 30), (tx - 18, y + CARD_H - 44)], fill=(214, 186, 146, 255), width=4)
-        text(d, (tx, y + 54), name, 34, BROWN, 0, 'lm')
-        text(d, (tx, y + 104), val, 50, DARK_BROWN, 0, 'lm')
+        d.line([(tx - 18, y + 0.18 * CARD_H), (tx - 18, y + 0.74 * CARD_H)], fill=(222, 200, 162, 255), width=5)
+        text(d, (tx, y + 0.33 * CARD_H), name, 34, BROWN, 0, 'lm')
+        text(d, (tx, y + 0.61 * CARD_H), val, 50, DARK_BROWN, 0, 'lm')
         btn = three_slice(art('buttons/button_green.png' if can else 'buttons/button_grey.png'), 252, 118, 60, 60)
-        bx, by = W - CARD_X - 30 - btn.width, y + (CARD_H - 20 - btn.height) / 2 + 2
+        bx, by = W - CARD_X - 26 - btn.width, y + 0.48 * CARD_H - btn.height / 2
         place(screen, btn, bx, by, f'upgrade_card_{i + 1}_button')
-        text(d, (bx + btn.width / 2, by + 37), 'Upgrade', 33, WHITE, 4, 'mm')
+        text(d, (bx + btn.width / 2, by + 0.28 * btn.height), 'Upgrade', 33, WHITE, 4, 'mm')      # on the green face
         coin = scale_to(art('icons/coin.png'), h=38)
         cw = d.textlength(cost, font=font(33))
         sx = bx + btn.width / 2 - (coin.width + 8 + cw) / 2
-        place(screen, coin, sx, by + 61)
-        text(d, (sx + coin.width + 8, by + 80), cost, 33, WHITE if can else (235, 235, 235, 255), 4, 'lm')
+        place(screen, coin, sx, by + 0.585 * btn.height - coin.height / 2)
+        text(d, (sx + coin.width + 8, by + 0.585 * btn.height + 2), cost, 33, WHITE if can else (235, 235, 235, 255), 4, 'lm')
 
 
 def main():

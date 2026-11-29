@@ -2,12 +2,13 @@ Squished Battler - the main screen UI (v2, Nov 29 2026)
 
 The game's main screen, laid out like Legend of Slime (Artem's ask): the fight on top, upgrades at the bottom.
 Portrait 1080 x 1920. main_screen_mockup.png shows how it should look; layout.json has the x, y, width, height of
-every piece in it (px on the 1080 x 1920 screen) and the unit sizes. All UI art is from Gemini (gemini/ has the 7
+every piece in it (px on the 1080 x 1920 screen) and the unit sizes. All UI art is from Gemini (gemini/ has the 8
 full sheets) in the game's style; nothing in it has text: all text is drawn in code with Lilita One
 (squished_assets/ui/stage_banner/fonts/lilita-one-latin-400-normal.woff).
 Made by scripts/main_screen_mockup.py.
 
-v2 changes (Artem): no tab bar; a wider fight (the whole kitchen, so the cherry and the enemies are about twice as
+v2 changes (Artem): the upgrade section restyled flat like the icons (thick dark outlines, flat colours:
+gemini/sheet8; the painted board, card and buttons are in unused/ui/main_screen_painted_panel/); no tab bar; a wider fight (the whole kitchen, so the cherry and the enemies are about twice as
 far apart); the skill slots and AUTO on their own one-colour band; only coins (with what they earn per second) and
 sugar cubes at the top, smaller; no quest note, side tab, power or menu button; new upgrade icons with no circle
 behind them, on a plain card, drawn flat like Artem's reference (gemini/sheet7). The dropped pieces are in
@@ -24,34 +25,39 @@ SCREEN, TOP TO BOTTOM
   558-698    the skill band: one colour, warm brown #7A4E2C, with a 5 px dark line (#1A1A1A) along its top and a
              4 px lighter line (#96663E) under that. On it: 6 skill slots (100 px, 12 px apart, from x 24, y 574) and
              the round AUTO button on the right (104 px tall, x 946, y 568)
-  688-1920   the upgrades: the wooden board (9-slice, its bottom edge at the bottom of the screen; its top 10 px are
-             under the skill band) holding 6 upgrade cards, 1000 x 176 px at x 40, the first at y 734, 16.8 px
-             apart (spread evenly, 46 px from the board's top and bottom). No tab bar: the space is the board's.
+  692-1920   the upgrades: the wooden tray (9-slice, its bottom edge at the bottom of the screen; its top 6 px are
+             under the skill band) holding 6 upgrade cards, 948 x 168 px at x 66, the first at y 758, 17.6 px
+             apart (spread evenly, 66 px from the tray's top and bottom). No tab bar: the space is the board's.
              On a taller phone the cards keep their size and the board just gets taller.
 
 PIECES (sizes are the art's own pixels)
-  panels/bottom_panel_board.png  1236 x 283  9-slice, 70 px corners
-  panels/upgrade_card.png        1205 x 288  the plain card: scale to the card's height, keep 70 px (of the art) at
-                                             each end, stretch the middle
+  panels/bottom_panel_board.png  1234 x 275  the wooden tray: 9-slice with 100 px corners (of the art), drawn at
+                                             0.85 (85 px corners on screen); its inside is flat, so it stretches
+  panels/upgrade_card.png        1232 x 200  the card: scale to the card's height, keep 70 px (of the art) at each
+                                             end, stretch the middle
   panels/pill_dark.png            475 x 105  scale to the height, keep 55 px at each end, stretch the middle
-  buttons/button_green.png        240 x 159  Upgrade button: scale to the height, keep 60 px ends, stretch the middle
-  buttons/button_grey.png         239 x 159  the same button when you can't pay
+  buttons/button_green.png        347 x 153  Upgrade button, 252 x 118 on screen: scale to the height, keep 60 px
+                                             ends, stretch the middle; the green face is its top 77%, a darker lip
+                                             under it
+  buttons/button_grey.png         348 x 153  the same button when you can't pay
   buttons/skill_slot_empty.png, skill_slot_locked.png, skill_slot_add.png   228 x 224 (100 px on screen)
   buttons/button_auto.png         207 x 216  the round gear button ("AUTO" written over its bottom edge)
   icons/coin.png (coins), sugar_cube.png (sugar cubes, the rare money)
   icons/stat_damage, stat_hp, stat_hp_regen, stat_fire_rate, stat_crit_chance, stat_crit_damage .png
         the upgrade icons, flat sticker style (thick dark outline, flat colours, one small highlight), no circle
-        behind them; each fitted into a 124 x 104 box on the card, centred at x 132
-        and 70 px below the card's top
+        behind them; each fitted into a 124 x 104 box on the card, centred at x 158
+        and 71 px below the card's top
 
 TEXT (Lilita One; "outlined" = dark #1A1A1A outline, 4 px)
   top bar                coins 34 px white, outlined, then " - 12/sec" 26 px pale yellow #FFE6A0, outlined, both
                          centred together in the pill right of the coin; sugar cubes 34 px white, outlined
-  upgrade card: name     34 px, brown #7A4A2A, left edge at x 226, 54 px below the card's top
-                value    50 px, dark brown #4A2E1A, 104 px below the card's top
-                level    28 px, white, outlined, under the icon ("Lv 44"), 40 px above the card's bottom
-                a thin line (#D6BA92, 4 px) at x 208 between the icon and the words
-  Upgrade button         "Upgrade" 33 px and the price 33 px next to a small coin (38 px), white, outlined
+  upgrade card: name     34 px, brown #7A4A2A, left edge at x 252, 55 px below the card's top
+                value    50 px, dark brown #4A2E1A, 102 px below the card's top
+                level    28 px, white, outlined, under the icon ("Lv 44"), 128 px below the card's top
+                a thin line (#DEC8A2, 5 px) at x 234 between the icon and the words
+                the button: 26 px in from the card's right end, centred at 48% of the card's height
+  Upgrade button         "Upgrade" 33 px at 28% of the button's height, and the price 33 px next to a small coin
+                         (38 px) at 58%, white, outlined (both on the green face, above the lip)
   AUTO                   28 px, white, outlined
   big numbers are short: 1.2K, 3.4M, 5.6B
 

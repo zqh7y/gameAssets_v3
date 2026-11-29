@@ -18,7 +18,7 @@ THE SCREEN, TOP TO BOTTOM (positions in layout.json)
 - y 0-558, the fight: the whole kitchen, scaled 0.785 to fit the width and cut just under the counter top.
 - Over the fight: only two small pills at the top (coins on the left, sugar cubes on the right) and the stage line under them. There is no power score, menu button, quest note or side tab.
 - y 558-698, the skill band: one flat brown colour (#7A4E2C, a dark line along its top) with the 6 skill slots and the AUTO button on it.
-- y 688 to the bottom, the upgrades: the wooden board with 6 upgrade cards. There is no tab bar.
+- y 692 to the bottom, the upgrades: the wooden tray with 6 upgrade cards, all in the flat cartoon style of their icons. There is no tab bar.
 
 THE FIGHT
 - The kitchen: its layers and moving props exactly as its README and layout.json say, at scale 0.785 (1080 / 1376), the whole width shown, cut at y 558. Fighters stand on y 524.
@@ -36,7 +36,7 @@ OVER THE FIGHT AND THE SKILL BAND
 - The 6 skill slots and AUTO: only the looks for now. The "+" slot and the locked slots show a small "Coming soon" on the dark pill; AUTO switches on and off.
 
 THE UPGRADES (bottom)
-- The wooden board (9-slice, its bottom edge at the bottom of the screen) with 6 upgrade cards on the plain card art: Damage, Health, Health Regen, Fire Rate, Crit Chance, Crit Damage. Each shows its icon (no circle behind it), level, name, value and a green Upgrade button with the price in coins (the grey button when you can't pay). A tap buys one level; holding the button keeps buying. Prices go up every level.
+- The wooden tray (9-slice, its bottom edge at the bottom of the screen) with 6 upgrade cards on the card art: Damage, Health, Health Regen, Fire Rate, Crit Chance, Crit Damage. Each shows its icon (no circle behind it), level, name, value and a green Upgrade button with the price in coins (the grey button when you can't pay). A tap buys one level; holding the button keeps buying. Prices go up every level.
 - All text is drawn in code with Lilita One (squished_assets/ui/stage_banner/fonts), with the colours, sizes and outlines from the main screen README. Big numbers are short: 1.2K, 3.4M, 5.6B.
 
 ALSO

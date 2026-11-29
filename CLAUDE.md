@@ -31,7 +31,7 @@ layout.json give every piece, size, position, text style and how it behaves.
 - **The skill band (y 558-698):** one brown colour, with 6 skill slots and an AUTO button (skills are locked for now).
 - **Waves and floors:** 10 waves per floor, floors never end. The stage line: `squished_assets/ui/stage_banner/README.txt`.
   After wave 10 the floor-up screen plays (black screen, FLOOR N slams in): `squished_assets/ui/floor_up/README.txt`.
-- **Bottom (y 688 to the end), the upgrades:** a wooden board with 6 upgrade cards (Damage, Health, Health Regen,
+- **Bottom (y 692 to the end), the upgrades:** a wooden tray with 6 upgrade cards (Damage, Health, Health Regen,
   Fire Rate, Crit Chance, Crit Damage), each with its flat cartoon icon (thick outline, no circle behind it), level, name, value and a
   green Upgrade button showing its price in coins (grey when you can't pay). No tab bar (Artem: "no nav bar at all").
 - **Money:** coins from popped enemies; sugar cubes are the rare money (the quest note that gave them was removed;
@@ -66,7 +66,8 @@ with only the cherry on screen they can be its attacks (ask Artem).
   face while being eaten. Ants are black with white dot eyes. Enemies are drawn facing right: flip them to go left.
 - Enemies are black, grey and white, so they stand apart from the colourful fruits.
 - Armed fruits hold their gun with stick arms drawn like their legs; the face stays visible.
-- UI: kitchen theme (warm wood, cream paper, mint-green buttons, gold coins), all from Gemini.
+- UI: kitchen theme (warm wood, cream paper, green buttons, gold coins), all from Gemini. The upgrade section is
+  flat cartoon like its icons (thick dark outlines, flat colours, one shade and one small shine).
 - No text inside images: all text is added in code with Lilita One
   (`squished_assets/ui/stage_banner/fonts/lilita-one-latin-400-normal.woff`).
 - Juice splashes stay on the floor.
@@ -140,7 +141,7 @@ ask Artem before using any of it. In short:
 | `squished_assets/enemies/` | The mouse and butterfly: Gemini sheets, parts, death pieces |
 | `squished_assets/weapons/`, `shoot/` | Gun parts, shooting effects, preview GIFs and videos |
 | `squished_assets/anim/`, `cutouts/`, `parts/`, `fullres/` | Work files, cut-out characters and parts, full-size Gemini sheets |
-| `squished_assets/unused/` | Things Artem dropped (strong ant, queen, the first mouse, earlier UI tries, the first main screen's tab bar, quest note and icons, the glossy upgrade icons), same folders |
+| `squished_assets/unused/` | Things Artem dropped (strong ant, queen, the first mouse, earlier UI tries, the first main screen's tab bar, quest note and icons, the glossy upgrade icons, the painted upgrade board, card and buttons), same folders |
 | `squished_assets/map_layout8/`, `bush_set/`, `previews/` | The earlier arena (on hold) |
 | `scripts/` | Python tools that made everything: rigs, previews, main_screen_mockup.py, stage_hud.py, floor_up.py, enemies_kitchen.py |
 
