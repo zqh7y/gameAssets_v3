@@ -9,4 +9,4 @@ outline, thin black stick legs and antennae, white dot eyes, side view facing ri
                                        were rejected ("bad and not even real"); only the ladybug (top left) is used.
 
 On the main screen: 0.275 x this art, 66 px tall, a little chunkier than an ant (Artem: "perfect sizing").
-Not animated and not in the game yet: what it does and its walk, bite and pop-apart strips are still to come.
+Animated (scripts/new_enemy_anim.py, strips in anim_export/new_enemies/) and in the play test. The tank: slow, with a tough shell.

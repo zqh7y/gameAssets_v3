@@ -49,6 +49,14 @@ def feet_and_centre(src, frames):
     return max(ys), (min(xs) + max(xs)) / 2
 
 
+def body_size(src, frames, k):
+    """the opaque box of frame 0 on screen (w, h): the real body, without the frame's empty padding"""
+    a = np.asarray(load(src))[..., 3] > 40
+    fw = a.shape[1] // frames
+    r, c = np.nonzero(a[:, :fw])
+    return [round((c.max() - c.min() + 1) * k, 1), round((r.max() - r.min() + 1) * k, 1)]
+
+
 def unit_strips():
     for kind, walk, attack in (('ant_small', ('ant_small_walk.png', 8, 12), ('ant_small_bite.png', 8, 12)),
                                ('ant_fast', ('ant_fast_walk.png', 8, 18), ('ant_fast_bite.png', 8, 12)),
@@ -60,6 +68,7 @@ def unit_strips():
             feet, cx = feet_and_centre(X + fn, n)
             s.update(fps=fps, ax=round(cx * s['sx'], 1), ay=round(feet * s['sy'], 1))
             e[role] = s
+        e['body'] = body_size(X + walk[0], walk[1], k)
         if kind == 'butterfly':                           # it drinks sitting on the cherry: perch point
             e['attack'].update(ax=round(172 * e['attack']['sx'], 1), ay=round(348 * e['attack']['sy'], 1))
         dj = json.load(open(X + 'ant_death/ant_death.json'))[kind]
@@ -69,6 +78,43 @@ def unit_strips():
             s.update(fps=dj['fps'], ax=round(dj['center_x'] * s['sx'], 1), ay=round(dj['ground_y'] * s['sy'], 1))
             if 'floor_y' in dj:
                 s['floor_dy'] = round((dj['floor_y'] - dj['ground_y']) * s['sy'], 1)
+            deaths.append(s)
+        e['deaths'] = deaths
+        sp = []
+        for v in range(8):
+            im = load(X + f'death_splashes/{kind}_splash_{v}.png')
+            n = max(1, round(im.width * k))
+            im.resize((n, n), Image.LANCZOS).save(OUT + f'{kind}_splash_{v}.png', optimize=True)
+            sp.append(dict(file=f'{kind}_splash_{v}.png', size=n))
+        e['splashes'] = sp
+        M[kind] = e
+
+
+def new_enemy_strips():
+    """the enemies approved Nov 29 (scripts/new_enemy_anim.py made their strips): walk, attack, deaths, splashes"""
+    N = X + 'new_enemies/'
+    J = json.load(open(N + 'new_enemies.json'))
+    for kind, m in J.items():
+        k = m['on_screen']
+        e = dict(style=m['style'])
+        w = m['walk']
+        s = strip(N + w['file'], w['frames'], k, f'{kind}_walk')
+        feet, cx = feet_and_centre(N + w['file'], w['frames'])
+        s.update(fps=w['fps'], ax=round(cx * s['sx'], 1), ay=round(feet * s['sy'], 1))
+        e['walk'] = s
+        a = m['attack']                                   # same canvas as the walk: same anchor, so no jump
+        s = strip(N + a['file'], a['frames'], k, f'{kind}_attack')
+        s.update(fps=a['fps'], ax=e['walk']['ax'], ay=e['walk']['ay'], hit_frame=a['hit_frame'])
+        e['attack'] = s
+        e['body'] = body_size(N + w['file'], w['frames'], k)
+        d = m['death']
+        deaths = []
+        for v, fn in enumerate(d['files']):
+            s = strip(N + fn, d['frames'], k, f'{kind}_death_{v}')
+            s.update(fps=d['fps'], ax=round(d['center_x'] * s['sx'], 1), ay=round(d['ground_y'] * s['sy'], 1),
+                     splash_frame=d['splash_frame'])
+            if d['floor_y'] != d['ground_y']:
+                s['floor_dy'] = round((d['floor_y'] - d['ground_y']) * s['sy'], 1)
             deaths.append(s)
         e['deaths'] = deaths
         sp = []
@@ -160,6 +206,7 @@ if __name__ == '__main__':
     kitchen()
     cherry()
     unit_strips()
+    new_enemy_strips()
     ui()
     mutations()
     json.dump(M, open(OUT + 'manifest.json', 'w'), indent=1)

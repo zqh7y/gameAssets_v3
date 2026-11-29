@@ -35,13 +35,21 @@ const CONFIG = {
                 // so 175 px/s = 5 s to reach it); bite = damage per bite; walk_fps keeps the legs in step with the speed
     ant_small: { hp: 30, speed: 175, walk_fps: 26, bite: 5,  seeds: 1, reach: 70 },
     ant_fast:  { hp: 18, speed: 260, walk_fps: 34, bite: 4,  seeds: 2, reach: 72 },
-    butterfly: { hp: 30, speed: 170, walk_fps: 26, bite: 4,  seeds: 2, reach: 30, fly_h: 210 },
+    butterfly: { hp: 30, speed: 170, walk_fps: 26, bite: 4,  seeds: 2, reach: 30, fly_h: 210, fly: true },
+    // the enemies approved Nov 29; "from" = the wave they first show up (counted over floors: floor 2 wave 1 = 11),
+    // from then on each wave gets a few of them (CONFIG.wave.specials)
+    ladybug:   { hp: 80,  speed: 110, walk_fps: 18, bite: 6,  seeds: 3, reach: 84,  from: 2, heavy: true },   // the tank: slow, tough shell
+    firebug:   { hp: 16,  speed: 190, walk_fps: 26, bite: 4,  seeds: 1, reach: 86,  from: 3, group: 3 },      // comes in groups of 3
+    wasp:      { hp: 26,  speed: 210, walk_fps: 24, bite: 9,  seeds: 3, reach: 92,  from: 4, fly_h: 200, fly: true },  // flies in, stings hard
+    squirrel:  { hp: 55,  speed: 320, walk_fps: 22, bite: 8,  seeds: 5, reach: 100, from: 5 },                // the fast runner
+    hedgehog:  { hp: 140, speed: 100, walk_fps: 14, bite: 12, seeds: 7, reach: 104, from: 6, heavy: true },   // tough and slow
   },
   perFloor: { hp: 1.40, bite: 1.18, seeds: 1.30 },   // multiplied once per floor above 1
   perWave:  { hp: 0.06 },                              // +6% hp per wave inside a floor
   wavesPerFloor: 10,
   wave: { base: 4, perWave: 1, fastFrom: 3, fastShare: 0.35, butterflyFrom: 5, butterflyEvery: 4,
-          packFrom: 7, pack: ['ant_small', 'ant_small', 'ant_fast'] },   // from wave 7 a pack of 3 extra ants, wave 10 two packs
+          packFrom: 7, pack: ['ant_small', 'ant_small', 'ant_fast'],
+          specials: { base: 1, everyWaves: 3, max: 4 } },   // new enemies per wave: 1, +1 every 3 waves, at most 4   // from wave 7 a pack of 3 extra ants, wave 10 two packs
   spawnEvery: [0.35, 0.6],       // seconds between enemies, random in this range
   range: 700,                    // the cherry shoots enemies at most this far to its right (px), so they walk in first
   wavePause: 0.6,                // seconds between waves
@@ -50,7 +58,7 @@ const CONFIG = {
   knockback: 4, hitFlash: 0.07, hitStop: 0.035,   // knockback px per hit (small: the AK fires fast)
   // the 3 roads on the counter: where the feet are (screen y) and how big the units look there (back is smaller)
   lanes: [ { y: 492, scale: 0.9 }, { y: 524, scale: 1.0 }, { y: 549, scale: 1.08 } ],
-  laneCrowd: 20,                 // px: enemies already biting in the same road make the next one stop this much further out
+  laneCrowd: 0.3,                // enemies already biting on the same road make the next one stop 0.3 x their width further out
   mutations: {
     // how many each wave gets: base + 1 every "plusEvery" waves + "plusPerFloor" per floor above 1 (max "max");
     // the boss wave (wave 10) gets one more and always Giant
@@ -74,6 +82,9 @@ const CONFIG = {
   },
 };
 const ML = CONFIG.mutations.list;
+const NEW_KINDS = ['ladybug', 'firebug', 'wasp', 'squirrel', 'hedgehog'];
+const isFly = e => !!CONFIG.enemies[e.kind].fly;
+const perched = e => e.kind === 'butterfly' && (e.state === 'attack' || e.state === 'land');
 
 // ============================================================================================================
 const W = 1080, FIGHT_H = 558, CHERRY_X = 150, BAND_H = 140, BOARD_Y = FIGHT_H + BAND_H - 6;
@@ -117,7 +128,7 @@ async function load() {
     loadImg('bullet', 'ak47_bullet.png'), loadImg('shell', 'ak47_shell.png'), loadImg('smoke', 'ak47_smoke.png'),
     loadImg('floor_splash', 'floor_splash.png'), loadImg('explosion', 'explosion.png')];
   for (let v = 0; v < 4; v++) jobs.push(loadImg('spark' + v, `hit_spark_${v}.png`));
-  for (const k of ['ant_small', 'ant_fast', 'butterfly']) {
+  for (const k of Object.keys(CONFIG.enemies)) {
     jobs.push(loadImg(k + '_walk', `${k}_walk.png`), loadImg(k + '_attack', `${k}_attack.png`));
     MAN[k].deaths.forEach((d, i) => jobs.push(loadImg(`${k}_death_${i}`, d.file)));
     MAN[k].splashes.forEach((s, i) => jobs.push(loadImg(`${k}_splash_${i}`, s.file)));
@@ -169,7 +180,15 @@ function buildWave(f, w) {
   }
   if (w >= c.packFrom) list.push(...c.pack);
   if (w === CONFIG.wavesPerFloor) list.push(...c.pack);
-  return list;
+  const g = (f - 1) * CONFIG.wavesPerFloor + w, blocks = list.map(k => [k]);
+  const pool = NEW_KINDS.filter(k => g >= CONFIG.enemies[k].from);
+  if (pool.length) {
+    const n = Math.min(c.specials.max, c.specials.base + Math.floor((w - 1) / c.specials.everyWaves));
+    const picks = pool.filter(k => CONFIG.enemies[k].from === g);          // just unlocked: always shown
+    while (picks.length < n) picks.push(pick(pool));
+    for (const k of picks) blocks.push(Array(CONFIG.enemies[k].group || 1).fill(k));
+  }
+  return shuffle(blocks).flat();
 }
 function rollMutations(f, w) {
   const c = CONFIG.mutations, g = (f - 1) * CONFIG.wavesPerFloor + w, boss = w === CONFIG.wavesPerFloor;
@@ -222,7 +241,7 @@ function spawn(kind, o = {}) {
     seeds: o.seeds !== undefined ? o.seeds : Math.round(c.seeds * Math.pow(CONFIG.perFloor.seeds, f) * (giant ? ML.giant.seeds : 1)),
   };
   e.shieldMax = e.shield;
-  if (kind === 'butterfly') e.y = flyY(e);
+  if (c.fly) e.y = flyY(e);
   enemies.push(e);
   return e;
 }
@@ -240,7 +259,7 @@ function ghostVis(e) {
   return 0.2 + 0.8 * (p - (c.cycle - r)) / r;
 }
 const hidden = e => ghostVis(e) < 0.6;
-function flyY(e) { return e.baseY - CONFIG.enemies.butterfly.fly_h * e.sc + 38 * Math.sin(e.age * 3.1 + e.phase); }
+function flyY(e) { return e.baseY - CONFIG.enemies[e.kind].fly_h * e.sc + 38 * Math.sin(e.age * 3.1 + e.phase); }
 function offY(e) {                                    // a jump or the little pop of a new mini, on top of its road
   let y = 0;
   if (e.hop) y -= ML.jump.height * e.sc * Math.sin(Math.PI * clamp(e.hop.t / ML.jump.time, 0, 1));
@@ -248,8 +267,8 @@ function offY(e) {                                    // a jump or the little po
   return y;
 }
 function box(e) {
-  const s = MAN[e.kind][e.state === 'attack' ? 'attack' : 'walk'], y = e.y + offY(e);
-  return { hw: s.fw * 0.42 * e.sc, top: y - s.ay * 0.95 * e.sc, bot: y - s.ay * 0.05 * e.sc, cy: y - s.ay * 0.5 * e.sc, h: s.ay * e.sc, s };
+  const s = MAN[e.kind][e.state === 'attack' ? 'attack' : 'walk'], y = e.y + offY(e), [bw, bh] = MAN[e.kind].body;
+  return { hw: bw * 0.46 * e.sc, top: y - bh * e.sc, bot: y - bh * 0.05 * e.sc, cy: y - bh * 0.5 * e.sc, h: bh * e.sc, s };
 }
 
 // ---------------------------------------------------------------- cherry
@@ -289,7 +308,7 @@ function hitEnemy(e, x, y) {
   let dmg = stat('damage') * (crit ? stat('critd') / 100 : 1);
   if (e.muts.has('armor')) dmg *= ML.armor.damageTaken;
   e.lastHit = time; e.flash = CONFIG.hitFlash;
-  e.x += CONFIG.knockback * (e.muts.has('giant') ? 0.5 : 1);
+  e.x += CONFIG.knockback * (e.muts.has('giant') || CONFIG.enemies[e.kind].heavy ? 0.5 : 1);
   sparks.push({ x, y, v: Math.floor(Math.random() * 4), t: 0 });
   if (e.shield > 0) {
     const s = Math.min(e.shield, dmg);
@@ -320,7 +339,7 @@ function kill(e, o = {}) {
     const keep = new Set([...e.muts].filter(k => !['split', 'giant', 'shield', 'bomb', 'swarm'].includes(k)));
     for (let k = 0; k < ML.split.minis; k++)
       spawn(e.kind, { mini: true, lane: k % 3, x: e.x + (k - 1) * 22 + 8, muts: new Set(keep), hp: e.hpMax * ML.split.hp,
-        seeds: Math.max(1, Math.round(e.seeds * 0.25)), yFrom: e.kind === 'butterfly' ? undefined : e.y + offY(e) });
+        seeds: Math.max(1, Math.round(e.seeds * 0.25)), yFrom: isFly(e) ? undefined : e.y + offY(e) });
   }
 }
 function blast(e, onCherry) {
@@ -345,7 +364,7 @@ function addSplash(kind, x, y, sc) {
     mirror: Math.random() < 0.5, s: rnd(0.9, 1.1) * sc, t: 0 });
   if (splashes.length > 160) splashes.shift();
 }
-const bubbleSize = e => { const s = MAN[e.kind].walk; return Math.max(s.fw * 0.9, s.ay * 1.3) * e.sc; };
+const bubbleSize = e => { const [bw, bh] = MAN[e.kind].body; return Math.max(bw * 1.0, bh * 1.35) * e.sc; };
 
 // ---------------------------------------------------------------- update
 function update(dt) {
@@ -402,6 +421,18 @@ function update(dt) {
         e.x = e.lx + (px - e.lx) * k; e.y = e.ly + (py - e.ly) * k;
         if (e.landT >= 0.35) { e.state = 'attack'; e.t = 0; e.bitT = 0; }
       } else attackTick(e, 12, 6);
+    } else if (c.fly) {                                     // the wasp: flies in, hovers in front of the cherry, stings
+      e.y = flyY(e);
+      if (e.state === 'walk') {
+        e.x -= sp * dt;
+        if (e.x <= e.stopX) {
+          if (e.muts.has('bomb')) { blast(e, true); continue; }
+          e.state = 'attack'; e.t = 0; e.bitT = 0;
+        }
+      } else {
+        e.x = Math.max(e.stopX, e.x - sp * dt);
+        attackTick(e, MAN[e.kind].attack.frames, MAN[e.kind].attack.hit_frame || 4);
+      }
     } else if (e.state === 'walk') {
       let dx = sp * dt;
       if (e.muts.has('jump')) {
@@ -415,7 +446,7 @@ function update(dt) {
       }
       e.x -= dx;
       let crowd = 0;
-      for (const o of enemies) if (o !== e && o.lane === e.lane && o.state === 'attack' && o.kind !== 'butterfly') crowd++;
+      for (const o of enemies) if (o !== e && o.lane === e.lane && o.state === 'attack' && !isFly(o)) crowd += MAN[o.kind].body[0] * o.sc;
       const stop = e.stopX + CONFIG.laneCrowd * crowd;
       if (e.x <= stop) {
         e.x = stop; e.stopX = stop; e.hop = null;
@@ -424,7 +455,7 @@ function update(dt) {
       }
     } else {
       e.x = Math.max(e.stopX, e.x - sp * dt);                 // walk back in after a knockback
-      attackTick(e, MAN[e.kind].attack.frames, 4);
+      attackTick(e, MAN[e.kind].attack.frames, MAN[e.kind].attack.hit_frame || 4);
     }
   }
   // bullets: each one hits the first enemy on its way (ghosts that faded out and dodged shots let it through)
@@ -469,7 +500,8 @@ function update(dt) {
   for (const d of deaths) {
     d.t += dt;
     const fr = Math.floor(d.t * 24);
-    if (!d.splashed && fr >= (d.kind === 'butterfly' ? 7 : 1)) { d.splashed = true; addSplash(d.kind, d.x, d.floorY, d.sc); }
+    const sf = MAN[d.kind].deaths[d.v].splash_frame || (d.kind === 'butterfly' ? 7 : 1);
+    if (!d.splashed && fr >= sf) { d.splashed = true; addSplash(d.kind, d.x, d.floorY, d.sc); }
   }
   deaths = deaths.filter(d => d.t < 22 / 24);
   shake = Math.max(0, shake - dt); cherryHurt = Math.max(0, cherryHurt - dt);
@@ -572,11 +604,11 @@ function drawFight() {
     ctx.drawImage(IMG.shell, -IMG.shell.width / 2, -IMG.shell.height / 2); ctx.restore();
   }
   // everyone on the counter, back road first, with the cherry between the roads; flyers on top
-  const walkers = enemies.filter(e => e.kind !== 'butterfly' || e.state === 'attack').map(e => [e.baseY + (e.state === 'attack' && e.kind === 'butterfly' ? 99 : 0), e]);
+  const walkers = enemies.filter(e => !isFly(e) || (e.kind === 'butterfly' && e.state === 'attack')).map(e => [e.baseY + (e.kind === 'butterfly' ? 99 : 0), e]);
   walkers.push([GROUND + 0.5, null]);
   walkers.sort((a, b) => a[0] - b[0] || (a[1] && b[1] ? b[1].x - a[1].x : 0));
   for (const [, e] of walkers) e ? drawEnemy(e) : drawCherry();
-  enemies.filter(e => e.kind === 'butterfly' && e.state !== 'attack').sort((a, b) => a.baseY - b.baseY).forEach(drawEnemy);
+  enemies.filter(e => isFly(e) && !(e.kind === 'butterfly' && e.state === 'attack')).sort((a, b) => a.baseY - b.baseY).forEach(drawEnemy);
   // bullets, smoke, deaths, explosions, sparks, numbers
   for (const b of bullets) {
     ctx.save(); ctx.translate(b.x, b.y); ctx.rotate(b.a);
@@ -628,7 +660,7 @@ function drawEnemy(e) {
   const m = MAN[e.kind], role = e.state === 'attack' ? 'attack' : 'walk', s = m[role];
   const fps = role === 'walk' ? (CONFIG.enemies[e.kind].walk_fps || s.fps) * speedK(e) : s.fps * (enraged(e) ? 1.3 : 1);
   const fr = Math.floor(e.t * fps), y = e.y + offY(e), vis = ghostVis(e);
-  if (e.kind === 'butterfly' && e.state !== 'attack') {           // its shadow on its road
+  if (isFly(e) && !perched(e)) {                                   // a flyer's shadow on its road
     const k = clamp(1 - (e.baseY - e.y) / 400, 0.25, 1);
     ctx.fillStyle = `rgba(60,35,20,${0.22 * k * vis})`;
     ctx.beginPath(); ctx.ellipse(e.x, e.baseY + 2, 34 * k * e.sc, 7 * k * e.sc, 0, 0, 6.29); ctx.fill();

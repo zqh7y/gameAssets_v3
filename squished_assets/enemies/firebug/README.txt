@@ -8,4 +8,4 @@ the ladybug (thick dark outline, thin black stick legs and antennae, white dot e
   gemini/gemini_real_bugs_sheet.png     the Gemini sheet it came from (the other 4 bugs on it were not approved)
 
 On the main screen: about 58 px tall (Artem: "perfect sizing"; see new_enemies_nov29_lineup.png in enemies/).
-Not animated and not in the game yet.
+Animated (scripts/new_enemy_anim.py, strips in anim_export/new_enemies/) and in the play test. Comes in groups of 3.

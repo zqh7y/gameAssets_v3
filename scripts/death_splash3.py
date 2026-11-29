@@ -32,6 +32,12 @@ UNITS = {
     'ant_fast':    ((74, 68, 80), 230),      # (strong ant and queen dropped, Nov 2026)
     'mouse':       ((118, 108, 114), 360),
     'butterfly':   ((138, 134, 128), 230),
+    # the enemies approved Nov 29 (sizes ~0.7 x the art's width, so the splash is ~1.25x the enemy on screen)
+    'ladybug':     ((205, 52, 44), 242),
+    'firebug':     ((188, 72, 40), 272),
+    'hedgehog':    ((128, 92, 64), 142),
+    'squirrel':    ((176, 108, 62), 158),
+    'wasp':        ((228, 186, 50), 145),
 }
 
 

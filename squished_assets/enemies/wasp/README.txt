@@ -7,5 +7,4 @@ and white. It flies, like the butterfly.
   wasp.png   233 x 197, the cut-out wasp with its wings (faces right; flip it to fly left)
   Source: ../suggestions/gemini_enemy_suggestions_sheet.png (top row, first).
 
-On the main screen: about 62 px tall, flying about 200 px above the counter (Artem: "perfect sizing"). Not animated and not in
-the game yet.
+On the main screen: about 62 px tall, flying about 200 px above the counter (Artem: "perfect sizing"). Animated (scripts/new_enemy_anim.py, strips in anim_export/new_enemies/) and in the play test. It hovers in front of the cherry and stings.

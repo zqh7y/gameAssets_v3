@@ -46,10 +46,11 @@ layout.json give every piece, size, position, text style and how it behaves.
 - **The hero:** only the cherry for now (Artem: "we are not using them now" about the other fruits).
 - **Enemies:** small ant, fast ant, butterfly. Dropped: the strong ant, the queen and the mouse (Artem, Nov 29: "i would
   remove the mouse from the game completly"); their files are in `squished_assets/unused/` (same folders), so they
-  can come back. New (art approved Nov 29, not animated or in the
-  game yet; what each one does is Artem's call): ladybug, firebug, hedgehog, squirrel and wasp (it flies), each in
-  `squished_assets/enemies/<name>/` with a README and its size on screen (Artem: "perfect sizing"); all of them together:
-  `squished_assets/enemies/new_enemies_nov29_lineup.png`.
+  can come back. New (approved Nov 29, in the play test): the ladybug (the tank), firebug (groups of 3), wasp (flies,
+  stings hard), squirrel (the fast runner) and hedgehog (tough and slow); they first show up on floor 1 waves 2-6, then
+  every wave gets 1-4 of them. Roles and numbers are first guesses in the play test's CONFIG (Artem's call). Art:
+  `squished_assets/enemies/<name>/` (sizes approved: "perfect sizing"; together: `enemies/new_enemies_nov29_lineup.png`),
+  animations: `anim_export/new_enemies/`.
 - **Kills:** every shot enemy pops apart (`anim_export/ant_death/`, README in anim_export) and leaves a juice splash
   lying flat on the counter (turn it to a random angle, then squash it to 50% height).
 
@@ -65,6 +66,11 @@ of that unit (walk, shoot, bite, death).
 | Small Ant | Basic swarm unit; bites when it reaches the cherry | 0.260 | 0.268 |
 | Fast Ant | Quick but weak | 0.220 | 0.227 |
 | Butterfly | White and grey; flies and zig-zags over everything; lands and drinks juice (strips fly, drink; butterfly.json) | 0.181 | 0.373 |
+| Ladybug | The tank: slow, tough shell (strips in `anim_export/new_enemies/`, its own art scale) | - | 0.275 |
+| Firebug | Weak, comes in groups of 3 | - | 0.256 |
+| Wasp | Flies 200 px up, hovers in front of the cherry and stings hard (wasp_fly, wasp_sting) | - | 0.316 |
+| Squirrel | The fast runner | - | 0.588 |
+| Hedgehog | Tough and slow | - | 0.660 |
 
 The butterfly's drink strip was made for drinking from other fruits; with only the cherry on screen it can be its
 attack (ask Artem).
@@ -97,6 +103,8 @@ walking, biting, shooting, ant death and the new enemies). In short:
 - **Bite** (ants, loop while eating): 8 frames at 12 fps; the mandibles shut on the 5th frame.
 - **Pop apart** (`anim_export/ant_death/`, ant_death.json): 4 versions per enemy, 22 frames at 24 fps; start the
   juice splash on frame 1.
+- **New enemies** (`anim_export/new_enemies/`, new_enemies.json, README): walk 8 frames (loop), bite 8 at 12 fps (hit on
+  frame 4), death 22 at 24 fps (2 versions), made from the approved pictures by `scripts/new_enemy_anim.py`.
 - Older fruit strips (walk, bitten, eaten) are there too, for the earlier arena.
 
 ## Death splashes

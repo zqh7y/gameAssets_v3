@@ -190,3 +190,6 @@ mouse_death_0..3.png | 22 | 898 x 482 | 24 | ground 372, centre x 449
 butterfly_death_0..3.png | 22 | 620 x 775 | 24 | shot in the air: it was at y 379, the pieces fall to y 665,
 the two wing pairs float down slowly like leaves. Start its splash when the pieces land (about frame 7).
 Splashes (folder death_splashes): mouse_splash_0..7 (grey-mauve) and butterfly_splash_0..7 (grey), with _anim strips.
+
+NEW ENEMIES (Nov 29): ladybug, firebug, hedgehog, squirrel, wasp. Their walk, bite and death strips are in new_enemies/
+(README.txt and new_enemies.json there); their splashes are in death_splashes like the others.

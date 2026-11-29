@@ -1,0 +1,202 @@
+{
+ "ladybug": {
+  "on_screen": 0.275,
+  "height_on_screen": 66,
+  "frame_size": [
+   555,
+   321
+  ],
+  "style": "bug",
+  "walk": {
+   "file": "ladybug_walk.png",
+   "frames": 8,
+   "fps": 18,
+   "loop": true
+  },
+  "attack": {
+   "file": "ladybug_bite.png",
+   "frames": 8,
+   "fps": 12,
+   "hit_frame": 4
+  },
+  "feet_y": 312,
+  "center_x": 277.5,
+  "death": {
+   "files": [
+    "ladybug_death_0.png",
+    "ladybug_death_1.png"
+   ],
+   "frames": 22,
+   "fps": 24,
+   "center_x": 721.5,
+   "ground_y": 600,
+   "floor_y": 600.0,
+   "size": [
+    1443,
+    609
+   ],
+   "splash_frame": 1
+  },
+  "fly_height_on_screen": 0
+ },
+ "firebug": {
+  "on_screen": 0.2555,
+  "height_on_screen": 58,
+  "frame_size": [
+   625,
+   305
+  ],
+  "style": "bug",
+  "walk": {
+   "file": "firebug_walk.png",
+   "frames": 8,
+   "fps": 24,
+   "loop": true
+  },
+  "attack": {
+   "file": "firebug_bite.png",
+   "frames": 8,
+   "fps": 12,
+   "hit_frame": 4
+  },
+  "feet_y": 295,
+  "center_x": 312.0,
+  "death": {
+   "files": [
+    "firebug_death_0.png",
+    "firebug_death_1.png"
+   ],
+   "frames": 22,
+   "fps": 24,
+   "center_x": 812.0,
+   "ground_y": 569,
+   "floor_y": 569.0,
+   "size": [
+    1625,
+    579
+   ],
+   "splash_frame": 1
+  },
+  "fly_height_on_screen": 0
+ },
+ "hedgehog": {
+  "on_screen": 0.6597,
+  "height_on_screen": 95,
+  "frame_size": [
+   328,
+   197
+  ],
+  "style": "waddle",
+  "walk": {
+   "file": "hedgehog_walk.png",
+   "frames": 8,
+   "fps": 14,
+   "loop": true
+  },
+  "attack": {
+   "file": "hedgehog_bite.png",
+   "frames": 8,
+   "fps": 12,
+   "hit_frame": 4
+  },
+  "feet_y": 187,
+  "center_x": 163.5,
+  "death": {
+   "files": [
+    "hedgehog_death_0.png",
+    "hedgehog_death_1.png"
+   ],
+   "frames": 22,
+   "fps": 24,
+   "center_x": 425.5,
+   "ground_y": 364,
+   "floor_y": 364.0,
+   "size": [
+    852,
+    374
+   ],
+   "splash_frame": 1
+  },
+  "fly_height_on_screen": 0
+ },
+ "squirrel": {
+  "on_screen": 0.5882,
+  "height_on_screen": 120,
+  "frame_size": [
+   364,
+   274
+  ],
+  "style": "gallop",
+  "walk": {
+   "file": "squirrel_walk.png",
+   "frames": 8,
+   "fps": 18,
+   "loop": true
+  },
+  "attack": {
+   "file": "squirrel_bite.png",
+   "frames": 8,
+   "fps": 12,
+   "hit_frame": 4
+  },
+  "feet_y": 265,
+  "center_x": 181.5,
+  "death": {
+   "files": [
+    "squirrel_death_0.png",
+    "squirrel_death_1.png"
+   ],
+   "frames": 22,
+   "fps": 24,
+   "center_x": 472.5,
+   "ground_y": 511,
+   "floor_y": 511.0,
+   "size": [
+    946,
+    520
+   ],
+   "splash_frame": 1
+  },
+  "fly_height_on_screen": 0
+ },
+ "wasp": {
+  "on_screen": 0.3163,
+  "height_on_screen": 62,
+  "frame_size": [
+   371,
+   264
+  ],
+  "style": "fly",
+  "walk": {
+   "file": "wasp_fly.png",
+   "frames": 8,
+   "fps": 24,
+   "loop": true
+  },
+  "attack": {
+   "file": "wasp_sting.png",
+   "frames": 8,
+   "fps": 12,
+   "hit_frame": 4
+  },
+  "feet_y": 255,
+  "center_x": 185.0,
+  "death": {
+   "files": [
+    "wasp_death_0.png",
+    "wasp_death_1.png"
+   ],
+   "frames": 22,
+   "fps": 24,
+   "center_x": 481.0,
+   "ground_y": 492,
+   "floor_y": 1124.3,
+   "size": [
+    964,
+    1133
+   ],
+   "splash_frame": 8
+  },
+  "fly_height_on_screen": 200
+ }
+}
