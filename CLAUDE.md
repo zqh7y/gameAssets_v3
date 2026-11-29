@@ -25,7 +25,7 @@ layout.json give every piece, size, position, text style and how it behaves.
   room moves) scaled 0.785 to fit the width, cut just under the counter top. The cherry stands on the left (x 150,
   feet on y 524) and shoots to the right; enemies come in from the right edge and walk at it (Artem wanted them
   far apart, so the fight is wide and low).
-- **Over the fight:** only the coins (with what they earn per second: "973 - 12/sec") and the sugar cubes at the
+- **Over the fight:** only the seeds (with what they earn per second: "973 - 12/sec") and the sugar cubes at the
   top, small, and the stage line under them (map name, floor-wave and 10 wave dots). No power score, menu button,
   quest note or side tab (Artem removed them).
 - **The skill band (y 558-698):** one brown colour, with 6 skill slots and an AUTO button (skills are locked for now).
@@ -33,8 +33,9 @@ layout.json give every piece, size, position, text style and how it behaves.
   After wave 10 the floor-up screen plays (black screen, FLOOR N slams in): `squished_assets/ui/floor_up/README.txt`.
 - **Bottom (y 692 to the end), the upgrades:** a wooden tray with 6 upgrade cards (Damage, Health, Health Regen,
   Fire Rate, Crit Chance, Crit Damage), each with its flat cartoon icon (thick outline, no circle behind it), level, name, value and a
-  green Upgrade button showing its price in coins (grey when you can't pay). No tab bar (Artem: "no nav bar at all").
-- **Money:** coins from popped enemies (icon: a gold coin with a $ sign); sugar cubes ("gems") are the rare
+  green Upgrade button showing its price in seeds (grey when you can't pay). No tab bar (Artem: "no nav bar at all").
+- **Money:** seeds, the common money, dropped by popped enemies (ants carry seeds; Artem: "its very logical"; icon: a
+  seed with a little green sprout); sugar cubes ("gems") are the rare
   money (icon: a pink sugar crystal; the quest note that gave them was removed, Artem decides what gives them now).
 - **The hero:** only the cherry for now (Artem: "we are not using them now" about the other fruits).
 - **Enemies:** small ant, fast ant, mouse, butterfly. The strong ant and the queen were dropped; their files are in
@@ -66,7 +67,7 @@ with only the cherry on screen they can be its attacks (ask Artem).
   face while being eaten. Ants are black with white dot eyes. Enemies are drawn facing right: flip them to go left.
 - Enemies are black, grey and white, so they stand apart from the colourful fruits.
 - Armed fruits hold their gun with stick arms drawn like their legs; the face stays visible.
-- UI: kitchen theme (warm wood, cream paper, green buttons, gold coins), all from Gemini. The upgrade section is
+- UI: kitchen theme (warm wood, cream paper, green buttons), all from Gemini. The upgrade section is
   flat cartoon like its icons (thick dark outlines, flat colours, one shade and one small shine).
 - No text inside images: all text is added in code with Lilita One
   (`squished_assets/ui/stage_banner/fonts/lilita-one-latin-400-normal.woff`).
@@ -99,7 +100,7 @@ walking, biting, shooting, ant death and the new enemies). In short:
 
 - Godot 4 with GDScript, written entirely by Claude Code, for Android and Google Play, portrait 1080 x 1920.
 - First version: the main screen (the fight, waves and floors, the stage line, the floor-up screen, the upgrades,
-  the coins and sugar cubes), the skills locked.
+  the seeds and sugar cubes), the skills locked.
 - Feel: screen shake, hit-stop and squishy, satisfying kills. Sounds come later.
 
 ## What's missing
@@ -141,7 +142,7 @@ ask Artem before using any of it. In short:
 | `squished_assets/enemies/` | The mouse and butterfly: Gemini sheets, parts, death pieces |
 | `squished_assets/weapons/`, `shoot/` | Gun parts, shooting effects, preview GIFs and videos |
 | `squished_assets/anim/`, `cutouts/`, `parts/`, `fullres/` | Work files, cut-out characters and parts, full-size Gemini sheets |
-| `squished_assets/unused/` | Things Artem dropped (strong ant, queen, the first mouse, earlier UI tries, the first main screen's tab bar, quest note and icons, the glossy upgrade icons, the painted upgrade board, card and buttons, the painted coin and sugar cube, the other money icon options), same folders |
+| `squished_assets/unused/` | Things Artem dropped (strong ant, queen, the first mouse, earlier UI tries, the first main screen's tab bar, quest note and icons, the glossy upgrade icons, the painted upgrade board, card and buttons, the painted coin and sugar cube, the other money icon options: coins and 25 seeds), same folders |
 | `squished_assets/map_layout8/`, `bush_set/`, `previews/` | The earlier arena (on hold) |
 | `scripts/` | Python tools that made everything: rigs, previews, main_screen_mockup.py, stage_hud.py, floor_up.py, enemies_kitchen.py |
 

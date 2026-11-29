@@ -145,7 +145,7 @@ def top_bar(screen):
     # money, with how much it earns per second
     x, w = 20, 380
     place(screen, three_slice(pill, w, ph, 55, 55), x, y, 'top_money_pill')
-    coin = scale_to(art('icons/coin.png'), h=80)
+    coin = scale_to(art('icons/seed.png'), h=80)
     place(screen, coin, x - 10, y + ph / 2 - 40, 'top_money_icon')
     f1, f2 = font(34), font(26)
     v, r = '973', ' - 12/sec'
@@ -209,7 +209,7 @@ def upgrades(screen):
         bx, by = W - CARD_X - 26 - btn.width, y + 0.48 * CARD_H - btn.height / 2
         place(screen, btn, bx, by, f'upgrade_card_{i + 1}_button')
         text(d, (bx + btn.width / 2, by + 0.28 * btn.height), 'Upgrade', 33, WHITE, 4, 'mm')      # on the green face
-        coin = scale_to(art('icons/coin.png'), h=38)
+        coin = scale_to(art('icons/seed.png'), h=44)      # the seed is tall and thin, so a little bigger
         cw = d.textlength(cost, font=font(33))
         sx = bx + btn.width / 2 - (coin.width + 8 + cw) / 2
         place(screen, coin, sx, by + 0.585 * btn.height - coin.height / 2)

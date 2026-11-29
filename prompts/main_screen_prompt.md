@@ -16,7 +16,7 @@ SETUP
 
 THE SCREEN, TOP TO BOTTOM (positions in layout.json)
 - y 0-558, the fight: the whole kitchen, scaled 0.785 to fit the width and cut just under the counter top.
-- Over the fight: only two small pills at the top (coins on the left, sugar cubes on the right) and the stage line under them. There is no power score, menu button, quest note or side tab.
+- Over the fight: only two small pills at the top (seeds, the money, on the left; sugar cubes on the right) and the stage line under them. There is no power score, menu button, quest note or side tab.
 - y 558-698, the skill band: one flat brown colour (#7A4E2C, a dark line along its top) with the 6 skill slots and the AUTO button on it.
 - y 692 to the bottom, the upgrades: the wooden tray with 6 upgrade cards, all in the flat cartoon style of their icons. There is no tab bar.
 
@@ -24,23 +24,23 @@ THE FIGHT
 - The kitchen: its layers and moving props exactly as its README and layout.json say, at scale 0.785 (1080 / 1376), the whole width shown, cut at y 558. Fighters stand on y 524.
 - The cherry stands at x 150 and shoots the nearest enemy with its AK-47: anim_export/shoot/cherry_ak47_* (idle when nothing is in range; muzzle, barrel angle and shell points from cherry_ak47.json; bullet, shell, smoke, muzzle flash and hit sparks from anim_export/shoot/fx). Play each shot's frames at 24 fps (snappy recoil) and hold the rest pose until the next shot, so any fire rate up to 8 shots a second looks right. Damage, fire rate and crits come from the upgrades.
 - Enemies come in from the right edge and walk all the way to the cherry: small ant, fast ant, mouse (run strip), butterfly (fly strip, zig-zagging in the air). At the cherry they attack: ants loop their bite strip, the mouse loops its grab strip (bite on frame 3), the butterfly lands on the cherry and drinks (drink strip). Every attack takes some of the cherry's health.
-- A hit flashes the enemy white and pushes it back a little. A popped enemy plays one of its 4 pop-apart strips (anim_export/ant_death) and leaves a juice splash lying flat on the counter (random angle, squashed to 50% height); the splashes stay until the next floor. Every pop gives coins, and a couple of coin icons fly up to the coin counter.
+- A hit flashes the enemy white and pushes it back a little. A popped enemy plays one of its 4 pop-apart strips (anim_export/ant_death) and leaves a juice splash lying flat on the counter (random angle, squashed to 50% height); the splashes stay until the next floor. Every pop gives seeds (the money: ants carry seeds), and a couple of seed icons fly up to the seed counter.
 - Sizes on screen (multiply the art, every strip of the unit, by these): cherry 0.455, small ant 0.268, fast ant 0.227, mouse 0.330, butterfly 0.373 (also in layout.json "units_on_screen" and the units table in CLAUDE.md).
 - Waves and floors: 10 waves per floor, floors never end. A wave is cleared when all its enemies are popped; the next one comes after a short pause, and enemies get stronger every floor. After wave 10 the stage line runs to its flag, then the floor-up screen plays (the fight pauses), then the next floor starts. If the cherry's health reaches 0, the same floor starts again from wave 1 with full health.
 - Health Regen heals the cherry slowly. Show its health as a small bar above it (there is no art for it yet: draw a simple rounded bar in code in the game's style and list it as missing art).
 
 OVER THE FIGHT AND THE SKILL BAND
-- Coins pill: the coin count, then " - N/sec" in smaller pale-yellow text, for example "973 - 12/sec". N is how many coins came in per second over the last 10 seconds, updated every second (the 10 goes in the config).
+- Seeds pill: the seed count, then " - N/sec" in smaller pale-yellow text, for example "973 - 12/sec". N is how many seeds came in per second over the last 10 seconds, updated every second (the 10 goes in the config).
 - Sugar cubes pill: just the count. Nothing gives sugar cubes yet (the quests were removed; Artem will decide), so it starts at 0.
 - The stage line, exactly as its README says (dots fill, the current dot glows, the flag flaps, the numbers pop).
 - The 6 skill slots and AUTO: only the looks for now. The "+" slot and the locked slots show a small "Coming soon" on the dark pill; AUTO switches on and off.
 
 THE UPGRADES (bottom)
-- The wooden tray (9-slice, its bottom edge at the bottom of the screen) with 6 upgrade cards on the card art: Damage, Health, Health Regen, Fire Rate, Crit Chance, Crit Damage. Each shows its icon (no circle behind it), level, name, value and a green Upgrade button with the price in coins (the grey button when you can't pay). A tap buys one level; holding the button keeps buying. Prices go up every level.
+- The wooden tray (9-slice, its bottom edge at the bottom of the screen) with 6 upgrade cards on the card art: Damage, Health, Health Regen, Fire Rate, Crit Chance, Crit Damage. Each shows its icon (no circle behind it), level, name, value and a green Upgrade button with the price in seeds (the grey button when you can't pay). A tap buys one level; holding the button keeps buying. Prices go up every level.
 - All text is drawn in code with Lilita One (squished_assets/ui/stage_banner/fonts), with the colours, sizes and outlines from the main screen README. Big numbers are short: 1.2K, 3.4M, 5.6B.
 
 ALSO
-- Save everything (coins, sugar cubes, upgrade levels, floor, wave) on the phone and load it on start.
+- Save everything (seeds, sugar cubes, upgrade levels, floor, wave) on the phone and load it on start.
 - Feel: small screen shakes, the quick white flash on hits, squishy pops. No sounds yet.
 - It must run in the Godot editor with F5. If you can run Godot where you are, run the project headless to catch errors and compare a screenshot with the mockup.
 - Write game/README.md: how to open and run it, in a few short simple steps for Artem (he doesn't write code).

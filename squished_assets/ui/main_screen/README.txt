@@ -2,14 +2,14 @@ Squished Battler - the main screen UI (v2, Nov 29 2026)
 
 The game's main screen, laid out like Legend of Slime (Artem's ask): the fight on top, upgrades at the bottom.
 Portrait 1080 x 1920. main_screen_mockup.png shows how it should look; layout.json has the x, y, width, height of
-every piece in it (px on the 1080 x 1920 screen) and the unit sizes. All UI art is from Gemini (gemini/ has the 10
+every piece in it (px on the 1080 x 1920 screen) and the unit sizes. All UI art is from Gemini (gemini/ has the 11
 full sheets) in the game's style; nothing in it has text: all text is drawn in code with Lilita One
 (squished_assets/ui/stage_banner/fonts/lilita-one-latin-400-normal.woff).
 Made by scripts/main_screen_mockup.py.
 
-v2 changes (Artem): new flat coin and sugar cube icons; the upgrade section restyled flat like the icons (thick dark outlines, flat colours:
+v2 changes (Artem): the money is seeds now (ants carry seeds), with a flat seed icon, and a new sugar cube icon; the upgrade section restyled flat like the icons (thick dark outlines, flat colours:
 gemini/sheet8; the painted board, card and buttons are in unused/ui/main_screen_painted_panel/); no tab bar; a wider fight (the whole kitchen, so the cherry and the enemies are about twice as
-far apart); the skill slots and AUTO on their own one-colour band; only coins (with what they earn per second) and
+far apart); the skill slots and AUTO on their own one-colour band; only seeds (with what they earn per second) and
 sugar cubes at the top, smaller; no quest note, side tab, power or menu button; new upgrade icons with no circle
 behind them, on a plain card, drawn flat like Artem's reference (gemini/sheet7). The dropped pieces are in
 squished_assets/unused/ui/main_screen_first_try/ (the glossy icons that came between: unused/ui/main_screen_glossy_icons/).
@@ -19,8 +19,8 @@ SCREEN, TOP TO BOTTOM
              scaled 0.785 (= 1080 / 1376) to fit the width, cut at y 558, just under the counter top.
              Fighters stand on y 524. The cherry stands at x 150 and shoots to the right; the enemies come in from
              the right edge. Over the fight:
-               top bar (y 20-80): coins on the left, sugar cubes on the right (dark pills with their icon over the
-                 left end); coins show what they earn per second after the number: "973 - 12/sec"
+               top bar (y 20-80): seeds on the left, sugar cubes on the right (dark pills with their icon over the
+                 left end); seeds show what they earn per second after the number: "973 - 12/sec"
                the stage line under it (y 100): squished_assets/ui/stage_banner/README.txt
   558-698    the skill band: one colour, warm brown #7A4E2C, with a 5 px dark line (#1A1A1A) along its top and a
              4 px lighter line (#96663E) under that. On it: 6 skill slots (100 px, 12 px apart, from x 24, y 574) and
@@ -42,7 +42,8 @@ PIECES (sizes are the art's own pixels)
   buttons/button_grey.png         348 x 153  the same button when you can't pay
   buttons/skill_slot_empty.png, skill_slot_locked.png, skill_slot_add.png   228 x 224 (100 px on screen)
   buttons/button_auto.png         207 x 216  the round gear button ("AUTO" written over its bottom edge)
-  icons/coin.png (coins: a tilted gold coin with a $ sign, gemini/sheet10), sugar_cube.png (sugar cubes, the gems,
+  icons/seed.png (seeds, the money: a seed with a little green sprout, seed 13 of gemini/sheet11; all 25 seeds are in
+        unused/ui/money_icon_options/seeds/, the leaf one Artem also liked is seed_14), sugar_cube.png (sugar cubes, the gems,
         the rare money: a pink sugar crystal, gemini/sheet9); flat like the rest (the other options are in
         unused/ui/money_icon_options/, the painted ones in unused/ui/main_screen_painted_money/)
   icons/stat_damage, stat_hp, stat_hp_regen, stat_fire_rate, stat_crit_chance, stat_crit_damage .png
@@ -51,22 +52,22 @@ PIECES (sizes are the art's own pixels)
         and 71 px below the card's top
 
 TEXT (Lilita One; "outlined" = dark #1A1A1A outline, 4 px)
-  top bar                coins 34 px white, outlined, then " - 12/sec" 26 px pale yellow #FFE6A0, outlined, both
-                         centred together in the pill right of the coin; sugar cubes 34 px white, outlined
+  top bar                seeds 34 px white, outlined, then " - 12/sec" 26 px pale yellow #FFE6A0, outlined, both
+                         centred together in the pill right of the seed; sugar cubes 34 px white, outlined
   upgrade card: name     34 px, brown #7A4A2A, left edge at x 252, 55 px below the card's top
                 value    50 px, dark brown #4A2E1A, 102 px below the card's top
                 level    28 px, white, outlined, under the icon ("Lv 44"), 128 px below the card's top
                 a thin line (#DEC8A2, 5 px) at x 234 between the icon and the words
                 the button: 26 px in from the card's right end, centred at 48% of the card's height
-  Upgrade button         "Upgrade" 33 px at 28% of the button's height, and the price 33 px next to a small coin
-                         (38 px) at 58%, white, outlined (both on the green face, above the lip)
+  Upgrade button         "Upgrade" 33 px at 28% of the button's height, and the price 33 px next to a small seed
+                         (44 px) at 58%, white, outlined (both on the green face, above the lip)
   AUTO                   28 px, white, outlined
   big numbers are short: 1.2K, 3.4M, 5.6B
 
 HOW IT BEHAVES (suggested, Artem can change it)
-  - Popping an enemy gives coins (a few coins fly to the coin counter). "N/sec" after the coins is how many coins
+  - Popping an enemy gives seeds (a few seeds fly to the seed counter). "N/sec" after the seeds is how many seeds
     came in per second over the last 10 seconds (updated every second).
-  - Each upgrade costs coins; the price goes up every level. The button is green when you can pay and grey when you
+  - Each upgrade costs seeds; the price goes up every level. The button is green when you can pay and grey when you
     can't; it squashes a little when pressed.
   - Upgrades: Damage, Health, Health Regen (% of health per second), Fire Rate (shots per second), Crit Chance,
     Crit Damage.
