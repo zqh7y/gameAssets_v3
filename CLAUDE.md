@@ -21,18 +21,21 @@ This repo holds all the art made so far and the Python tools that built it. The 
 Portrait 1080 x 1920. Look at `squished_assets/ui/main_screen/main_screen_mockup.png` first; its README.txt and
 layout.json give every piece, size, position, text style and how it behaves.
 
-- **Top 1000 px, the fight:** the kitchen counter (`squished_assets/battle_area/kitchen`, its README tells how the
-  room moves) scaled 1.302 to fill the height, its left side shown. The cherry stands on the left (x 249, feet on
-  y 870) and shoots to the right; enemies come in from the right edge and walk at it.
-- **Over the fight:** a top bar (power score, coins, sugar cubes, menu button), the stage line (map name,
-  floor-wave and 10 wave dots), a quest note with an alert badge, a side tab, and a row of 6 skill slots with an
-  AUTO button (skills are locked for now).
+- **Top 558 px, the fight:** the whole kitchen (`squished_assets/battle_area/kitchen`, its README tells how the
+  room moves) scaled 0.785 to fit the width, cut just under the counter top. The cherry stands on the left (x 150,
+  feet on y 524) and shoots to the right; enemies come in from the right edge and walk at it (Artem wanted them
+  far apart, so the fight is wide and low).
+- **Over the fight:** only the coins (with what they earn per second: "973 - 12/sec") and the sugar cubes at the
+  top, small, and the stage line under them (map name, floor-wave and 10 wave dots). No power score, menu button,
+  quest note or side tab (Artem removed them).
+- **The skill band (y 558-698):** one brown colour, with 6 skill slots and an AUTO button (skills are locked for now).
 - **Waves and floors:** 10 waves per floor, floors never end. The stage line: `squished_assets/ui/stage_banner/README.txt`.
   After wave 10 the floor-up screen plays (black screen, FLOOR N slams in): `squished_assets/ui/floor_up/README.txt`.
-- **Bottom, the upgrades:** a wooden board with upgrade cards (Damage, Health, Health Regen, Fire Rate, Crit Chance,
-  Crit Damage), each with a green Upgrade button showing its price in coins (grey when you can't pay), and a tab bar
-  with 6 tabs (Hero, Guns, Friends, Skills, Areas, Shop); only Hero is open for now.
-- **Money:** coins from popped enemies; sugar cubes are the rare money, from quests.
+- **Bottom (y 688 to the end), the upgrades:** a wooden board with 6 upgrade cards (Damage, Health, Health Regen,
+  Fire Rate, Crit Chance, Crit Damage), each with its cartoon icon (no circle behind it), level, name, value and a
+  green Upgrade button showing its price in coins (grey when you can't pay). No tab bar (Artem: "no nav bar at all").
+- **Money:** coins from popped enemies; sugar cubes are the rare money (the quest note that gave them was removed;
+  Artem decides what gives them now).
 - **The hero:** only the cherry for now (Artem: "we are not using them now" about the other fruits).
 - **Enemies:** small ant, fast ant, mouse, butterfly. The strong ant and the queen were dropped; their files are in
   `squished_assets/unused/` (same folders), so they can come back.
@@ -42,16 +45,16 @@ layout.json give every piece, size, position, text style and how it behaves.
 ### Units on the main screen
 
 "Scale" is the unit's size factor from the earlier arena (tile 59.55 px). On the main screen multiply the art by
-the unit's scale x 3.417 (the ants x 1.709: Artem wants them at half size). The same factor works for every strip
+the unit's scale x 2.060 (the ants x 1.030: Artem wants them at half size). The same factor works for every strip
 of that unit (walk, shoot, bite, death).
 
 | Unit | What it does here | Scale | On screen |
 | --- | --- | --- | --- |
-| Cherry with AK-47 | The hero: stands still and shoots (strips in `anim_export/shoot/`, cherry_ak47_*) | 0.221 | 0.755 |
-| Small Ant | Basic swarm unit; bites when it reaches the cherry | 0.260 | 0.444 |
-| Fast Ant | Quick but weak | 0.220 | 0.376 |
-| Mouse | A slim baby mouse, its body 2.5x an ant's; fast. Strips run, grab (lunge + bite on frame 3), carry; mouth points in mouse.json | 0.160 | 0.547 |
-| Butterfly | White and grey; flies and zig-zags over everything; lands and drinks juice (strips fly, drink; butterfly.json) | 0.181 | 0.619 |
+| Cherry with AK-47 | The hero: stands still and shoots (strips in `anim_export/shoot/`, cherry_ak47_*) | 0.221 | 0.455 |
+| Small Ant | Basic swarm unit; bites when it reaches the cherry | 0.260 | 0.268 |
+| Fast Ant | Quick but weak | 0.220 | 0.227 |
+| Mouse | A slim baby mouse, its body 2.5x an ant's; fast. Strips run, grab (lunge + bite on frame 3), carry; mouth points in mouse.json | 0.160 | 0.330 |
+| Butterfly | White and grey; flies and zig-zags over everything; lands and drinks juice (strips fly, drink; butterfly.json) | 0.181 | 0.373 |
 
 The mouse's carry strip and the butterfly's drink strip were made for stealing from and drinking from other fruits;
 with only the cherry on screen they can be its attacks (ask Artem).
@@ -95,12 +98,13 @@ walking, biting, shooting, ant death and the new enemies). In short:
 
 - Godot 4 with GDScript, written entirely by Claude Code, for Android and Google Play, portrait 1080 x 1920.
 - First version: the main screen (the fight, waves and floors, the stage line, the floor-up screen, the upgrades,
-  the top bar and a simple quest), everything else locked.
+  the coins and sugar cubes), the skills locked.
 - Feel: screen shake, hit-stop and squishy, satisfying kills. Sounds come later.
 
 ## What's missing
 
-- The screens behind the locked tabs (guns, fruit friends, skills, areas, shop) and the skills themselves.
+- Other screens (guns, fruit friends, skills, areas, shop; there is no tab bar to reach them for now), the skills
+  themselves, and what gives sugar cubes.
 - Sounds.
 
 ## Earlier design: the top-down arena (on hold)
@@ -128,7 +132,7 @@ ask Artem before using any of it. In short:
 
 | Path | Contents |
 | --- | --- |
-| `squished_assets/ui/main_screen/` | The main screen: mockup, README, layout.json, and every UI piece (panels, buttons, tabs, icons) |
+| `squished_assets/ui/main_screen/` | The main screen: mockup, README, layout.json, and every UI piece (panels, buttons, icons) |
 | `squished_assets/ui/stage_banner/` | The stage line (Gemini art in gemini/line), the font, README |
 | `squished_assets/ui/floor_up/` | The floor-up screen's timeline (README) |
 | `squished_assets/battle_area/kitchen/` | The kitchen: layers that move, layout.json, README, preview videos |
@@ -136,7 +140,7 @@ ask Artem before using any of it. In short:
 | `squished_assets/enemies/` | The mouse and butterfly: Gemini sheets, parts, death pieces |
 | `squished_assets/weapons/`, `shoot/` | Gun parts, shooting effects, preview GIFs and videos |
 | `squished_assets/anim/`, `cutouts/`, `parts/`, `fullres/` | Work files, cut-out characters and parts, full-size Gemini sheets |
-| `squished_assets/unused/` | Things Artem dropped (strong ant, queen, the first mouse, earlier UI tries), same folders |
+| `squished_assets/unused/` | Things Artem dropped (strong ant, queen, the first mouse, earlier UI tries, the first main screen's tab bar, quest note and icons), same folders |
 | `squished_assets/map_layout8/`, `bush_set/`, `previews/` | The earlier arena (on hold) |
 | `scripts/` | Python tools that made everything: rigs, previews, main_screen_mockup.py, stage_hud.py, floor_up.py, enemies_kitchen.py |
 

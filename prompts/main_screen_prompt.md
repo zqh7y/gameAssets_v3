@@ -1,7 +1,7 @@
-Build the first playable version of Squished Battler's main screen in Godot 4 (GDScript) for Android, portrait 1080 x 1920, in this repo (zqh7y/gameAssets_v3).
+Build the first playable version of Squished Battler's main screen in Godot 4 (GDScript) for Android, portrait 1080 x 1920, in this repo (zqh7y/gameAssets_v3). If a game/ folder already exists from an earlier run of an older version of this prompt, change it to match this one instead of starting over.
 
 First read CLAUDE.md, then these, and look at the mockup: the finished screen must look like it.
-- squished_assets/ui/main_screen/main_screen_mockup.png, README.txt, layout.json (every UI piece, where it goes, text styles, how it behaves)
+- squished_assets/ui/main_screen/main_screen_mockup.png, README.txt, layout.json (every UI piece, where it goes, text styles, how it behaves, unit sizes)
 - squished_assets/ui/stage_banner/README.txt (the stage line at the top)
 - squished_assets/ui/floor_up/README.txt (the FLOOR N screen after wave 10)
 - squished_assets/battle_area/kitchen/README.txt (the kitchen and how it moves)
@@ -10,32 +10,37 @@ The Python scripts that made the preview videos show the same logic: scripts/ene
 
 SETUP
 - Make the Godot project in a new folder game/ (game/project.godot), not at the repo root (Godot would import all 400 MB of work files).
-- Copy only the files the game uses from squished_assets/ into game/assets/, keeping their folders and names, with a small script (game/tools/sync_assets.py) so new art can be pulled in again later. Never edit, redraw or recolour the art.
-- Base size 1080 x 1920, stretch mode canvas_items, aspect expand (taller phones get a longer upgrade list).
+- Copy only the files the game uses from squished_assets/ into game/assets/, keeping their folders and names, with a small script (game/tools/sync_assets.py) so new art can be pulled in again later. Never edit, redraw or recolour the art. Nothing from squished_assets/unused/.
+- Base size 1080 x 1920, stretch mode canvas_items, aspect expand (on taller phones the upgrade board just gets taller).
 - Every number (damage, health, speeds, prices, rewards, which enemies each wave has, how much stronger each floor gets) goes in one config file: game/config/balance.json. Where something isn't decided, pick a simple default, put it there, and list it for Artem at the end.
 
-THE FIGHT (top 1000 px)
-- The kitchen: its layers and moving props exactly as its README and layout.json say, scaled 1.302 and shown from its left edge (picture x 0 to 829). Fighters stand on y 870.
-- The cherry stands at x 249 and shoots the nearest enemy with its AK-47: anim_export/shoot/cherry_ak47_* (idle when nothing is in range; muzzle, barrel angle and shell points from cherry_ak47.json; bullet, shell, smoke, muzzle flash and hit sparks from anim_export/shoot/fx). Play each shot's frames at 24 fps (snappy recoil) and hold the rest pose until the next shot, so any fire rate up to 8 shots a second looks right. Damage, fire rate and crits come from the upgrades.
-- Enemies come in from the right edge and walk to the cherry: small ant, fast ant, mouse (run strip), butterfly (fly strip, zig-zagging in the air). At the cherry they attack: ants loop their bite strip, the mouse loops its grab strip (bite on frame 3), the butterfly lands on the cherry and drinks (drink strip). Every attack takes some of the cherry's health.
+THE SCREEN, TOP TO BOTTOM (positions in layout.json)
+- y 0-558, the fight: the whole kitchen, scaled 0.785 to fit the width and cut just under the counter top.
+- Over the fight: only two small pills at the top (coins on the left, sugar cubes on the right) and the stage line under them. There is no power score, menu button, quest note or side tab.
+- y 558-698, the skill band: one flat brown colour (#7A4E2C, a dark line along its top) with the 6 skill slots and the AUTO button on it.
+- y 688 to the bottom, the upgrades: the wooden board with 6 upgrade cards. There is no tab bar.
+
+THE FIGHT
+- The kitchen: its layers and moving props exactly as its README and layout.json say, at scale 0.785 (1080 / 1376), the whole width shown, cut at y 558. Fighters stand on y 524.
+- The cherry stands at x 150 and shoots the nearest enemy with its AK-47: anim_export/shoot/cherry_ak47_* (idle when nothing is in range; muzzle, barrel angle and shell points from cherry_ak47.json; bullet, shell, smoke, muzzle flash and hit sparks from anim_export/shoot/fx). Play each shot's frames at 24 fps (snappy recoil) and hold the rest pose until the next shot, so any fire rate up to 8 shots a second looks right. Damage, fire rate and crits come from the upgrades.
+- Enemies come in from the right edge and walk all the way to the cherry: small ant, fast ant, mouse (run strip), butterfly (fly strip, zig-zagging in the air). At the cherry they attack: ants loop their bite strip, the mouse loops its grab strip (bite on frame 3), the butterfly lands on the cherry and drinks (drink strip). Every attack takes some of the cherry's health.
 - A hit flashes the enemy white and pushes it back a little. A popped enemy plays one of its 4 pop-apart strips (anim_export/ant_death) and leaves a juice splash lying flat on the counter (random angle, squashed to 50% height); the splashes stay until the next floor. Every pop gives coins, and a couple of coin icons fly up to the coin counter.
-- Sizes on screen: the units table in CLAUDE.md (cherry 0.755 of the art, small ant 0.444, fast ant 0.376, mouse 0.547, butterfly 0.619).
+- Sizes on screen (multiply the art, every strip of the unit, by these): cherry 0.455, small ant 0.268, fast ant 0.227, mouse 0.330, butterfly 0.373 (also in layout.json "units_on_screen" and the units table in CLAUDE.md).
 - Waves and floors: 10 waves per floor, floors never end. A wave is cleared when all its enemies are popped; the next one comes after a short pause, and enemies get stronger every floor. After wave 10 the stage line runs to its flag, then the floor-up screen plays (the fight pauses), then the next floor starts. If the cherry's health reaches 0, the same floor starts again from wave 1 with full health.
 - Health Regen heals the cherry slowly. Show its health as a small bar above it (there is no art for it yet: draw a simple rounded bar in code in the game's style and list it as missing art).
 
-OVER THE FIGHT (positions in layout.json)
-- Top bar: power (one number made from all the upgrades), coins, sugar cubes, and the menu button (opens nothing yet).
-- The stage line under it, exactly as its README says (dots fill, the current dot glows, the flag flaps, the numbers pop).
-- The quest note: a short chain of quests in the config (for example pop 20 ants, reach floor 2, upgrade Damage to level 5) with its progress. When one is done the red alert badge shows; a tap gives its sugar cubes and the next quest comes.
-- The side tab, the 6 skill slots and AUTO: only the looks for now. The "+" slot and the locked slots show a small "Coming soon" on the dark pill; AUTO switches on and off.
+OVER THE FIGHT AND THE SKILL BAND
+- Coins pill: the coin count, then " - N/sec" in smaller pale-yellow text, for example "973 - 12/sec". N is how many coins came in per second over the last 10 seconds, updated every second (the 10 goes in the config).
+- Sugar cubes pill: just the count. Nothing gives sugar cubes yet (the quests were removed; Artem will decide), so it starts at 0.
+- The stage line, exactly as its README says (dots fill, the current dot glows, the flag flaps, the numbers pop).
+- The 6 skill slots and AUTO: only the looks for now. The "+" slot and the locked slots show a small "Coming soon" on the dark pill; AUTO switches on and off.
 
 THE UPGRADES (bottom)
-- The wooden board with a scrolling list of 6 upgrade cards: Damage, Health, Health Regen, Fire Rate, Crit Chance, Crit Damage. Each shows its icon, level, name, value and a green Upgrade button with the price in coins (the grey button when you can't pay). A tap buys one level; holding the button keeps buying. Prices go up every level.
-- The tab bar: 6 tabs. Hero is open and selected; the others show their padlock and "Coming soon".
+- The wooden board (9-slice, its bottom edge at the bottom of the screen) with 6 upgrade cards on the plain card art: Damage, Health, Health Regen, Fire Rate, Crit Chance, Crit Damage. Each shows its icon (no circle behind it), level, name, value and a green Upgrade button with the price in coins (the grey button when you can't pay). A tap buys one level; holding the button keeps buying. Prices go up every level.
 - All text is drawn in code with Lilita One (squished_assets/ui/stage_banner/fonts), with the colours, sizes and outlines from the main screen README. Big numbers are short: 1.2K, 3.4M, 5.6B.
 
 ALSO
-- Save everything (coins, sugar cubes, upgrade levels, floor, wave, quest) on the phone and load it on start.
+- Save everything (coins, sugar cubes, upgrade levels, floor, wave) on the phone and load it on start.
 - Feel: small screen shakes, the quick white flash on hits, squishy pops. No sounds yet.
 - It must run in the Godot editor with F5. If you can run Godot where you are, run the project headless to catch errors and compare a screenshot with the mockup.
 - Write game/README.md: how to open and run it, in a few short simple steps for Artem (he doesn't write code).

@@ -4,334 +4,223 @@
   1920
  ],
  "note": "x, y, width, height in px on a 1080 x 1920 portrait screen",
- "battle": {
+ "fight": {
   "rect": [
    0,
    0,
    1080,
-   1000
+   558
   ],
-  "kitchen_scale": 1.3021,
-  "kitchen_crop_x": 0,
-  "ground_y": 870,
-  "cherry_x": 249
+  "kitchen_scale": 0.7849,
+  "kitchen_crop": "whole width, cut at the bottom",
+  "ground_y": 524,
+  "cherry_x": 150
  },
  "stage_line": [
   320,
-  154,
+  100,
   460,
   56
  ],
- "top_power_pill": [
-  24,
-  42,
-  300,
-  72
+ "top_money_pill": [
+  20,
+  20,
+  380,
+  60
  ],
- "top_power_icon": [
+ "top_money_icon": [
   10,
-  30,
-  90,
-  96
+  10,
+  80,
+  80
  ],
- "top_coins_pill": [
-  352,
-  42,
-  272,
-  72
+ "top_gems_pill": [
+  830,
+  20,
+  230,
+  60
  ],
- "top_coins_icon": [
-  338,
-  30,
-  95,
-  96
+ "top_gems_icon": [
+  816,
+  10,
+  85,
+  80
  ],
- "top_sugar_pill": [
-  650,
-  42,
-  254,
-  72
- ],
- "top_sugar_icon": [
-  636,
-  30,
-  102,
-  96
- ],
- "top_menu_button": [
-  953,
-  30,
-  103,
-  96
- ],
- "quest_note": [
-  806,
-  250,
-  250,
-  268
- ],
- "quest_reward_icon": [
-  877,
-  455,
-  53,
-  50
- ],
- "quest_alert_badge": [
-  1012,
-  242,
-  61,
-  62
- ],
- "side_tab": [
-  921,
-  560,
-  165,
-  92
- ],
- "bottom_panel": [
+ "upgrade_board": [
   0,
-  986,
+  688,
   1080,
-  950
+  1232
  ],
- "upgrade_row_1": [
-  42,
-  1036,
-  996,
-  156
- ],
- "upgrade_row_1_icon": [
-  73,
-  1078,
-  86,
-  41
- ],
- "upgrade_row_1_button": [
-  750,
-  1046,
-  262,
-  122
- ],
- "upgrade_row_2": [
-  42,
-  1204,
-  996,
-  156
- ],
- "upgrade_row_2_icon": [
-  70,
-  1228,
-  92,
-  78
- ],
- "upgrade_row_2_button": [
-  750,
-  1214,
-  262,
-  122
- ],
- "upgrade_row_3": [
-  42,
-  1372,
-  996,
-  156
- ],
- "upgrade_row_3_icon": [
-  71,
-  1396,
-  91,
-  78
- ],
- "upgrade_row_3_button": [
-  750,
-  1382,
-  262,
-  122
- ],
- "upgrade_row_4": [
-  42,
-  1540,
-  996,
-  156
- ],
- "upgrade_row_4_icon": [
-  73,
-  1584,
-  86,
-  37
- ],
- "upgrade_row_4_button": [
-  750,
-  1550,
-  262,
-  122
- ],
- "upgrade_row_5": [
-  42,
-  1708,
-  996,
-  156
- ],
- "upgrade_row_5_icon": [
-  78,
-  1732,
-  77,
-  78
- ],
- "upgrade_row_5_button": [
-  750,
-  1718,
-  262,
-  122
- ],
- "tab_bar": [
-  0,
-  1738,
-  1080,
-  186
- ],
- "tab_hero": [
-  4,
-  1730,
-  172,
-  186
- ],
- "tab_hero_icon": [
-  52,
-  1748,
-  75,
-  92
- ],
- "tab_weapons": [
-  184,
-  1744,
-  172,
+ "upgrade_cards": {
+  "first_y": 734,
+  "height": 176,
+  "gap": 16.8,
+  "x": 40,
+  "width": 1000
+ },
+ "upgrade_card_1": [
+  40,
+  734,
+  1000,
   176
  ],
- "tab_weapons_icon": [
-  200,
-  1762,
-  140,
-  92
- ],
- "tab_weapons_lock": [
-  307,
-  1752,
-  43,
-  54
- ],
- "tab_friends": [
-  364,
-  1744,
-  172,
-  176
- ],
- "tab_friends_icon": [
-  394,
-  1762,
-  113,
-  92
- ],
- "tab_friends_lock": [
-  487,
-  1752,
-  43,
-  54
- ],
- "tab_skills": [
-  544,
-  1744,
-  172,
-  176
- ],
- "tab_skills_icon": [
-  576,
-  1762,
-  108,
-  92
- ],
- "tab_skills_lock": [
-  667,
-  1752,
-  43,
-  54
- ],
- "tab_areas": [
-  724,
-  1744,
-  172,
-  176
- ],
- "tab_areas_icon": [
-  757,
-  1762,
+ "upgrade_card_1_icon": [
+  79,
+  752,
   106,
-  92
+  104
  ],
- "tab_areas_lock": [
-  847,
-  1752,
-  43,
-  54
+ "upgrade_card_1_button": [
+  758,
+  755,
+  252,
+  118
  ],
- "tab_shop": [
-  904,
-  1744,
-  172,
+ "upgrade_card_2": [
+  40,
+  927,
+  1000,
   176
  ],
- "tab_shop_icon": [
-  936,
-  1762,
-  108,
-  92
+ "upgrade_card_2_icon": [
+  72,
+  945,
+  121,
+  104
  ],
- "tab_shop_lock": [
-  1027,
-  1752,
-  43,
-  54
+ "upgrade_card_2_button": [
+  758,
+  948,
+  252,
+  118
+ ],
+ "upgrade_card_3": [
+  40,
+  1120,
+  1000,
+  176
+ ],
+ "upgrade_card_3_icon": [
+  76,
+  1138,
+  113,
+  104
+ ],
+ "upgrade_card_3_button": [
+  758,
+  1141,
+  252,
+  118
+ ],
+ "upgrade_card_4": [
+  40,
+  1312,
+  1000,
+  176
+ ],
+ "upgrade_card_4_icon": [
+  70,
+  1334,
+  124,
+  96
+ ],
+ "upgrade_card_4_button": [
+  758,
+  1333,
+  252,
+  118
+ ],
+ "upgrade_card_5": [
+  40,
+  1505,
+  1000,
+  176
+ ],
+ "upgrade_card_5_icon": [
+  80,
+  1523,
+  105,
+  104
+ ],
+ "upgrade_card_5_button": [
+  758,
+  1526,
+  252,
+  118
+ ],
+ "upgrade_card_6": [
+  40,
+  1698,
+  1000,
+  176
+ ],
+ "upgrade_card_6_icon": [
+  76,
+  1716,
+  111,
+  104
+ ],
+ "upgrade_card_6_button": [
+  758,
+  1719,
+  252,
+  118
+ ],
+ "skill_band": [
+  0,
+  558,
+  1080,
+  140
  ],
  "skill_slot_1": [
   24,
-  872,
-  112,
-  111
+  574,
+  100,
+  99
  ],
  "skill_slot_2": [
-  148,
-  872,
-  112,
-  110
+  136,
+  574,
+  100,
+  98
  ],
  "skill_slot_3": [
-  272,
-  872,
-  112,
-  110
+  248,
+  574,
+  100,
+  98
  ],
  "skill_slot_4": [
-  396,
-  872,
-  112,
-  110
+  360,
+  574,
+  100,
+  98
  ],
  "skill_slot_5": [
-  520,
-  872,
-  112,
-  110
+  472,
+  574,
+  100,
+  98
  ],
  "skill_slot_6": [
-  644,
-  872,
-  112,
-  110
+  584,
+  574,
+  100,
+  98
  ],
  "auto_button": [
-  939,
-  866,
-  111,
-  116
- ]
+  946,
+  568,
+  100,
+  104
+ ],
+ "units_on_screen": {
+  "note": "multiply the art (every strip of the unit) by this",
+  "cherry": 0.4553,
+  "small_ant": 0.2678,
+  "fast_ant": 0.2266,
+  "mouse": 0.3296,
+  "butterfly": 0.3729
+ }
 }

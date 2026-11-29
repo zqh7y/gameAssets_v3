@@ -1,66 +1,70 @@
-Squished Battler - the main screen UI (Nov 29 2026)
+Squished Battler - the main screen UI (v2, Nov 29 2026)
 
 The game's main screen, laid out like Legend of Slime (Artem's ask): the fight on top, upgrades at the bottom.
 Portrait 1080 x 1920. main_screen_mockup.png shows how it should look; layout.json has the x, y, width, height of
-every piece in it (px on the 1080 x 1920 screen). All UI art is from Gemini (gemini/ has the 4 full sheets) in the
-game's style; nothing in it has text: all text is drawn in code with Lilita One
+every piece in it (px on the 1080 x 1920 screen) and the unit sizes. All UI art is from Gemini (gemini/ has the 6
+full sheets) in the game's style; nothing in it has text: all text is drawn in code with Lilita One
 (squished_assets/ui/stage_banner/fonts/lilita-one-latin-400-normal.woff).
 Made by scripts/main_screen_mockup.py.
 
+v2 changes (Artem): no tab bar; a wider fight (the whole kitchen, so the cherry and the enemies are about twice as
+far apart); the skill slots and AUTO on their own one-colour band; only coins (with what they earn per second) and
+sugar cubes at the top, smaller; no quest note, side tab, power or menu button; new cartoon upgrade icons with no
+circle behind them, on a plain card. The dropped pieces are in squished_assets/unused/ui/main_screen_first_try/.
+
 SCREEN, TOP TO BOTTOM
-  0-1000     the fight: the kitchen (squished_assets/battle_area/kitchen, its README tells how it moves) scaled by
-             1.302 to fill 1000 px of height, its left side shown (picture x 0..829). Fighters stand on y 870.
-             The cherry stands at x 249 and shoots to the right; the enemies come in from the right edge.
-             Over the fight:
-               top bar (y 30-126): power, coins, sugar cubes (dark pills with their icon over the left end) and the
-                 menu button on the right
-               the stage line under it (y 154): squished_assets/ui/stage_banner/README.txt
-               the quest note on the right (y 250-518) with the red alert badge on its corner
-               the side tab on the right edge (y 560)
-               the skill row at the bottom of the fight (y 872-984): 6 slots and the round AUTO button
-  1000-1745  the upgrades: the wooden board (from y 986 to the bottom) holding the upgrade cards, 156 px tall with
-             12 px between them, starting at y 1036; the list scrolls (the 5th card peeks out under the tab bar)
-  1745-1920  the tab bar: 6 tabs on a dark wood strip (#5C3A22)
+  0-558      the fight: the whole kitchen (squished_assets/battle_area/kitchen, its README tells how it moves)
+             scaled 0.785 (= 1080 / 1376) to fit the width, cut at y 558, just under the counter top.
+             Fighters stand on y 524. The cherry stands at x 150 and shoots to the right; the enemies come in from
+             the right edge. Over the fight:
+               top bar (y 20-80): coins on the left, sugar cubes on the right (dark pills with their icon over the
+                 left end); coins show what they earn per second after the number: "973 - 12/sec"
+               the stage line under it (y 100): squished_assets/ui/stage_banner/README.txt
+  558-698    the skill band: one colour, warm brown #7A4E2C, with a 5 px dark line (#1A1A1A) along its top and a
+             4 px lighter line (#96663E) under that. On it: 6 skill slots (100 px, 12 px apart, from x 24, y 574) and
+             the round AUTO button on the right (104 px tall, x 946, y 568)
+  688-1920   the upgrades: the wooden board (9-slice, its bottom edge at the bottom of the screen; its top 10 px are
+             under the skill band) holding 6 upgrade cards, 1000 x 176 px at x 40, the first at y 734, 16.8 px
+             apart (spread evenly, 46 px from the board's top and bottom). No tab bar: the space is the board's.
+             On a taller phone the cards keep their size and the board just gets taller.
 
 PIECES (sizes are the art's own pixels)
   panels/bottom_panel_board.png  1236 x 283  9-slice, 70 px corners
-  panels/upgrade_card.png         687 x 178  scale to the card's height, then stretch only the middle:
-                                             keep 170 px on the left (the round icon spot is there, centre x 85,
-                                             y 76) and 50 px on the right
+  panels/upgrade_card.png        1205 x 288  the plain card: scale to the card's height, keep 70 px (of the art) at
+                                             each end, stretch the middle
   panels/pill_dark.png            475 x 105  scale to the height, keep 55 px at each end, stretch the middle
-  panels/quest_note.png           167 x 179  just scale it (250 px wide on screen)
   buttons/button_green.png        240 x 159  Upgrade button: scale to the height, keep 60 px ends, stretch the middle
   buttons/button_grey.png         239 x 159  the same button when you can't pay
-  buttons/button_menu.png         146 x 136
-  buttons/skill_slot_empty.png, skill_slot_locked.png, skill_slot_add.png   228 x 224 (112 px on screen)
+  buttons/skill_slot_empty.png, skill_slot_locked.png, skill_slot_add.png   228 x 224 (100 px on screen)
   buttons/button_auto.png         207 x 216  the round gear button ("AUTO" written over its bottom edge)
-  buttons/side_tab.png            259 x 144  its right side sits on the screen's right edge
-  tabs/tab_normal.png, tabs/tab_selected.png   9-slice, 40 px corners; the selected tab is 24 px taller
-  tabs/tab_icon_hero, weapons, friends, skills, areas, shop .png
-  icons/coin.png (coins), sugar_cube.png (sugar cubes, the rare money), power.png (power score), alert_badge.png,
-        padlock.png, stat_damage, stat_hp, stat_hp_regen, stat_fire_rate, stat_crit_chance, stat_crit_damage .png
+  icons/coin.png (coins), sugar_cube.png (sugar cubes, the rare money)
+  icons/stat_damage, stat_hp, stat_hp_regen, stat_fire_rate, stat_crit_chance, stat_crit_damage .png
+        the upgrade icons: no circle behind them, each fitted into a 124 x 104 box on the card, centred at x 132
+        and 70 px below the card's top
 
 TEXT (Lilita One; "outlined" = dark #1A1A1A outline, 4 px)
-  top bar numbers        42 px, white, outlined, centred in the pill right of the icon
-  upgrade card: name     34 px, brown #7A4A2A          value 50 px, dark brown #4A2E1A
-                level    30 px, white, outlined, under the icon ("Lv 44")
-  Upgrade button         "Upgrade" 34 px and the price 34 px next to a small coin, white, outlined
-  quest note             title 34 px brown, task 30 px dark brown, progress 34 px green #408C3C, reward 34 px
-  AUTO                   30 px, white, outlined
-  tab labels             30 px, dark brown (Hero, Guns, Friends, Skills, Areas, Shop)
+  top bar                coins 34 px white, outlined, then " - 12/sec" 26 px pale yellow #FFE6A0, outlined, both
+                         centred together in the pill right of the coin; sugar cubes 34 px white, outlined
+  upgrade card: name     34 px, brown #7A4A2A, left edge at x 226, 54 px below the card's top
+                value    50 px, dark brown #4A2E1A, 104 px below the card's top
+                level    28 px, white, outlined, under the icon ("Lv 44"), 40 px above the card's bottom
+                a thin line (#D6BA92, 4 px) at x 208 between the icon and the words
+  Upgrade button         "Upgrade" 33 px and the price 33 px next to a small coin (38 px), white, outlined
+  AUTO                   28 px, white, outlined
   big numbers are short: 1.2K, 3.4M, 5.6B
 
 HOW IT BEHAVES (suggested, Artem can change it)
-  - Popping an enemy gives coins (a few coins fly to the coin counter). Each upgrade costs coins; the price goes up
-    every level. The button is green when you can pay and grey when you can't; it squashes a little when pressed.
+  - Popping an enemy gives coins (a few coins fly to the coin counter). "N/sec" after the coins is how many coins
+    came in per second over the last 10 seconds (updated every second).
+  - Each upgrade costs coins; the price goes up every level. The button is green when you can pay and grey when you
+    can't; it squashes a little when pressed.
   - Upgrades: Damage, Health, Health Regen (% of health per second), Fire Rate (shots per second), Crit Chance,
-    Crit Damage. Power (top left) is one number made from all of them.
-  - Sugar cubes are the rare money; quests give them. The quest note shows the task and its progress; when it is
-    done the alert badge shows and a tap collects the reward, then the next quest comes.
-  - Only the Hero tab works for now; the other tabs and 5 of the 6 skill slots are locked (padlock): a tap shows a
-    small "Coming soon". AUTO toggles on and off. The side tab and the menu button can open nothing yet.
+    Crit Damage.
+  - Sugar cubes are the rare money. The quest note that gave them is gone, so nothing gives them yet (Artem decides).
+  - 5 of the 6 skill slots are locked (padlock) and the "+" slot does nothing yet: a tap shows a small
+    "Coming soon". AUTO toggles on and off.
 
 UNIT SIZES ON THIS SCREEN (multiply the art by these; the same for walk, shoot, bite and death strips)
-  cherry 0.755   small ant 0.444 and fast ant 0.376 (ants at half size, as Artem asked)   mouse 0.547
-  butterfly 0.619   (= the unit table's scale x 3.417; ants x 1.709)
+  cherry 0.455   small ant 0.268 and fast ant 0.227 (ants at half size, as Artem asked)   mouse 0.330
+  butterfly 0.373   (= the unit table's scale x 2.060; ants x 1.030)
   death splashes lie flat on the counter: turn to a random angle, then squash to 50% height.
