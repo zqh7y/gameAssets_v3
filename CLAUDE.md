@@ -4,7 +4,8 @@ Squished Battler is a portrait 9:16 game for Android / Google Play: cute fruits 
 (and a mouse and a butterfly) that want to eat them; every kill leaves juice on the floor.
 Since late Nov 2026 the main screen is an idle game laid out like Legend of Slime: the fight on top (a cherry with
 an AK-47 holds a kitchen counter against endless waves of enemies) and upgrades at the bottom.
-This repo holds all the art made so far and the Python tools that built it. The game itself is not coded yet.
+This repo holds all the art made so far and the Python tools that built it. The game itself is not coded yet; a quick
+web play test (`play_test/index.html`, made so Artem could try the feel) shows how it should play, with every number.
 
 ## Working with Artem
 
@@ -29,6 +30,12 @@ layout.json give every piece, size, position, text style and how it behaves.
   top, small, and the stage line under them (map name, floor-wave and 10 wave dots). No power score, menu button,
   quest note or side tab (Artem removed them).
 - **The skill band (y 558-698):** one brown colour, with 6 skill slots and an AUTO button (skills are locked for now).
+- **The 3 roads:** enemies walk in on 3 roads across the counter (feet on y 492, 524, 549; drawn at 0.9x, 1x, 1.08x),
+  spread so they don't all walk the same road (Artem's ask). Draw back to front.
+- **Mutations:** every wave the enemies get 1-4 mutations (Speedy, Shield, Swarm, Armor, Regen, Dodge, Jump, Split into
+  3 minis, Giant, Rage, Ghost, Bomb), shown in a quick warning before the wave (ribbon + one tile per mutation, about
+  1.6 s) and as small icons under the stage line during it (Artem: "Its really easy to win"). Rules, numbers and art:
+  `squished_assets/ui/mutations/README.txt`.
 - **Waves and floors:** 10 waves per floor, floors never end. The stage line: `squished_assets/ui/stage_banner/README.txt`.
   After wave 10 the floor-up screen plays (black screen, FLOOR N slams in): `squished_assets/ui/floor_up/README.txt`.
 - **Bottom (y 692 to the end), the upgrades:** a wooden tray with 6 upgrade cards (Damage, Health, Health Regen,
@@ -137,6 +144,8 @@ ask Artem before using any of it. In short:
 | `squished_assets/ui/main_screen/` | The main screen: mockup, README, layout.json, and every UI piece (panels, buttons, icons) |
 | `squished_assets/ui/stage_banner/` | The stage line (Gemini art in gemini/line), the font, README |
 | `squished_assets/ui/floor_up/` | The floor-up screen's timeline (README) |
+| `squished_assets/ui/mutations/` | Enemy mutation icons, the before-wave warning (ribbon, sign, tile), the shield bubble, README with every rule |
+| `play_test/` | The web play test (index.html; its CONFIG has every number). `scripts/web_play_export.py` makes its assets/ |
 | `squished_assets/battle_area/kitchen/` | The kitchen: layers that move, layout.json, README, preview videos |
 | `squished_assets/anim_export/` | Game-ready strips (walk, bite, shoot, pop apart, mouse, butterfly) and death splashes, with README.txt |
 | `squished_assets/enemies/` | The mouse and butterfly: Gemini sheets, parts, death pieces |

@@ -4,6 +4,8 @@ First read CLAUDE.md, then these, and look at the mockup: the finished screen mu
 - squished_assets/ui/main_screen/main_screen_mockup.png, README.txt, layout.json (every UI piece, where it goes, text styles, how it behaves, unit sizes)
 - squished_assets/ui/stage_banner/README.txt (the stage line at the top)
 - squished_assets/ui/floor_up/README.txt (the FLOOR N screen after wave 10)
+- squished_assets/ui/mutations/README.txt (enemy mutations, the warning before every wave, the 3 roads)
+- play_test/index.html: a web play test of this screen that Artem played. Copy its rules and start from its CONFIG numbers (put them in balance.json).
 - squished_assets/battle_area/kitchen/README.txt (the kitchen and how it moves)
 - squished_assets/anim_export/README.txt (every animation strip: frames, sizes, fps, JSON points)
 The Python scripts that made the preview videos show the same logic: scripts/enemies_kitchen.py (the fight), scripts/stage_hud.py, scripts/floor_up.py, scripts/kitchen_anim.py, scripts/main_screen_mockup.py.
@@ -21,12 +23,14 @@ THE SCREEN, TOP TO BOTTOM (positions in layout.json)
 - y 692 to the bottom, the upgrades: the wooden tray with 6 upgrade cards, all in the flat cartoon style of their icons. There is no tab bar.
 
 THE FIGHT
-- The kitchen: its layers and moving props exactly as its README and layout.json say, at scale 0.785 (1080 / 1376), the whole width shown, cut at y 558. Fighters stand on y 524.
+- The kitchen: its layers and moving props exactly as its README and layout.json say, at scale 0.785 (1080 / 1376), the whole width shown, cut at y 558. The cherry stands on y 524.
+- 3 roads: enemies walk on 3 roads across the counter, feet on y 492, 524 and 549, drawn at 0.9x, 1x and 1.08x their size (back to front), spread so they don't all take the same road (the mutations README says how).
 - The cherry stands at x 150 and shoots the nearest enemy with its AK-47: anim_export/shoot/cherry_ak47_* (idle when nothing is in range; muzzle, barrel angle and shell points from cherry_ak47.json; bullet, shell, smoke, muzzle flash and hit sparks from anim_export/shoot/fx). Play each shot's frames at 24 fps (snappy recoil) and hold the rest pose until the next shot, so any fire rate up to 8 shots a second looks right. Damage, fire rate and crits come from the upgrades.
 - Enemies come in from the right edge and walk all the way to the cherry: small ant, fast ant, mouse (run strip), butterfly (fly strip, zig-zagging in the air). At the cherry they attack: ants loop their bite strip, the mouse loops its grab strip (bite on frame 3), the butterfly lands on the cherry and drinks (drink strip). Every attack takes some of the cherry's health.
 - A hit flashes the enemy white and pushes it back a little. A popped enemy plays one of its 4 pop-apart strips (anim_export/ant_death) and leaves a juice splash lying flat on the counter (random angle, squashed to 50% height); the splashes stay until the next floor. Every pop gives seeds (the money: ants carry seeds), and a couple of seed icons fly up to the seed counter.
 - Sizes on screen (multiply the art, every strip of the unit, by these): cherry 0.455, small ant 0.268, fast ant 0.227, mouse 0.330, butterfly 0.373 (also in layout.json "units_on_screen" and the units table in CLAUDE.md).
 - Waves and floors: 10 waves per floor, floors never end. A wave is cleared when all its enemies are popped; the next one comes after a short pause, and enemies get stronger every floor. After wave 10 the stage line runs to its flag, then the floor-up screen plays (the fight pauses), then the next floor starts. If the cherry's health reaches 0, the same floor starts again from wave 1 with full health.
+- Mutations: every wave the enemies get 1-4 mutations (Speedy, Shield, Swarm, Armor, Regen, Dodge, Jump, Split, Giant, Rage, Ghost, Bomb), with a quick warning before the wave and small icons under the stage line during it, exactly as squished_assets/ui/mutations/README.txt and the play test do. A shot aimed at an enemy standing right at the gun hits at once (bullets also check their whole path each frame, so none skip through an enemy).
 - Health Regen heals the cherry slowly. Show its health as a small bar above it (there is no art for it yet: draw a simple rounded bar in code in the game's style and list it as missing art).
 
 OVER THE FIGHT AND THE SKILL BAND

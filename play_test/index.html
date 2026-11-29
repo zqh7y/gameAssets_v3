@@ -1,0 +1,1002 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Squished Battler – play test</title>
+<link rel="icon" href="data:,">
+<style>
+  @font-face { font-family: 'Lilita'; src: url('assets/lilita.woff') format('woff'); font-display: block; }
+  html, body { margin: 0; height: 100%; background: #2b1a10; overflow: hidden; touch-action: none;
+    -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
+  canvas { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); display: block; }
+  #loading { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+    color: #ffd45e; font: 28px 'Lilita', 'Arial Black', sans-serif; letter-spacing: 1px; }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="loading">Loading...</div>
+<script>
+'use strict';
+// ============================================================================================================
+// ALL GAME NUMBERS LIVE HERE (one place to tune them). Prices, stats and waves are first guesses for play-testing.
+// ============================================================================================================
+const CONFIG = {
+  upgrades: [   // value(level) and price(level); "per" is added each level unless "mul" is set (then multiplied)
+    { key: 'damage', name: 'Damage',       icon: 'stat_damage',      base: 10,  mul: 1.10, cost: 6,  grow: 1.16, show: v => fmt(v) },
+    { key: 'health', name: 'Health',       icon: 'stat_hp',          base: 100, mul: 1.10, cost: 6,  grow: 1.16, show: v => fmt(v) },
+    { key: 'regen',  name: 'Health Regen', icon: 'stat_hp_regen',    base: 0.5, per: 0.1, max: 5,   cost: 10, grow: 1.20, show: v => v.toFixed(1) + '%/s' },
+    { key: 'rate',   name: 'Fire Rate',    icon: 'stat_fire_rate',   base: 3.0, per: 0.25, max: 8,  cost: 15, grow: 1.22, show: v => v.toFixed(1) + '/s' },
+    { key: 'critc',  name: 'Crit Chance',  icon: 'stat_crit_chance', base: 5,   per: 1,   max: 75,  cost: 20, grow: 1.22, show: v => Math.round(v) + '%' },
+    { key: 'critd',  name: 'Crit Damage',  icon: 'stat_crit_damage', base: 150, per: 10,             cost: 20, grow: 1.20, show: v => Math.round(v) + '%' },
+  ],
+  enemies: {    // floor 1 numbers; px/s on the 1080-wide screen (about 880 px from the right edge to the cherry,
+                // so 175 px/s = 5 s to reach it); bite = damage per bite; walk_fps keeps the legs in step with the speed
+    ant_small: { hp: 30, speed: 175, walk_fps: 26, bite: 5,  seeds: 1, reach: 70 },
+    ant_fast:  { hp: 18, speed: 260, walk_fps: 34, bite: 4,  seeds: 2, reach: 72 },
+    mouse:     { hp: 90, speed: 290, walk_fps: 30, bite: 12, seeds: 6, reach: 112 },
+    butterfly: { hp: 30, speed: 170, walk_fps: 26, bite: 4,  seeds: 2, reach: 30, fly_h: 210 },
+  },
+  perFloor: { hp: 1.40, bite: 1.18, seeds: 1.30 },   // multiplied once per floor above 1
+  perWave:  { hp: 0.06 },                              // +6% hp per wave inside a floor
+  wavesPerFloor: 10,
+  wave: { base: 4, perWave: 1, fastFrom: 3, fastShare: 0.35, butterflyFrom: 5, butterflyEvery: 4, mouseFrom: 7 },
+  spawnEvery: [0.35, 0.6],       // seconds between enemies, random in this range
+  range: 700,                    // the cherry shoots enemies at most this far to its right (px), so they walk in first
+  wavePause: 0.6,                // seconds between waves
+  seedsPerSecWindow: 10,         // "N/sec" = seeds that came in over the last 10 seconds / 10
+  startSeeds: 0, startGems: 0,
+  knockback: 4, hitFlash: 0.07, hitStop: 0.035,   // knockback px per hit (small: the AK fires fast)
+  // the 3 roads on the counter: where the feet are (screen y) and how big the units look there (back is smaller)
+  lanes: [ { y: 492, scale: 0.9 }, { y: 524, scale: 1.0 }, { y: 549, scale: 1.08 } ],
+  laneCrowd: 20,                 // px: enemies already biting in the same road make the next one stop this much further out
+  mutations: {
+    // how many each wave gets: base + 1 every "plusEvery" waves + "plusPerFloor" per floor above 1 (max "max");
+    // the boss wave (wave 10) gets one more and always Giant
+    count: { base: 1, plusEvery: 5, plusPerFloor: 1, max: 4, bossWaveExtra: 1 },
+    unlock: { tier2: 4, tier3: 8 },      // the wave count ((floor - 1) * 10 + wave) when tier 2 and tier 3 can show up
+    alert: { seconds: 1.6, spawnDelay: 0.5 },   // the warning before every wave; enemies start coming after spawnDelay
+    list: {   // "share": only that part of the wave gets it (at least 1 enemy); everything else goes to every enemy
+      speedy: { tier: 1, name: 'Speedy', desc: '+50% speed',     speed: 1.5 },
+      shield: { tier: 1, name: 'Shield', desc: 'Bubble shield',  shieldPct: 0.35 },
+      swarm:  { tier: 1, name: 'Swarm',  desc: '+60% enemies',   count: 1.6, hp: 0.75 },
+      armor:  { tier: 1, name: 'Armor',  desc: '-25% damage',    damageTaken: 0.75 },
+      regen:  { tier: 2, name: 'Regen',  desc: 'Heals itself',   perSec: 0.12, after: 0.8 },
+      dodge:  { tier: 2, name: 'Dodge',  desc: 'Dodges 25%',     chance: 0.25 },
+      jump:   { tier: 2, name: 'Jump',   desc: 'Leaps ahead',    every: [1.3, 2.0], dist: 150, time: 0.4, height: 60 },
+      split:  { tier: 2, name: 'Split',  desc: 'Pops into 3',    share: 0.5, minis: 3, hp: 0.2, scale: 0.6, speed: 1.15, bite: 0.4 },
+      giant:  { tier: 3, name: 'Giant',  desc: 'Huge & tough',   share: 0.2, scale: 1.45, hp: 2.2, speed: 0.8, bite: 2, seeds: 3 },
+      rage:   { tier: 3, name: 'Rage',   desc: 'Fast when hurt', below: 0.5, speed: 1.7, bite: 1.4 },
+      ghost:  { tier: 3, name: 'Ghost',  desc: 'Fades away',     cycle: 2.6, hidden: 0.8 },
+      bomb:   { tier: 3, name: 'Bomb',   desc: 'Blows up',       share: 0.35, damagePct: 0.12, blastRadius: 130, blastPct: 0.6 },
+    },
+  },
+};
+const ML = CONFIG.mutations.list;
+
+// ============================================================================================================
+const W = 1080, FIGHT_H = 558, CHERRY_X = 150, BAND_H = 140, BOARD_Y = FIGHT_H + BAND_H - 6;
+const CARD_X = 66, CARD_H = 168, CARD_PAD = 66;
+const INK = '#1A1A1A';
+let H = 1920;                       // grows on tall phones: the board gets taller
+const cv = document.getElementById('c'), ctx = cv.getContext('2d');
+const IMG = {};
+let MAN, GROUND;
+const tmp = document.createElement('canvas'), tctx = tmp.getContext('2d');
+tmp.width = 400; tmp.height = 400;
+
+function fmt(n) {
+  n = Math.floor(n);
+  if (n < 1000) return String(n);
+  const u = ['K', 'M', 'B', 'T', 'aa', 'ab', 'ac'];
+  let i = -1;
+  while (n >= 1000 && i < u.length - 1) { n /= 1000; i++; }
+  return (n < 10 ? n.toFixed(1).replace(/\.0$/, '') : Math.floor(n)) + u[i];
+}
+const rnd = (a, b) => a + Math.random() * (b - a);
+const pick = a => a[Math.floor(Math.random() * a.length)];
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const ease = t => { t = clamp(t, 0, 1); return t * t * (3 - 2 * t); };
+const backOut = t => { t = clamp(t, 0, 1); const c = 1.9; return 1 + (c + 1) * Math.pow(t - 1, 3) + c * Math.pow(t - 1, 2); };
+function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+
+// ---------------------------------------------------------------- loading
+function loadImg(name, file) {
+  return new Promise((ok, bad) => {
+    const im = new Image();
+    im.onload = () => { IMG[name] = im; ok(); };
+    im.onerror = () => bad(new Error('missing ' + file));
+    im.src = 'assets/' + file;
+  });
+}
+async function load() {
+  MAN = await (await fetch('assets/manifest.json')).json();
+  GROUND = MAN.kitchen.ground_y;
+  const jobs = [loadImg('kitchen', 'kitchen.jpg'), loadImg('cherry_idle', 'cherry_idle.png'), loadImg('cherry_shoot', 'cherry_shoot.png'),
+    loadImg('bullet', 'ak47_bullet.png'), loadImg('shell', 'ak47_shell.png'), loadImg('smoke', 'ak47_smoke.png'),
+    loadImg('floor_splash', 'floor_splash.png'), loadImg('explosion', 'explosion.png')];
+  for (let v = 0; v < 4; v++) jobs.push(loadImg('spark' + v, `hit_spark_${v}.png`));
+  for (const k of ['ant_small', 'ant_fast', 'mouse', 'butterfly']) {
+    jobs.push(loadImg(k + '_walk', `${k}_walk.png`), loadImg(k + '_attack', `${k}_attack.png`));
+    MAN[k].deaths.forEach((d, i) => jobs.push(loadImg(`${k}_death_${i}`, d.file)));
+    MAN[k].splashes.forEach((s, i) => jobs.push(loadImg(`${k}_splash_${i}`, s.file)));
+  }
+  for (const n of ['pill_dark', 'bottom_panel_board', 'upgrade_card', 'button_green', 'button_grey', 'skill_slot_add',
+    'skill_slot_locked', 'button_auto', 'seed', 'sugar_cube', 'stat_damage', 'stat_hp', 'stat_hp_regen', 'stat_fire_rate',
+    'stat_crit_chance', 'stat_crit_damage', 'alert_ribbon', 'alert_warning', 'mutation_tile', 'shield_bubble'])
+    jobs.push(loadImg(n, n + '.png'));
+  for (const n of MAN.mutations.names) jobs.push(loadImg('mut_' + n, `mut_${n}.png`));
+  for (const n of ['node_filled', 'node_current', 'node_empty', 'bar', 'bar_filled', 'flag'])
+    jobs.push(loadImg('line_' + n, `line_${n}.png`));
+  jobs.push(document.fonts.load('40px Lilita'));
+  await Promise.all(jobs);
+}
+
+// ---------------------------------------------------------------- state
+const S = { seeds: CONFIG.startSeeds, gems: CONFIG.startGems, lv: {}, floor: 1, wave: 1, auto: true };
+CONFIG.upgrades.forEach(u => S.lv[u.key] = 0);
+function save() { try { localStorage.setItem('squished_battler_play_v1', JSON.stringify(S)); } catch (e) {} }
+function restore() {
+  try {
+    const d = JSON.parse(localStorage.getItem('squished_battler_play_v1') || 'null');
+    if (d && d.lv) { Object.assign(S, d); CONFIG.upgrades.forEach(u => { if (typeof S.lv[u.key] !== 'number') S.lv[u.key] = 0; }); }
+  } catch (e) {}
+}
+function stat(key, lv = S.lv[key]) {
+  const u = CONFIG.upgrades.find(x => x.key === key);
+  let v = u.mul ? u.base * Math.pow(u.mul, lv) : u.base + u.per * lv;
+  return u.max ? Math.min(u.max, v) : v;
+}
+function price(u, lv = S.lv[u.key]) { return Math.ceil(u.cost * Math.pow(u.grow, lv)); }
+function maxed(u) { return u.max !== undefined && stat(u.key) >= u.max; }
+
+let enemies = [], bullets = [], shells = [], smokes = [], sparks = [], deaths = [], splashes = [], flyers = [], floaters = [];
+let explosions = [], pops = [], hearts = [];
+let queue = [], spawnT = 0, waveClearT = -1, hp = 100, fireT = 0, shotT = 99, shotN = 0, time = 0;
+let shake = 0, hitStop = 0, cherryHurt = 0, income = [], seedPulse = 0;
+let floorUp = null, defeat = null, toast = null, stageEv = null, numPop = 0, alertBox = null, laneBag = [];
+const WAVE = { muts: [], swarm: false };
+
+// ---------------------------------------------------------------- waves and mutations
+function buildWave(f, w) {
+  const c = CONFIG.wave, n = c.base + c.perWave * (w - 1), list = [];
+  for (let i = 0; i < n; i++) {
+    let k = 'ant_small';
+    if (w >= c.fastFrom && Math.random() < c.fastShare) k = 'ant_fast';
+    if (w >= c.butterflyFrom && i % c.butterflyEvery === c.butterflyEvery - 1) k = 'butterfly';
+    list.push(k);
+  }
+  if (w >= c.mouseFrom) list.push('mouse');
+  if (w === CONFIG.wavesPerFloor) list.push('mouse');
+  return list;
+}
+function rollMutations(f, w) {
+  const c = CONFIG.mutations, g = (f - 1) * CONFIG.wavesPerFloor + w, boss = w === CONFIG.wavesPerFloor;
+  const tier = g >= c.unlock.tier3 ? 3 : g >= c.unlock.tier2 ? 2 : 1;
+  const pool = Object.keys(ML).filter(k => ML[k].tier <= tier);
+  let n = c.count.base + Math.floor((w - 1) / c.count.plusEvery) + (f - 1) * c.count.plusPerFloor + (boss ? c.count.bossWaveExtra : 0);
+  n = Math.min(n, c.count.max, pool.length);
+  const out = [];
+  if (boss && pool.includes('giant')) out.push('giant');
+  while (out.length < n) { const k = pick(pool); if (!out.includes(k)) out.push(k); }
+  return out;
+}
+function startWave() {
+  WAVE.muts = rollMutations(S.floor, S.wave);
+  WAVE.swarm = WAVE.muts.includes('swarm');
+  let kinds = buildWave(S.floor, S.wave);
+  if (WAVE.swarm) {
+    const extra = Math.round(kinds.length * (ML.swarm.count - 1)), small = kinds.filter(k => k !== 'mouse');
+    for (let i = 0; i < extra; i++) kinds.splice(Math.floor(rnd(0, kinds.length)), 0, pick(small));
+  }
+  const all = WAVE.muts.filter(k => !ML[k].share);
+  queue = kinds.map(kind => ({ kind, muts: new Set(all) }));
+  for (const k of WAVE.muts.filter(k => ML[k].share)) {          // giant and bomb: only part of the wave
+    const n = Math.max(1, Math.round(queue.length * ML[k].share));
+    shuffle(queue.map((_, i) => i)).slice(0, n).forEach(i => queue[i].muts.add(k));
+  }
+  laneBag = [];
+  spawnT = CONFIG.mutations.alert.spawnDelay; waveClearT = -1;
+  alertBox = { t: 0, muts: WAVE.muts.slice(), wave: S.wave, boss: S.wave === CONFIG.wavesPerFloor };
+}
+function nextLane() { if (!laneBag.length) laneBag = shuffle([0, 1, 2]); return laneBag.pop(); }
+function spawn(kind, o = {}) {
+  const c = CONFIG.enemies[kind], m = MAN[kind], f = S.floor - 1;
+  const muts = o.muts || new Set(), mini = !!o.mini, giant = muts.has('giant');
+  const lane = o.lane !== undefined ? o.lane : nextLane(), L = CONFIG.lanes[lane];
+  const sc = L.scale * (giant ? ML.giant.scale : 1) * (mini ? ML.split.scale : 1);
+  let hpMax = c.hp * Math.pow(CONFIG.perFloor.hp, f) * (1 + CONFIG.perWave.hp * (S.wave - 1));
+  if (muts.has('swarm')) hpMax *= ML.swarm.hp;
+  if (giant) hpMax *= ML.giant.hp;
+  if (o.hp) hpMax = o.hp;
+  const e = {
+    kind, lane, baseY: L.y, y: L.y, sc, muts, mini, hp: hpMax, hpMax,
+    x: o.x !== undefined ? o.x : W + m.walk.fw * sc * 0.6 + rnd(0, 30),
+    shield: muts.has('shield') ? hpMax * ML.shield.shieldPct : 0,
+    state: 'walk', t: rnd(0, 1), age: 0, phase: rnd(0, 6.28), ghostOff: rnd(0, ML.ghost.cycle), flash: 0, bitT: 0,
+    lastHit: -99, regenFx: 0, hop: null, nextHop: rnd(ML.jump.every[0], ML.jump.every[1]) * 0.6,
+    pop: o.yFrom !== undefined ? { t: 0, yFrom: o.yFrom } : null,
+    stopX: CHERRY_X + c.reach * Math.max(sc, 0.85) + rnd(0, 26),
+    bite: c.bite * Math.pow(CONFIG.perFloor.bite, f) * (giant ? ML.giant.bite : 1) * (mini ? ML.split.bite : 1),
+    seeds: o.seeds !== undefined ? o.seeds : Math.round(c.seeds * Math.pow(CONFIG.perFloor.seeds, f) * (giant ? ML.giant.seeds : 1)),
+  };
+  e.shieldMax = e.shield;
+  if (kind === 'butterfly') e.y = flyY(e);
+  enemies.push(e);
+  return e;
+}
+const enraged = e => e.muts.has('rage') && e.hp < e.hpMax * ML.rage.below;
+function speedK(e) {
+  return (e.muts.has('speedy') ? ML.speedy.speed : 1) * (e.muts.has('giant') ? ML.giant.speed : 1) *
+    (e.mini ? ML.split.speed : 1) * (enraged(e) ? ML.rage.speed : 1);
+}
+function ghostVis(e) {
+  if (!e.muts.has('ghost')) return 1;
+  const c = ML.ghost, p = (e.age + e.ghostOff) % c.cycle, h0 = c.cycle - c.hidden, r = 0.15;
+  if (p < h0 - r) return 1;
+  if (p < h0) return 1 - 0.8 * (p - (h0 - r)) / r;
+  if (p < c.cycle - r) return 0.2;
+  return 0.2 + 0.8 * (p - (c.cycle - r)) / r;
+}
+const hidden = e => ghostVis(e) < 0.6;
+function flyY(e) { return e.baseY - CONFIG.enemies.butterfly.fly_h * e.sc + 38 * Math.sin(e.age * 3.1 + e.phase); }
+function offY(e) {                                    // a jump or the little pop of a new mini, on top of its road
+  let y = 0;
+  if (e.hop) y -= ML.jump.height * e.sc * Math.sin(Math.PI * clamp(e.hop.t / ML.jump.time, 0, 1));
+  if (e.pop) { const k = clamp(e.pop.t / 0.32, 0, 1); y += (e.pop.yFrom - e.baseY) * (1 - k) - 46 * Math.sin(Math.PI * k); }
+  return y;
+}
+function box(e) {
+  const s = MAN[e.kind][e.state === 'attack' ? 'attack' : 'walk'], y = e.y + offY(e);
+  return { hw: s.fw * 0.42 * e.sc, top: y - s.ay * 0.95 * e.sc, bot: y - s.ay * 0.05 * e.sc, cy: y - s.ay * 0.5 * e.sc, h: s.ay * e.sc, s };
+}
+
+// ---------------------------------------------------------------- cherry
+const C = () => MAN.cherry;
+function cherryOrigin() { return [CHERRY_X - C().ax, GROUND - C().ay]; }
+function target() {
+  let best = null;
+  for (const e of enemies) if (e.x <= CHERRY_X + CONFIG.range && !hidden(e) && (!best || e.x < best.x)) best = e;
+  return best;
+}
+function shoot(tg) {
+  const half = (shotN++ % 2) * 3, p = C().shoot_pts[half], [ox, oy] = cherryOrigin();
+  const mx = ox + p.muzzle[0], my = oy + p.muzzle[1], tb = box(tg);
+  if (tg.x - tb.hw < mx + 40) {
+    if (tg.muts.has('dodge') && Math.random() < ML.dodge.chance) floaters.push({ x: tg.x, y: tb.top - 6, t: 0, s: 'MISS', col: '#CFE8FF' });
+    else hitEnemy(tg, Math.max(mx + 10, tg.x - tb.hw * 0.4), tb.cy);
+  } else bullets.push({ x: mx, y: my, a: Math.atan2(tb.cy - my, tg.x - mx), v: C().bullet_speed, life: 0.8, passed: null });
+  const sh = C().shell, ex = ox + p.eject[0], ey = oy + p.eject[1];
+  shells.push({ x: ex, y: ey, vx: sh.start_velocity_px_per_s[0] + rnd(-1, 1) * sh.random_px_per_s[0],
+    vy: sh.start_velocity_px_per_s[1] + rnd(-1, 1) * sh.random_px_per_s[1], r: rnd(0, 6.28), spin: rnd(10, 17) * (Math.random() < .5 ? -1 : 1),
+    floor: GROUND + rnd(-12, 12), bounced: false, rest: -1 });
+  smokes.push({ x: mx, y: my, t: 0 });
+  shotT = 0;
+}
+function segHit(x0, y0, x1, y1, L, R, T, B) {      // where a bullet's path this frame enters a box (0..1), or -1
+  let t0 = 0, t1 = 1;
+  const dx = x1 - x0, dy = y1 - y0, p = [-dx, dx, -dy, dy], q = [x0 - L, R - x0, y0 - T, B - y0];
+  for (let i = 0; i < 4; i++) {
+    if (p[i] === 0) { if (q[i] < 0) return -1; continue; }
+    const r = q[i] / p[i];
+    if (p[i] < 0) { if (r > t1) return -1; if (r > t0) t0 = r; } else { if (r < t0) return -1; if (r < t1) t1 = r; }
+  }
+  return t0;
+}
+function hitEnemy(e, x, y) {
+  const crit = Math.random() * 100 < stat('critc');
+  let dmg = stat('damage') * (crit ? stat('critd') / 100 : 1);
+  if (e.muts.has('armor')) dmg *= ML.armor.damageTaken;
+  e.lastHit = time; e.flash = CONFIG.hitFlash;
+  e.x += CONFIG.knockback * (e.kind === 'mouse' || e.muts.has('giant') ? 0.5 : 1);
+  sparks.push({ x, y, v: Math.floor(Math.random() * 4), t: 0 });
+  if (e.shield > 0) {
+    const s = Math.min(e.shield, dmg);
+    e.shield -= s; dmg -= s;
+    floaters.push({ x: x + rnd(-10, 10), y: y - 20, t: 0, s: fmt(Math.max(1, s)), col: '#9FD8FF' });
+    if (e.shield <= 0) { const b = box(e); pops.push({ x: e.x, y: b.cy, r: bubbleSize(e), t: 0 }); }
+  }
+  if (dmg > 0) {
+    e.hp -= dmg;
+    floaters.push({ x: x + rnd(-10, 10), y: y - 20, t: 0, s: fmt(Math.max(1, dmg)), crit, col: crit ? '#FFD45E' : e.muts.has('armor') ? '#D8D8D8' : '#FFFFFF' });
+  }
+  if (crit) shake = Math.max(shake, 0.12);
+  if (e.hp <= 0) kill(e);
+}
+function kill(e, o = {}) {
+  const i = enemies.indexOf(e);
+  if (i < 0) return;
+  enemies.splice(i, 1);
+  const m = MAN[e.kind], v = Math.floor(Math.random() * m.deaths.length);
+  if (!o.noBody) deaths.push({ kind: e.kind, v, x: e.x, y: e.y + offY(e), sc: e.sc, floorY: e.baseY, t: 0, mirror: Math.random() < 0.5, splashed: false });
+  if (!o.noSeeds) {
+    S.seeds += e.seeds; income.push([time, e.seeds]); hitStop = CONFIG.hitStop;
+    const n = Math.min(4, 1 + Math.floor(e.seeds / 3));
+    for (let k = 0; k < n; k++) flyers.push({ x0: e.x + rnd(-14, 14), y0: e.y - 40 + rnd(-10, 10), t: -k * 0.06, d: rnd(0.55, 0.75), arc: rnd(120, 220) });
+  }
+  if (e.muts.has('bomb') && !o.exploded) blast(e, false);
+  if (e.muts.has('split') && !e.mini && !o.exploded) {             // three minis, one on each road
+    const keep = new Set([...e.muts].filter(k => !['split', 'giant', 'shield', 'bomb', 'swarm'].includes(k)));
+    for (let k = 0; k < ML.split.minis; k++)
+      spawn(e.kind, { mini: true, lane: k % 3, x: e.x + (k - 1) * 22 + 8, muts: new Set(keep), hp: e.hpMax * ML.split.hp,
+        seeds: Math.max(1, Math.round(e.seeds * 0.25)), yFrom: e.kind === 'butterfly' ? undefined : e.y + offY(e) });
+  }
+}
+function blast(e, onCherry) {
+  const b = box(e);
+  explosions.push({ x: e.x, y: b.cy, sc: Math.max(0.7, e.sc), t: 0 });
+  shake = Math.max(shake, onCherry ? 0.25 : 0.16);
+  if (onCherry) {
+    hp -= stat('health') * ML.bomb.damagePct; cherryHurt = 0.25;
+    kill(e, { noSeeds: true, noBody: true, exploded: true });
+    return;
+  }
+  for (const o of enemies.slice()) {                                   // a shot bomb hurts the enemies around it
+    if (Math.hypot(o.x - e.x, (o.y + offY(o)) - (e.y + offY(e))) < ML.bomb.blastRadius * e.sc) {
+      o.hp -= e.hpMax * ML.bomb.blastPct; o.flash = CONFIG.hitFlash;
+      if (o.hp <= 0) kill(o);
+    }
+  }
+}
+function addSplash(kind, x, y, sc) {
+  const m = MAN[kind];
+  splashes.push({ kind, v: Math.floor(Math.random() * m.splashes.length), x, y: y + rnd(-4, 4), a: rnd(0, Math.PI * 2),
+    mirror: Math.random() < 0.5, s: rnd(0.9, 1.1) * sc, t: 0 });
+  if (splashes.length > 160) splashes.shift();
+}
+const bubbleSize = e => { const s = MAN[e.kind].walk; return Math.max(s.fw * 0.9, s.ay * 1.3) * e.sc; };
+
+// ---------------------------------------------------------------- update
+function update(dt) {
+  time += dt;
+  if (floorUp) { updateFloorUp(dt); return; }
+  if (hitStop > 0) { hitStop -= dt; return; }
+  if (alertBox) { alertBox.t += dt; if (alertBox.t > CONFIG.mutations.alert.seconds) alertBox = null; }
+  const maxHp = stat('health');
+  if (defeat) {
+    defeat.t += dt;
+    if (defeat.t > 1.4) { defeat = null; restartFloor(); }
+    return;
+  }
+  hp = Math.min(maxHp, hp + maxHp * stat('regen') / 100 * dt);
+  // spawning and waves
+  if (queue.length) {
+    spawnT -= dt;
+    if (spawnT <= 0) {
+      const q = queue.shift();
+      spawn(q.kind, { muts: q.muts });
+      spawnT = rnd(CONFIG.spawnEvery[0], CONFIG.spawnEvery[1]) / (WAVE.swarm ? 1.4 : 1);
+    }
+  } else if (!enemies.length && !alertBox) {
+    if (waveClearT < 0) waveClearT = CONFIG.wavePause;
+    waveClearT -= dt;
+    if (waveClearT <= 0) nextWave();
+  }
+  // shooting
+  fireT += dt; shotT += dt;
+  const tg = target();
+  if (tg && fireT >= 1 / stat('rate')) { fireT = 0; shoot(tg); }
+  if (!tg) fireT = Math.min(fireT, 1 / stat('rate'));
+  // enemies
+  for (const e of enemies.slice()) {
+    if (!enemies.includes(e)) continue;                       // blown up by a bomb earlier in this frame
+    const c = CONFIG.enemies[e.kind];
+    e.t += dt; e.age += dt; e.flash = Math.max(0, e.flash - dt);
+    if (e.pop) { e.pop.t += dt; if (e.pop.t > 0.32) e.pop = null; }
+    if (e.muts.has('regen') && e.hp < e.hpMax && time - e.lastHit > ML.regen.after) {
+      e.hp = Math.min(e.hpMax, e.hp + e.hpMax * ML.regen.perSec * dt);
+      e.regenFx -= dt;
+      if (e.regenFx <= 0) { e.regenFx = 0.45; hearts.push({ x: e.x + rnd(-12, 12), y: box(e).top, t: 0 }); }
+    }
+    const sp = c.speed * speedK(e);
+    if (e.kind === 'butterfly') {
+      if (e.state === 'walk') {
+        e.x -= sp * dt; e.y = flyY(e);
+        if (e.x <= CHERRY_X + 70) {
+          if (e.muts.has('bomb')) { blast(e, true); continue; }
+          e.state = 'land'; e.landT = 0; e.lx = e.x; e.ly = e.y;
+        }
+      } else if (e.state === 'land') {
+        e.landT += dt;
+        const k = ease(e.landT / 0.35), px = CHERRY_X + 16 + (e.lane - 1) * 20, py = GROUND - C().ay + C().head_top + 5;
+        e.x = e.lx + (px - e.lx) * k; e.y = e.ly + (py - e.ly) * k;
+        if (e.landT >= 0.35) { e.state = 'attack'; e.t = 0; e.bitT = 0; }
+      } else attackTick(e, 12, 6);
+    } else if (e.state === 'walk') {
+      let dx = sp * dt;
+      if (e.muts.has('jump')) {
+        if (!e.hop) {
+          e.nextHop -= dt;
+          if (e.nextHop <= 0 && e.x - e.stopX > 220) e.hop = { t: 0 };
+        } else {
+          e.hop.t += dt; dx += ML.jump.dist / ML.jump.time * dt;
+          if (e.hop.t >= ML.jump.time) { e.hop = null; e.nextHop = rnd(ML.jump.every[0], ML.jump.every[1]); }
+        }
+      }
+      e.x -= dx;
+      let crowd = 0;
+      for (const o of enemies) if (o !== e && o.lane === e.lane && o.state === 'attack' && o.kind !== 'butterfly') crowd++;
+      const stop = e.stopX + CONFIG.laneCrowd * crowd;
+      if (e.x <= stop) {
+        e.x = stop; e.stopX = stop; e.hop = null;
+        if (e.muts.has('bomb')) { blast(e, true); continue; }
+        e.state = 'attack'; e.t = 0; e.bitT = 0;
+      }
+    } else {
+      e.x = Math.max(e.stopX, e.x - sp * dt);                 // walk back in after a knockback
+      attackTick(e, MAN[e.kind].attack.frames, e.kind === 'mouse' ? 3 : 4);
+    }
+  }
+  // bullets: each one hits the first enemy on its way (ghosts that faded out and dodged shots let it through)
+  for (const b of bullets.slice()) {
+    const step = b.v * dt, x0 = b.x, y0 = b.y;
+    b.x += Math.cos(b.a) * step; b.y += Math.sin(b.a) * step; b.life -= dt;
+    let hit = null, hitT = 2;
+    for (const e of enemies) {
+      if ((b.passed && b.passed.has(e)) || hidden(e)) continue;
+      const bx = box(e), t = segHit(x0, y0, b.x, b.y, e.x - bx.hw, e.x + bx.hw, bx.top, bx.bot);
+      if (t >= 0 && t < hitT) { hit = e; hitT = t; }
+    }
+    if (hit) {
+      b.x = x0 + (b.x - x0) * hitT; b.y = y0 + (b.y - y0) * hitT;
+      if (hit.muts.has('dodge') && Math.random() < ML.dodge.chance) {
+        (b.passed = b.passed || new Set()).add(hit);
+        floaters.push({ x: hit.x, y: box(hit).top - 6, t: 0, s: 'MISS', col: '#CFE8FF' });
+        continue;
+      }
+      hitEnemy(hit, b.x, b.y); bullets.splice(bullets.indexOf(b), 1);
+    } else if (b.life <= 0 || b.x > W + 60) bullets.splice(bullets.indexOf(b), 1);
+  }
+  // effects
+  const sh = C().shell;
+  for (const s of shells.slice()) {
+    if (s.rest < 0) {
+      s.vy += sh.gravity_px_per_s2 * dt; s.x += s.vx * dt; s.y += s.vy * dt; s.r += s.spin * dt;
+      if (s.y >= s.floor && s.vy > 0) {
+        s.y = s.floor;
+        if (!s.bounced) { s.bounced = true; s.vy *= -sh.bounce; s.vx *= 0.6; }
+        else { s.rest = 0; s.r = Math.round(s.r / Math.PI) * Math.PI; }
+      }
+    } else { s.rest += dt; if (s.rest > 2.1) shells.splice(shells.indexOf(s), 1); }
+  }
+  smokes.forEach(s => s.t += dt); smokes = smokes.filter(s => s.t < C().smoke.life_s);
+  sparks.forEach(s => s.t += dt); sparks = sparks.filter(s => s.t < 5 / 24);
+  floaters.forEach(f => f.t += dt); floaters = floaters.filter(f => f.t < 0.7);
+  explosions.forEach(x => x.t += dt); explosions = explosions.filter(x => x.t < 14 / 24);
+  pops.forEach(p => p.t += dt); pops = pops.filter(p => p.t < 0.22);
+  hearts.forEach(h => h.t += dt); hearts = hearts.filter(h => h.t < 0.8);
+  splashes.forEach(s => s.t += dt);
+  for (const d of deaths) {
+    d.t += dt;
+    const fr = Math.floor(d.t * 24);
+    if (!d.splashed && fr >= (d.kind === 'butterfly' ? 7 : 1)) { d.splashed = true; addSplash(d.kind, d.x, d.floorY, d.sc); }
+  }
+  deaths = deaths.filter(d => d.t < 22 / 24);
+  shake = Math.max(0, shake - dt); cherryHurt = Math.max(0, cherryHurt - dt);
+  if (hp <= 0) { hp = 0; defeat = { t: 0 }; }
+}
+function attackTick(e, frames, biteFrame) {
+  const s = MAN[e.kind].attack, fr = Math.floor(e.t * s.fps * (enraged(e) ? 1.3 : 1));
+  if (fr >= e.bitT * frames + biteFrame) {
+    e.bitT++;
+    hp -= e.bite * (enraged(e) ? ML.rage.bite : 1); cherryHurt = 0.12; shake = Math.max(shake, 0.06);
+  }
+}
+function nextWave() {
+  if (S.wave >= CONFIG.wavesPerFloor) { floorUp = { t: 0, switched: false, n: S.floor + 1 }; return; }
+  const old = S.wave;
+  S.wave++; stageEv = { kind: 'wave', t: time, old }; numPop = time;
+  startWave(); save();
+}
+function clearFight() { enemies = []; bullets = []; deaths = []; queue = []; explosions = []; pops = []; hearts = []; }
+function restartFloor() { clearFight(); S.wave = 1; hp = stat('health'); numPop = time; stageEv = null; startWave(); save(); }
+function resetAll() {
+  Object.assign(S, { seeds: CONFIG.startSeeds, gems: CONFIG.startGems, floor: 1, wave: 1, auto: true });
+  CONFIG.upgrades.forEach(u => S.lv[u.key] = 0);
+  income = []; splashes = []; shells = []; toast = { s: 'Started over', t: 0 }; restartFloor();
+}
+function updateFloorUp(dt) {
+  const f = floorUp;
+  f.t += dt;
+  if (!f.switched && f.t > 1.2) {
+    f.switched = true; S.floor = f.n; S.wave = 1; splashes = []; shells = []; hp = stat('health');
+    clearFight(); stageEv = null; startWave(); save();
+  }
+  if (f.t > 2.45) floorUp = null;
+}
+
+// ---------------------------------------------------------------- drawing helpers
+function text(s, x, y, px, fill, stroke = 0, align = 'left', strokeCol = INK) {
+  ctx.font = `${px}px Lilita, 'Arial Black', sans-serif`;
+  ctx.textAlign = align; ctx.textBaseline = 'middle';
+  if (stroke) { ctx.lineJoin = 'round'; ctx.lineWidth = stroke * 2; ctx.strokeStyle = strokeCol; ctx.strokeText(s, x, y); }
+  ctx.fillStyle = fill; ctx.fillText(s, x, y);
+}
+function textW(s, px) { ctx.font = `${px}px Lilita, 'Arial Black', sans-serif`; return ctx.measureText(s).width; }
+function three(img, x, y, w, h, cap) {
+  const k = h / img.height, c = Math.round(cap * k);
+  x = Math.round(x); y = Math.round(y); w = Math.round(w); h = Math.round(h);
+  ctx.drawImage(img, 0, 0, cap, img.height, x, y, c, h);
+  ctx.drawImage(img, cap, 0, img.width - 2 * cap, img.height, x + c - 0.5, y, w - 2 * c + 1, h);
+  ctx.drawImage(img, img.width - cap, 0, cap, img.height, x + w - c, y, c, h);
+}
+function nine(img, x, y, w, h, m, k) {
+  const s = Math.round(m * k), sx = [0, m, img.width - m, img.width], sy = [0, m, img.height - m, img.height];
+  const dx = [x, x + s, x + w - s, x + w], dy = [y, y + s, y + h - s, y + h];
+  for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) {
+    const ow = i === 1 ? 1 : 0, oh = j === 1 ? 1 : 0;
+    ctx.drawImage(img, sx[i], sy[j], sx[i + 1] - sx[i], sy[j + 1] - sy[j], dx[i] - ow * 0.5, dy[j] - oh * 0.5,
+      dx[i + 1] - dx[i] + ow, dy[j + 1] - dy[j] + oh);
+  }
+}
+function fitDraw(img, cx, cy, bw, bh, scale = 1) {
+  const k = Math.min(bw / img.width, bh / img.height) * scale, w = img.width * k, h = img.height * k;
+  ctx.drawImage(img, cx - w / 2, cy - h / 2, w, h);
+  return [w, h];
+}
+// one frame of a strip, with its anchor (s.ax, s.ay) on (x, y), scaled by sc; tint paints the frame in one colour
+function frameDraw(img, s, fr, x, y, flip, tint, tintA = 1, sc = 1, alpha = 1) {
+  const fw = s.fw, fh = s.fh, sx = (fr % s.frames) * fw;
+  ctx.save(); ctx.translate(x, y); ctx.scale(flip ? -sc : sc, sc); ctx.globalAlpha = alpha;
+  ctx.drawImage(img, sx, 0, fw, fh, -s.ax, -s.ay, fw, fh);
+  if (tint) {
+    tmp.width = fw; tmp.height = fh;
+    tctx.clearRect(0, 0, fw, fh); tctx.globalCompositeOperation = 'source-over';
+    tctx.drawImage(img, sx, 0, fw, fh, 0, 0, fw, fh);
+    tctx.globalCompositeOperation = 'source-in'; tctx.fillStyle = tint; tctx.fillRect(0, 0, fw, fh);
+    ctx.globalAlpha = tintA * alpha; ctx.drawImage(tmp, 0, 0, fw, fh, -s.ax, -s.ay, fw, fh);
+  }
+  ctx.restore();
+}
+function roundRect(x, y, w, h, r) {
+  r = Math.min(r, w / 2, h / 2); ctx.beginPath();
+  ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
+}
+
+// ---------------------------------------------------------------- draw the fight
+function drawFight() {
+  ctx.save();
+  ctx.beginPath(); ctx.rect(0, 0, W, FIGHT_H); ctx.clip();
+  if (shake > 0) ctx.translate(rnd(-1, 1) * 9 * Math.min(1.6, shake / 0.12), rnd(-1, 1) * 6 * Math.min(1.6, shake / 0.12));
+  ctx.drawImage(IMG.kitchen, 0, 0, W, FIGHT_H);
+  // juice splashes lie flat on the counter
+  for (const s of splashes) {
+    const img = IMG[`${s.kind}_splash_${s.v}`], k = s.t < 0.16 ? 0.25 + 0.85 * ease(s.t / 0.16) : 1.1 - 0.1 * ease((s.t - 0.16) / 0.12);
+    ctx.save(); ctx.translate(s.x, s.y); ctx.scale(1, 0.5); ctx.rotate(s.a); ctx.scale((s.mirror ? -1 : 1) * s.s * k, s.s * k);
+    ctx.drawImage(img, -img.width / 2, -img.height / 2); ctx.restore();
+  }
+  for (const s of shells) {
+    ctx.save(); ctx.translate(s.x, s.y); ctx.rotate(s.r);
+    ctx.globalAlpha = s.rest > 1.5 ? Math.max(0, 1 - (s.rest - 1.5) / 0.6) : 1;
+    ctx.drawImage(IMG.shell, -IMG.shell.width / 2, -IMG.shell.height / 2); ctx.restore();
+  }
+  // everyone on the counter, back road first, with the cherry between the roads; flyers on top
+  const walkers = enemies.filter(e => e.kind !== 'butterfly' || e.state === 'attack').map(e => [e.baseY + (e.state === 'attack' && e.kind === 'butterfly' ? 99 : 0), e]);
+  walkers.push([GROUND + 0.5, null]);
+  walkers.sort((a, b) => a[0] - b[0] || (a[1] && b[1] ? b[1].x - a[1].x : 0));
+  for (const [, e] of walkers) e ? drawEnemy(e) : drawCherry();
+  enemies.filter(e => e.kind === 'butterfly' && e.state !== 'attack').sort((a, b) => a.baseY - b.baseY).forEach(drawEnemy);
+  // bullets, smoke, deaths, explosions, sparks, numbers
+  for (const b of bullets) {
+    ctx.save(); ctx.translate(b.x, b.y); ctx.rotate(b.a);
+    ctx.drawImage(IMG.bullet, -IMG.bullet.width, -IMG.bullet.height / 2); ctx.restore();
+  }
+  const sm = C().smoke;
+  for (const s of smokes) {
+    const k = s.t / sm.life_s, sc = sm.start_scale + (sm.end_scale - sm.start_scale) * k, img = IMG.smoke;
+    ctx.save(); ctx.globalAlpha = sm.start_alpha * (1 - k);
+    ctx.translate(s.x + sm.drift_px_per_s[0] * 0.455 * s.t, s.y + sm.drift_px_per_s[1] * 0.455 * s.t); ctx.scale(sc, sc);
+    ctx.drawImage(img, -img.width / 2, -img.height / 2); ctx.restore();
+  }
+  for (const d of deaths) {
+    const s = MAN[d.kind].deaths[d.v], fr = Math.min(s.frames - 1, Math.floor(d.t * s.fps));
+    frameDraw(IMG[`${d.kind}_death_${d.v}`], s, fr, d.x, d.y, !d.mirror, null, 1, d.sc);
+  }
+  for (const p of pops) {                                                    // a shield bubble bursting
+    const k = p.t / 0.22, r = p.r * (1 + 0.45 * ease(k));
+    ctx.globalAlpha = 1 - k; ctx.drawImage(IMG.shield_bubble, p.x - r / 2, p.y - r / 2, r, r); ctx.globalAlpha = 1;
+  }
+  const ex = MAN.fx.explosion;
+  for (const x of explosions) {
+    const fr = Math.min(ex.frames - 1, Math.floor(x.t * ex.fps)), w = ex.fw * x.sc, h = ex.fh * x.sc;
+    ctx.drawImage(IMG.explosion, fr * ex.fw, 0, ex.fw, ex.fh, x.x - w / 2, x.y - h / 2, w, h);
+  }
+  for (const s of sparks) {
+    const st = MAN.fx.sparks[s.v], fr = Math.min(4, Math.floor(s.t * 24)), img = IMG['spark' + s.v];
+    ctx.drawImage(img, fr * st.fw, 0, st.fw, st.fh, s.x - st.fw / 2, s.y - st.fh / 2, st.fw, st.fh);
+  }
+  for (const h of hearts) {
+    const k = h.t / 0.8;
+    ctx.globalAlpha = 1 - ease(k); fitDraw(IMG.mut_regen, h.x, h.y - 40 * k, 30, 30); ctx.globalAlpha = 1;
+  }
+  for (const f of floaters) {
+    const k = f.t / 0.7, px = f.crit ? 46 : f.s === 'MISS' ? 28 : 32;
+    ctx.globalAlpha = k < 0.7 ? 1 : 1 - (k - 0.7) / 0.3;
+    const pop = f.crit ? 1 + 0.4 * (1 - ease(f.t / 0.12)) : 1;
+    text(f.s, f.x, f.y - 46 * ease(k), px * pop, f.col || '#FFFFFF', 4, 'center');
+    ctx.globalAlpha = 1;
+  }
+  drawHpBar();
+  if (defeat) {
+    ctx.fillStyle = `rgba(20,8,8,${Math.min(0.55, defeat.t * 1.2)})`; ctx.fillRect(0, 0, W, FIGHT_H);
+    text('Ouch! Try again', W / 2, FIGHT_H / 2, 64 * (1 + 0.3 * (1 - ease(defeat.t / 0.25))), '#FFFFFF', 7, 'center');
+  }
+  ctx.restore();
+}
+function drawEnemy(e) {
+  const m = MAN[e.kind], role = e.state === 'attack' ? 'attack' : 'walk', s = m[role];
+  const fps = role === 'walk' ? (CONFIG.enemies[e.kind].walk_fps || s.fps) * speedK(e) : s.fps * (enraged(e) ? 1.3 : 1);
+  const fr = Math.floor(e.t * fps), y = e.y + offY(e), vis = ghostVis(e);
+  if (e.kind === 'butterfly' && e.state !== 'attack') {           // its shadow on its road
+    const k = clamp(1 - (e.baseY - e.y) / 400, 0.25, 1);
+    ctx.fillStyle = `rgba(60,35,20,${0.22 * k * vis})`;
+    ctx.beginPath(); ctx.ellipse(e.x, e.baseY + 2, 34 * k * e.sc, 7 * k * e.sc, 0, 0, 6.29); ctx.fill();
+  } else if (e.hop || e.pop) {                                      // a soft shadow under a jumping enemy
+    ctx.fillStyle = `rgba(60,35,20,${0.18 * vis})`;
+    ctx.beginPath(); ctx.ellipse(e.x, e.baseY + 1, 30 * e.sc, 6 * e.sc, 0, 0, 6.29); ctx.fill();
+  }
+  let tint = null, tintA = 1;
+  if (e.flash > 0) tint = '#ffffff';
+  else if (enraged(e)) { tint = '#ff3020'; tintA = 0.28 + 0.14 * Math.sin(time * 18); }
+  frameDraw(IMG[`${e.kind}_${role}`], s, fr, e.x, y, true, tint, tintA, e.sc, vis);
+  const b = box(e);
+  if (e.shield > 0) {                                                 // the shield bubble, wobbling a little
+    const r = bubbleSize(e) * (1 + 0.03 * Math.sin(e.age * 7)), wob = 1 + 0.03 * Math.sin(e.age * 9 + 1);
+    ctx.globalAlpha = vis; ctx.drawImage(IMG.shield_bubble, e.x - r * wob / 2, b.cy - r / wob / 2, r * wob, r / wob); ctx.globalAlpha = 1;
+  }
+  // little signs over the head: bomb, armor, rage
+  const signs = [];
+  if (e.muts.has('bomb')) signs.push('mut_bomb');
+  if (e.muts.has('armor')) signs.push('mut_armor');
+  if (enraged(e)) signs.push('mut_rage');
+  const top = b.top - 20 * e.sc - (e.hp < e.hpMax || e.shield < e.shieldMax ? 16 : 0);
+  ctx.globalAlpha = vis;
+  signs.forEach((n, i) => {
+    const bob = n === 'mut_bomb' ? 3 * Math.sin(e.age * 10) : 0;
+    fitDraw(IMG[n], e.x + (i - (signs.length - 1) / 2) * 34, top - 6 + bob, 32, 32);
+  });
+  ctx.globalAlpha = 1;
+  if (e.hp < e.hpMax || (e.shieldMax && e.shield < e.shieldMax)) {   // a small health bar (and shield bar) over hurt enemies
+    const w = Math.max(44, s.fw * 0.5 * e.sc), x = e.x - w / 2, yy = b.top - 12;
+    ctx.globalAlpha = vis;
+    ctx.fillStyle = INK; roundRect(x - 3, yy - 3, w + 6, 12, 6); ctx.fill();
+    ctx.fillStyle = '#5a3a2a'; roundRect(x, yy, w, 6, 3); ctx.fill();
+    ctx.fillStyle = '#ff6b5e'; roundRect(x, yy, w * clamp(e.hp / e.hpMax, 0, 1), 6, 3); ctx.fill();
+    if (e.shield > 0) { ctx.fillStyle = '#7cc8ff'; roundRect(x, yy, w * clamp(e.shield / e.shieldMax, 0, 1), 6, 3); ctx.fill(); }
+    ctx.globalAlpha = 1;
+  }
+}
+function drawCherry() {
+  const [ox, oy] = cherryOrigin(), c = C();
+  const shooting = shotT < 3 / 24, half = ((shotN - 1) % 2) * 3;
+  const img = shooting ? IMG.cherry_shoot : IMG.cherry_idle, s = shooting ? c.shoot : c.idle;
+  const fr = shooting ? half + Math.min(2, Math.floor(shotT * 24)) : 0;
+  frameDraw(img, { fw: s.fw, fh: s.fh, frames: s.frames, ax: 0, ay: 0 }, fr, ox, oy, false,
+    cherryHurt > 0 ? '#ff4040' : null, 0.45);
+}
+function drawHpBar() {
+  const maxHp = stat('health'), w = 120, x = CHERRY_X - w / 2, y = GROUND - C().ay + C().top - 30;
+  ctx.fillStyle = INK; roundRect(x - 4, y - 4, w + 8, 22, 11); ctx.fill();
+  ctx.fillStyle = '#4a2a22'; roundRect(x, y, w, 14, 7); ctx.fill();
+  ctx.fillStyle = cherryHurt > 0 ? '#ff9a8a' : '#ef4b3c'; roundRect(x, y, Math.max(0, w * hp / maxHp), 14, 7); ctx.fill();
+  ctx.fillStyle = 'rgba(255,255,255,0.35)'; roundRect(x + 4, y + 2, Math.max(0, w * hp / maxHp - 8), 4, 2); ctx.fill();
+}
+
+// ---------------------------------------------------------------- the quick warning before every wave
+function drawAlert() {
+  const a = alertBox;
+  if (!a) return;
+  const T = CONFIG.mutations.alert.seconds, t = a.t;
+  const out = t > T - 0.25 ? ease((t - (T - 0.25)) / 0.25) : 0, inn = ease(t / 0.12);
+  ctx.save();
+  ctx.beginPath(); ctx.rect(0, 0, W, FIGHT_H); ctx.clip();
+  ctx.fillStyle = `rgba(30,12,10,${0.45 * inn * (1 - out)})`; ctx.fillRect(0, 0, W, FIGHT_H);
+  ctx.globalAlpha = 1 - out;
+  ctx.translate(0, -60 * out);
+  // the ribbon slams in
+  const R = MAN.mutations.ribbon, rk = 1.5 - 0.5 * backOut(t / 0.22), rw = R.w * rk, rh = R.h * rk, cy = 182;
+  const rx = W / 2 - rw / 2, ry = cy - (R.band_y0 + R.band_y1) / 2 * rk;
+  ctx.drawImage(IMG.alert_ribbon, rx, ry, rw, rh);
+  const label = a.boss ? 'BOSS WAVE!' : `WAVE ${a.wave}`, sub = '  ENEMIES MUTATED!';
+  const px = Math.min(46, 46 * (R.band_x1 - R.band_x0 - 150) / textW(label + sub, 46));
+  const lw = textW(label, px) * rk, sw = textW(sub, px) * rk, tx = W / 2 - (lw + sw) / 2;
+  text(label, tx, cy + 2, px * rk, '#FFD45E', 5, 'left');
+  text(sub, tx + lw, cy + 2, px * rk, '#FFFFFF', 5, 'left');
+  // warning signs on the ribbon, bobbing
+  for (const side of [-1, 1]) {
+    const wx = W / 2 + side * ((R.band_x1 - R.band_x0) / 2 - 38) * rk, k = (0.42 + 0.04 * Math.sin(t * 16 + side)) * rk;
+    fitDraw(IMG.alert_warning, wx, cy - 2, IMG.alert_warning.width * k, IMG.alert_warning.height * k);
+  }
+  // one tile per mutation, popping in one after another
+  const n = a.muts.length, ts = 126, step = 196, x0 = W / 2 - (n - 1) * step / 2, ty = 318;
+  a.muts.forEach((k, i) => {
+    const t0 = 0.14 + i * 0.07;
+    if (t < t0) return;
+    const kk = backOut((t - t0) / 0.2), cx = x0 + i * step, s = ts * (0.4 + 0.6 * kk);
+    ctx.drawImage(IMG.mutation_tile, cx - s / 2, ty - s / 2, s, s);
+    fitDraw(IMG['mut_' + k], cx, ty, s * 0.62, s * 0.62);
+    ctx.globalAlpha = (1 - out) * clamp((t - t0) / 0.12, 0, 1);
+    text(ML[k].name, cx, ty + ts / 2 + 30, 34, '#FFFFFF', 5, 'center');
+    text(ML[k].desc, cx, ty + ts / 2 + 66, 24, '#FFE6A0', 4, 'center');
+    ctx.globalAlpha = 1 - out;
+  });
+  ctx.restore();
+}
+function drawTray() {                         // this wave's mutations, small, under the stage line
+  if (alertBox || !WAVE.muts.length || floorUp) return;
+  const n = WAVE.muts.length, s = 44, gap = 10, ph = 58, w = n * s + (n - 1) * gap + 34, x = W / 2 - w / 2, y = 160;
+  three(IMG.pill_dark, x, y, w, ph, 55);
+  WAVE.muts.forEach((k, i) => fitDraw(IMG['mut_' + k], x + 17 + i * (s + gap) + s / 2, y + ph / 2, s, s));
+}
+
+// ---------------------------------------------------------------- the stage line (as squished_assets/ui/stage_banner)
+const HUDK = 0.032 * W / 66;
+function drawStageLine() {
+  const L = 66, D = 44, n = CONFIG.wavesPerFloor;
+  const textW0 = textW(`Kitchen ${'9'.repeat(String(S.floor).length)}-10`, L) + 24;
+  const cx = [...Array(n)].map((_, i) => textW0 + 26 + 26 + i * D);
+  const flagX = cx[n - 1] + 46, barX0 = cx[0] - 16, barX1 = flagX + 12, HW = barX1 + 22, cy = 59;
+  const cur = S.wave - 1;
+  let redTo = cx[cur], popOld = -1, popK = 0, curK = 1;
+  if (stageEv && stageEv.kind === 'wave') {
+    const t = (time - stageEv.t) * 24, old = stageEv.old - 1;
+    if (t < 12) {
+      popOld = old; popK = 0.4 * (1 - ease(t / 6));
+      redTo = cx[old] + (cx[cur] - cx[old]) * ease(t / 7);
+      curK = t < 4 ? 0 : 0.6 + 0.4 * ease((t - 4) / 6);
+    } else stageEv = null;
+  }
+  ctx.save();
+  ctx.translate((W - HW * HUDK) / 2, 96); ctx.scale(HUDK, HUDK);
+  ctx.shadowColor = 'rgba(40,25,15,0.42)'; ctx.shadowBlur = 6 / HUDK; ctx.shadowOffsetY = 2 / HUDK;
+  three(IMG.line_bar, barX0, cy - 11, barX1 - barX0, 22, 16);
+  ctx.shadowColor = 'transparent';
+  if (redTo - barX0 > 4) {
+    ctx.save(); ctx.beginPath(); ctx.rect(barX0, cy - 12, redTo - barX0, 24); ctx.clip();
+    three(IMG.line_bar_filled, barX0, cy - 11, barX1 - barX0, 22, 16); ctx.restore();
+  }
+  const fl = IMG.line_flag, fk = 46 / fl.height;
+  ctx.drawImage(fl, flagX - 3 * fk, cy + 6 - 46, fl.width * fk, 46);
+  const pulse = 1 + 0.06 * Math.sin(time * 2 * Math.PI * 24 / 22);
+  for (let i = 0; i < n; i++) {
+    let img, sc;
+    if (i < cur || i === popOld) { img = IMG.line_node_filled; sc = 0.70 * (1 + (i === popOld ? popK : 0)); }
+    else if (i === cur) { img = curK > 0 ? IMG.line_node_current : IMG.line_node_empty; sc = curK > 0 ? 0.55 * curK * pulse : 0.70; }
+    else { img = IMG.line_node_empty; sc = 0.70; }
+    const w = img.width * sc, h = img.height * sc;
+    if (img === IMG.line_node_current) ctx.globalAlpha = Math.pow(0.75 + 0.25 * Math.sin(time * 2 * Math.PI * 24 / 22), 0.3);
+    ctx.drawImage(img, cx[i] - w / 2, cy - h / 2, w, h); ctx.globalAlpha = 1;
+  }
+  const pop = Math.max(0, 1 - (time - numPop) * 24 / 8), nums = `${S.floor}-${S.wave}`;
+  const numW = textW(nums, L), nameW = textW('Kitchen', L), right = cx[0] - 26 - 26;
+  text('Kitchen', right - numW - 22 - nameW, cy, L, '#FFD45E', 6);
+  const sc = 1 + 0.3 * pop;
+  text(nums, right - numW / 2, cy, L * sc, '#FFFFFF', 6 * sc, 'center');
+  ctx.restore();
+}
+
+// ---------------------------------------------------------------- top bar, skill band, upgrades
+const UI = { buttons: [], slots: [], auto: null, pressed: null };
+function seedRate() {
+  const win = CONFIG.seedsPerSecWindow;
+  income = income.filter(([t]) => t > time - win);
+  const span = Math.min(win, Math.max(1, time));
+  return income.reduce((a, [, v]) => a + v, 0) / span;
+}
+function drawTop() {
+  const y = 20, ph = 60, x = 20, w = 380;
+  three(IMG.pill_dark, x, y, w, ph, 55);
+  const sp = 1 + 0.18 * Math.max(0, seedPulse);
+  const iw = IMG.seed.width * 80 / IMG.seed.height;
+  ctx.drawImage(IMG.seed, x - 10 + iw / 2 - iw * sp / 2, y + ph / 2 - 40 * sp, iw * sp, 80 * sp);
+  const rate = seedRate(), v = fmt(S.seeds), r = ` - ${rate < 10 ? rate.toFixed(1).replace(/\.0$/, '') : fmt(Math.round(rate))}/sec`;
+  const tw = textW(v, 34) + textW(r, 26), tx = x + iw - 6 + (w - iw + 6 - tw) / 2;
+  text(v, tx, y + ph / 2 + 2, 34, '#FFFFFF', 4);
+  text(r, tx + textW(v, 34), y + ph / 2 + 4, 26, '#FFE6A0', 4);
+  const w2 = 230, x2 = W - 20 - w2;
+  three(IMG.pill_dark, x2, y, w2, ph, 55);
+  const gw = IMG.sugar_cube.width * 80 / IMG.sugar_cube.height;
+  ctx.drawImage(IMG.sugar_cube, x2 - 14, y + ph / 2 - 40, gw, 80);
+  text(fmt(S.gems), x2 + gw - 14 + (w2 - gw + 14) / 2, y + ph / 2 + 2, 34, '#FFFFFF', 4, 'center');
+}
+function drawBand() {
+  ctx.fillStyle = '#7A4E2C'; ctx.fillRect(0, FIGHT_H, W, BAND_H);
+  ctx.fillStyle = INK; ctx.fillRect(0, FIGHT_H, W, 5);
+  ctx.fillStyle = '#96663E'; ctx.fillRect(0, FIGHT_H + 5, W, 4);
+  UI.slots = [];
+  const s = 100, gap = 12, sy = FIGHT_H + (BAND_H - s) / 2 - 4;
+  for (let i = 0; i < 6; i++) {
+    const img = i === 0 ? IMG.skill_slot_add : IMG.skill_slot_locked, h = img.height * s / img.width, x = 24 + i * (s + gap);
+    const pr = UI.pressed && UI.pressed.kind === 'slot' && UI.pressed.i === i ? 0.92 : 1;
+    ctx.drawImage(img, x + s * (1 - pr) / 2, sy + h * (1 - pr) / 2, s * pr, h * pr);
+    UI.slots.push([x, sy, s, h]);
+  }
+  const ah = 104, aw = IMG.button_auto.width * ah / IMG.button_auto.height, ax = W - 34 - aw, ay = sy - 6;
+  ctx.globalAlpha = S.auto ? 1 : 0.5;
+  const pr = UI.pressed && UI.pressed.kind === 'auto' ? 0.92 : 1;
+  ctx.drawImage(IMG.button_auto, ax + aw * (1 - pr) / 2, ay + ah * (1 - pr) / 2, aw * pr, ah * pr);
+  text('AUTO', ax + aw / 2, ay + ah - 8, 28, '#FFFFFF', 4, 'center');
+  ctx.globalAlpha = 1;
+  UI.auto = [ax, ay, aw, ah];
+}
+function drawUpgrades() {
+  nine(IMG.bottom_panel_board, 0, BOARD_Y, W, H - BOARD_Y, 100, 0.85);
+  const ups = CONFIG.upgrades, y0 = BOARD_Y + CARD_PAD;
+  const gap = Math.max(14, Math.min(26, (1920 - CARD_PAD - y0 - ups.length * CARD_H) / (ups.length - 1)));
+  UI.buttons = [];
+  ups.forEach((u, i) => {
+    const y = Math.round(y0 + i * (CARD_H + gap));
+    three(IMG.upgrade_card, CARD_X, y, W - 2 * CARD_X, CARD_H, 70);
+    const cx = CARD_X + 92;
+    fitDraw(IMG[u.icon], cx, y + 0.42 * CARD_H, 124, 104);
+    text(`Lv ${S.lv[u.key]}`, cx, y + 0.76 * CARD_H, 28, '#FFFFFF', 4, 'center');
+    const tx = CARD_X + 186;
+    ctx.fillStyle = '#DEC8A2'; ctx.fillRect(tx - 18 - 2.5, y + 0.18 * CARD_H, 5, 0.56 * CARD_H);
+    text(u.name, tx, y + 0.33 * CARD_H, 34, '#7A4A2A');
+    text(u.show(stat(u.key)), tx, y + 0.61 * CARD_H, 50, '#4A2E1A');
+    const bw = 252, bh = 118, bx = W - CARD_X - 26 - bw, by = y + 0.48 * CARD_H - bh / 2;
+    const mx = maxed(u), cost = price(u), can = !mx && S.seeds >= cost;
+    const pr = UI.pressed && UI.pressed.kind === 'buy' && UI.pressed.i === i ? 0.94 : 1;
+    ctx.save(); ctx.translate(bx + bw / 2, by + bh / 2); ctx.scale(pr < 1 ? 1.04 : 1, pr < 1 ? 0.9 : 1); ctx.translate(-bw / 2, -bh / 2);
+    three(can ? IMG.button_green : IMG.button_grey, 0, 0, bw, bh, 60);
+    if (mx) text('MAX', bw / 2, bh * 0.42, 44, '#FFFFFF', 4, 'center');
+    else {
+      text('Upgrade', bw / 2, bh * 0.28, 33, '#FFFFFF', 4, 'center');
+      const c = fmt(cost), cw = textW(c, 33), sh = 44, sw = IMG.seed.width * sh / IMG.seed.height;
+      const sx = bw / 2 - (sw + 8 + cw) / 2;
+      ctx.drawImage(IMG.seed, sx, bh * 0.585 - sh / 2, sw, sh);
+      text(c, sx + sw + 8, bh * 0.585 + 2, 33, can ? '#FFFFFF' : '#EBEBEB', 4);
+    }
+    ctx.restore();
+    UI.buttons.push([bx, by, bw, bh]);
+  });
+}
+function drawToast() {
+  if (!toast) return;
+  const k = toast.t < 0.15 ? ease(toast.t / 0.15) : toast.t > 1.1 ? 1 - ease((toast.t - 1.1) / 0.3) : 1;
+  if (k <= 0) return;
+  ctx.globalAlpha = k;
+  const w = textW(toast.s, 36) + 90, x = W / 2 - w / 2, y = FIGHT_H - 92;
+  three(IMG.pill_dark, x, y, w, 70, 55);
+  text(toast.s, W / 2, y + 37, 36, '#FFFFFF', 4, 'center');
+  ctx.globalAlpha = 1;
+}
+function drawFlyers(dt) {
+  const tx = 10 + IMG.seed.width * 40 / IMG.seed.height, ty = 50;
+  for (const f of flyers) {
+    f.t += dt;
+    if (f.t < 0) continue;
+    const k = clamp(f.t / f.d, 0, 1), e = k * k;
+    const x = f.x0 + (tx - f.x0) * e, y = f.y0 + (ty - f.y0) * e - f.arc * Math.sin(Math.PI * k) * 0.6;
+    const h = 46 - 12 * k, w = IMG.seed.width * h / IMG.seed.height;
+    ctx.drawImage(IMG.seed, x - w / 2, y - h / 2, w, h);
+    if (k >= 1 && !f.done) { f.done = true; seedPulse = 1; }
+  }
+  flyers = flyers.filter(f => !f.done);
+  seedPulse = Math.max(0, seedPulse - dt * 5);
+}
+function drawFloorUp() {
+  const f = floorUp; if (!f) return;
+  const t = f.t;
+  const black = t < 0.25 ? ease(t / 0.25) : t > 2.05 ? 1 - ease((t - 2.05) / 0.4) : 1;
+  ctx.save();
+  if (t > 0.55 && t < 0.85) ctx.translate(rnd(-1, 1) * 18 * (1 - (t - 0.55) / 0.3), rnd(-1, 1) * 14 * (1 - (t - 0.55) / 0.3));
+  ctx.fillStyle = `rgba(0,0,0,${black})`; ctx.fillRect(-40, -40, W + 80, H + 80);
+  const cy = H / 2, alphaOut = t > 1.8 ? 1 - ease((t - 1.8) / 0.3) : 1;
+  ctx.globalAlpha = black * 0.55 * alphaOut;
+  const g = ctx.createRadialGradient(W / 2, cy, 40, W / 2, cy, 620);
+  g.addColorStop(0, 'rgba(200,30,48,0.9)'); g.addColorStop(0.35, 'rgba(200,30,48,0.5)'); g.addColorStop(0.7, 'rgba(200,30,48,0.15)');
+  g.addColorStop(1, 'rgba(200,30,48,0)');
+  ctx.fillStyle = g; ctx.fillRect(0, cy - 700, W, 1400);
+  if (t > 0.55) {                                                   // the cherry juice splash behind the number
+    const k = Math.min(1, (t - 0.55) / 0.2), sc = 0.3 + 0.75 * backOut(k), img = IMG.floor_splash;
+    ctx.globalAlpha = 0.95 * alphaOut;
+    ctx.drawImage(img, W / 2 - img.width * sc / 2, cy - img.height * sc / 2, img.width * sc, img.height * sc);
+    const rk = (t - 0.55) / 0.5;                                     // a shock ring
+    if (rk < 1) { ctx.globalAlpha = (1 - rk) * alphaOut; ctx.strokeStyle = '#FFE6A0'; ctx.lineWidth = 18 * (1 - rk);
+      ctx.beginPath(); ctx.arc(W / 2, cy, 120 + 520 * ease(rk), 0, 6.29); ctx.stroke(); }
+  }
+  ctx.globalAlpha = alphaOut;
+  const px = 180, word = 'FLOOR', num = String(f.n), ww = textW(word, px), nw = textW(num, px * 1.15), gap = 44;
+  const x0 = W / 2 - (ww + gap + nw) / 2;
+  if (t > 0.3) {
+    const k = backOut((t - 0.3) / 0.2), sc = 2.4 - 1.4 * k;
+    ctx.save(); ctx.translate(x0 + ww / 2, cy); ctx.scale(sc, sc); ctx.globalAlpha = Math.min(1, (t - 0.3) / 0.08) * alphaOut;
+    text(word, 0, 0, px, '#FFD45E', 12, 'center', '#B06822'); ctx.restore();
+  }
+  if (t > 0.55) {
+    const k = backOut((t - 0.55) / 0.25), sc = 3 - 2 * k;
+    ctx.save(); ctx.translate(x0 + ww + gap + nw / 2, cy); ctx.scale(sc, sc); ctx.globalAlpha = Math.min(1, (t - 0.55) / 0.08) * alphaOut;
+    text(num, 0, 0, px * 1.15, '#FFFFFF', 14, 'center', '#AA1E30'); ctx.restore();
+  }
+  if (t > 0.55 && t < 0.8) { ctx.globalAlpha = 0.6 * (1 - (t - 0.55) / 0.25); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, W, H); }
+  ctx.restore(); ctx.globalAlpha = 1;
+}
+
+// ---------------------------------------------------------------- input
+function toLogical(ev) {
+  const r = cv.getBoundingClientRect();
+  return [(ev.clientX - r.left) / r.width * W, (ev.clientY - r.top) / r.height * H];
+}
+const inside = (p, b) => b && p[0] >= b[0] && p[0] <= b[0] + b[2] && p[1] >= b[1] && p[1] <= b[1] + b[3];
+let holdT = 0, resetT = 0;
+function buy(i) {
+  const u = CONFIG.upgrades[i];
+  if (maxed(u)) return false;
+  const c = price(u);
+  if (S.seeds < c) return false;
+  S.seeds -= c;
+  const oldMax = stat('health');
+  S.lv[u.key]++;
+  if (u.key === 'health') hp += stat('health') - oldMax;
+  save(); return true;
+}
+cv.addEventListener('pointerdown', ev => {
+  if (floorUp) return;
+  const p = toLogical(ev);
+  UI.buttons.forEach((b, i) => { if (inside(p, b)) { UI.pressed = { kind: 'buy', i }; buy(i); holdT = 0.45; } });
+  UI.slots.forEach((b, i) => { if (inside(p, b)) { UI.pressed = { kind: 'slot', i }; toast = { s: 'Skills are coming soon', t: 0 }; } });
+  if (inside(p, UI.auto)) { UI.pressed = { kind: 'auto' }; S.auto = !S.auto; save(); }
+  if (inside(p, [830, 10, 230, 80])) { UI.pressed = { kind: 'gems' }; resetT = 3; toast = { s: 'Hold 3 s to restart from zero', t: 0 }; }
+});
+const release = () => { UI.pressed = null; };
+cv.addEventListener('pointerup', release); cv.addEventListener('pointercancel', release); cv.addEventListener('pointerleave', release);
+function updateHold(dt) {
+  if (UI.pressed && UI.pressed.kind === 'gems') {           // hidden: hold the gems pill 3 s to start over
+    resetT -= dt;
+    if (resetT <= 0) { UI.pressed = null; resetAll(); }
+    return;
+  }
+  if (!UI.pressed || UI.pressed.kind !== 'buy') return;
+  holdT -= dt;
+  if (holdT <= 0) { buy(UI.pressed.i); holdT = 0.09; }
+}
+
+// ---------------------------------------------------------------- frame loop
+let last = 0, dpr = 1, saveT = 0;
+function resize() {
+  const vw = window.innerWidth, vh = window.innerHeight;
+  H = Math.round(clamp(W * vh / vw, 1920, 2560));
+  const s = Math.min(vw / W, vh / H);
+  dpr = Math.min(2, window.devicePixelRatio || 1);
+  cv.style.width = W * s + 'px'; cv.style.height = H * s + 'px';
+  cv.width = Math.round(W * s * dpr); cv.height = Math.round(H * s * dpr);
+  ctx.setTransform(cv.width / W, 0, 0, cv.height / H, 0, 0);
+  ctx.imageSmoothingQuality = 'high';
+}
+function frame(now) {
+  const dt = Math.min(0.05, (now - last) / 1000 || 0.016); last = now;
+  if (window.__simulating) { requestAnimationFrame(frame); return; }
+  update(dt); updateHold(dt);
+  if (toast) { toast.t += dt; if (toast.t > 1.4) toast = null; }
+  saveT += dt; if (saveT > 3) { saveT = 0; save(); }
+  ctx.setTransform(cv.width / W, 0, 0, cv.height / H, 0, 0);
+  ctx.fillStyle = '#7A4E2C'; ctx.fillRect(0, 0, W, H);
+  drawFight();
+  drawTop();
+  drawStageLine();
+  drawTray();
+  drawAlert();
+  drawUpgrades();
+  drawBand();
+  drawToast();
+  drawFlyers(dt);
+  drawFloorUp();
+  requestAnimationFrame(frame);
+}
+window.addEventListener('resize', resize);
+document.addEventListener('visibilitychange', () => { if (document.hidden) save(); });
+window.addEventListener('pagehide', save);
+
+load().then(() => {
+  restore();
+  hp = stat('health');
+  resize(); startWave();
+  document.getElementById('loading').remove();
+  requestAnimationFrame(t => { last = t; frame(t); });
+}).catch(err => { document.getElementById('loading').textContent = 'Could not load: ' + err.message; });
+</script>
+</body>
+</html>
