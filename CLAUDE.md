@@ -48,7 +48,7 @@ layout.json give every piece, size, position, text style and how it behaves.
   `squished_assets/unused/` (same folders), so they can come back. New (art approved Nov 29, not animated or in the
   game yet; what each one does is Artem's call): ladybug, firebug, hedgehog, squirrel and wasp (it flies), each in
   `squished_assets/enemies/<name>/` with a README and a first-guess size; all of them together:
-  `squished_assets/enemies/new_enemies_lineup.png`.
+  `squished_assets/enemies/new_enemies_nov29_lineup.png`.
 - **Kills:** every shot enemy pops apart (`anim_export/ant_death/`, README in anim_export) and leaves a juice splash
   lying flat on the counter (turn it to a random angle, then squash it to 50% height).
 
