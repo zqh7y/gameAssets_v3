@@ -1,0 +1,289 @@
+{
+ "fruit": "potato",
+ "gun": "rpg",
+ "frame_size": [
+  658,
+  372
+ ],
+ "ground_y": 342,
+ "body_center_x": 329,
+ "strips": {
+  "idle": {
+   "file": "potato_rpg_idle.png",
+   "frames": 1
+  },
+  "walk": {
+   "file": "potato_rpg_walk.png",
+   "frames": 8,
+   "fps": 10,
+   "loop": true
+  },
+  "shoot": {
+   "file": "potato_rpg_shoot.png",
+   "frames": 23,
+   "fps": 24,
+   "loop": false
+  }
+ },
+ "events": [
+  {
+   "frame": 0,
+   "spawn": [
+    "rocket",
+    "smoke"
+   ]
+  }
+ ],
+ "idle": {
+  "muzzle": [
+   413.8,
+   167.3
+  ],
+  "angle": 4.0
+ },
+ "walk": [
+  {
+   "muzzle": [
+    413.8,
+    167.3
+   ],
+   "angle": 4.0
+  },
+  {
+   "muzzle": [
+    422.6,
+    162.6
+   ],
+   "angle": 2.2
+  },
+  {
+   "muzzle": [
+    426.4,
+    160.8
+   ],
+   "angle": 1.5
+  },
+  {
+   "muzzle": [
+    422.6,
+    162.6
+   ],
+   "angle": 2.2
+  },
+  {
+   "muzzle": [
+    413.8,
+    167.3
+   ],
+   "angle": 4.0
+  },
+  {
+   "muzzle": [
+    404.9,
+    157.5
+   ],
+   "angle": 5.8
+  },
+  {
+   "muzzle": [
+    401.2,
+    153.5
+   ],
+   "angle": 6.5
+  },
+  {
+   "muzzle": [
+    404.9,
+    157.5
+   ],
+   "angle": 5.8
+  }
+ ],
+ "shoot": [
+  {
+   "muzzle": [
+    389.3,
+    161.7
+   ],
+   "angle": 9.1
+  },
+  {
+   "muzzle": [
+    397.9,
+    163.4
+   ],
+   "angle": 7.3
+  },
+  {
+   "muzzle": [
+    405.2,
+    165.1
+   ],
+   "angle": 5.8
+  },
+  {
+   "muzzle": [
+    410.1,
+    166.3
+   ],
+   "angle": 4.8
+  },
+  {
+   "muzzle": [
+    412.6,
+    167.0
+   ],
+   "angle": 4.3
+  },
+  {
+   "muzzle": [
+    413.8,
+    167.3
+   ],
+   "angle": 4.0
+  },
+  {
+   "muzzle": [
+    413.8,
+    167.3
+   ],
+   "angle": 4.0
+  },
+  {
+   "muzzle": [
+    413.8,
+    167.3
+   ],
+   "angle": 4.0
+  },
+  {
+   "muzzle": [
+    413.8,
+    167.3
+   ],
+   "angle": 4.0
+  },
+  {
+   "muzzle": [
+    413.8,
+    167.3
+   ],
+   "angle": 4.0
+  },
+  {
+   "muzzle": [
+    413.8,
+    167.3
+   ],
+   "angle": 4.0
+  },
+  {
+   "muzzle": [
+    413.8,
+    167.3
+   ],
+   "angle": 4.0
+  },
+  {
+   "muzzle": [
+    413.8,
+    167.3
+   ],
+   "angle": 4.0
+  },
+  {
+   "muzzle": [
+    413.8,
+    167.3
+   ],
+   "angle": 4.0
+  },
+  {
+   "muzzle": [
+    413.8,
+    167.3
+   ],
+   "angle": 4.0
+  },
+  {
+   "muzzle": [
+    413.8,
+    167.3
+   ],
+   "angle": 4.0
+  },
+  {
+   "muzzle": [
+    413.8,
+    167.3
+   ],
+   "angle": 4.0
+  },
+  {
+   "muzzle": [
+    413.8,
+    167.3
+   ],
+   "angle": 4.0
+  },
+  {
+   "muzzle": [
+    413.8,
+    167.3
+   ],
+   "angle": 4.0
+  },
+  {
+   "muzzle": [
+    413.8,
+    167.3
+   ],
+   "angle": 4.0
+  },
+  {
+   "muzzle": [
+    413.8,
+    167.3
+   ],
+   "angle": 4.0
+  },
+  {
+   "muzzle": [
+    413.8,
+    167.3
+   ],
+   "angle": 4.0
+  },
+  {
+   "muzzle": [
+    413.8,
+    167.3
+   ],
+   "angle": 4.0
+  }
+ ],
+ "bullet": {
+  "file": "fx/rpg_bullet.png",
+  "speed_px_per_s": 2583,
+  "anchor": "the tip of the sprite is at its right edge, middle"
+ },
+ "smoke": {
+  "file": "fx/rpg_smoke.png",
+  "start_scale": 0.33,
+  "end_scale": 1.0,
+  "life_s": 0.8,
+  "drift_px_per_s": [
+   50,
+   -43
+  ],
+  "start_alpha": 0.8
+ },
+ "rocket": {
+  "file": "fx/rpg_rocket.png",
+  "frames": 4,
+  "fps": 24,
+  "speed_px_per_s": 2583,
+  "anchor": "tail of the rocket body at the tube mouth on launch",
+  "explosion": "fx/explosion.png"
+ }
+}

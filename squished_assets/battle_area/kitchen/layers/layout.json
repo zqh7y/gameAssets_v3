@@ -1,0 +1,151 @@
+{
+ "size": [
+  1376,
+  768
+ ],
+ "order": "window_sky, clouds, room, basil, steam, then the fighters",
+ "window_sky": {
+  "file": "window_sky.png",
+  "x": 278,
+  "y": 0
+ },
+ "window_glass": {
+  "x": 278,
+  "y": 0,
+  "w": 358,
+  "h": 230,
+  "note": "clouds are only seen through this rectangle"
+ },
+ "clouds": [
+  {
+   "file": "cloud_0.png",
+   "x": 155,
+   "y": 87,
+   "w": 359
+  },
+  {
+   "file": "cloud_1.png",
+   "x": 494,
+   "y": 29,
+   "w": 199
+  }
+ ],
+ "room": {
+  "file": "room.png",
+  "x": 0,
+  "y": 0
+ },
+ "basil": {
+  "file": "basil.png",
+  "x": 790,
+  "y": 255,
+  "soil_y": 408
+ },
+ "ground_y": 668,
+ "steam": {
+  "file": "steam_loop.png",
+  "frames": 48,
+  "fps": 24,
+  "loop": true,
+  "x": 952,
+  "y": 193,
+  "note": "draw over the room; the puffs rise from the spout of the kettle"
+ },
+ "motes": {
+  "file": "mote.png",
+  "count": 26,
+  "area": [
+   250,
+   40,
+   700,
+   470
+  ],
+  "note": "optional: tiny soft dots drifting slowly in the window light, each fading in and out"
+ },
+ "clouds_motion": {
+  "direction": "right",
+  "loop_seconds": 16.0,
+  "hidden_margin": 20,
+  "note": "each cloud slides right behind the glass and comes back in from the left"
+ },
+ "basil_motion": {
+  "amplitude_px": 5.0,
+  "period_seconds": 4.0,
+  "pivot_y": 408,
+  "note": "sway: rows move sideways, more the higher above the soil"
+ },
+ "room_still": {
+  "file": "room_still.png",
+  "x": 0,
+  "y": 0,
+  "note": "the room with every moving prop taken out; draw the props on top of it"
+ },
+ "props": [
+  {
+   "name": "shelf",
+   "file": "prop_shelf.png",
+   "x": 788,
+   "y": 0,
+   "pivot": [
+    835,
+    -420
+   ],
+   "motion": "swing: turn 0.45 deg * sin(2 pi t / 4 s) about the pivot (far above, where the rope hangs from)"
+  },
+  {
+   "name": "kettle_lid",
+   "file": "prop_kettle_lid.png",
+   "x": 1113,
+   "y": 355,
+   "pivot": [
+    1163,
+    398
+   ],
+   "motion": "rattle, in step with the 2 s steam loop: little hops of 5, 3 and 2 px starting at 0.10, 0.42 and 1.10 s (0.24, 0.18, 0.16 s long), tilting 5, -3.5 and 1.5 deg with them; under it the still room shows the dark opening of the kettle"
+  },
+  {
+   "name": "jam",
+   "file": "prop_jam.png",
+   "x": 475,
+   "y": 403,
+   "pivot": [
+    529,
+    514
+   ],
+   "motion": "breathe: scale y 1 + 0.030 s, x 1 - 0.015 s about its base, s = sin(2 pi t / 3.2 s); a shine crosses it every 4 s (0.7 s)"
+  },
+  {
+   "name": "shaker_salt",
+   "file": "prop_shaker_salt.png",
+   "x": 629,
+   "y": 404,
+   "pivot": [
+    661,
+    493
+   ],
+   "motion": "rock: turn 3 deg * sin(2 pi t / 1.6 s) about its base"
+  },
+  {
+   "name": "shaker_pepper",
+   "file": "prop_shaker_pepper.png",
+   "x": 704,
+   "y": 404,
+   "pivot": [
+    731,
+    493
+   ],
+   "motion": "rock: turn -3 deg * sin(2 pi t / 1.6 s + 0.6) about its base"
+  },
+  {
+   "name": "bowl",
+   "file": "prop_bowl.png",
+   "x": 44,
+   "y": 295,
+   "pivot": [
+    190,
+    526
+   ],
+   "motion": "breathe: scale y 1 + 0.020 s, x 1 - 0.010 s about the pivot (its base), s = sin(2 pi t / 3.2 s + 1.2)"
+  }
+ ]
+}

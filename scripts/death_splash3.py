@@ -29,9 +29,9 @@ UNITS = {
     'avocado':     ((136, 188, 70), 285),
     'avocado_pit': ((126, 80, 48), 165),
     'ant_small':   ((74, 68, 80), 215),
-    'ant_fast':    ((74, 68, 80), 230),
-    'ant_strong':  ((74, 68, 80), 300),
-    'ant_queen':   ((74, 68, 80), 320),
+    'ant_fast':    ((74, 68, 80), 230),      # (strong ant and queen dropped, Nov 2026)
+    'mouse':       ((118, 108, 114), 360),
+    'butterfly':   ((138, 134, 128), 230),
 }
 
 

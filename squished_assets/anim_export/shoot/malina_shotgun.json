@@ -1,0 +1,373 @@
+{
+ "fruit": "malina",
+ "gun": "shotgun",
+ "frame_size": [
+  560,
+  309
+ ],
+ "ground_y": 279,
+ "body_center_x": 280,
+ "strips": {
+  "idle": {
+   "file": "malina_shotgun_idle.png",
+   "frames": 1
+  },
+  "walk": {
+   "file": "malina_shotgun_walk.png",
+   "frames": 8,
+   "fps": 10,
+   "loop": true
+  },
+  "shoot": {
+   "file": "malina_shotgun_shoot.png",
+   "frames": 17,
+   "fps": 24,
+   "loop": false
+  }
+ },
+ "events": [
+  {
+   "frame": 0,
+   "spawn": [
+    "pellets",
+    "smoke"
+   ]
+  },
+  {
+   "frame": 10,
+   "spawn": [
+    "shell"
+   ]
+  }
+ ],
+ "idle": {
+  "muzzle": [
+   455.5,
+   161.8
+  ],
+  "angle": 6.0,
+  "eject": [
+   319.5,
+   178.4
+  ]
+ },
+ "walk": [
+  {
+   "muzzle": [
+    455.5,
+    161.8
+   ],
+   "angle": 6.0,
+   "eject": [
+    319.5,
+    178.4
+   ]
+  },
+  {
+   "muzzle": [
+    461.5,
+    162.2
+   ],
+   "angle": 4.2,
+   "eject": [
+    325.0,
+    174.6
+   ]
+  },
+  {
+   "muzzle": [
+    464.0,
+    162.4
+   ],
+   "angle": 3.5,
+   "eject": [
+    327.4,
+    173.1
+   ]
+  },
+  {
+   "muzzle": [
+    461.5,
+    162.2
+   ],
+   "angle": 4.2,
+   "eject": [
+    325.0,
+    174.6
+   ]
+  },
+  {
+   "muzzle": [
+    455.5,
+    161.8
+   ],
+   "angle": 6.0,
+   "eject": [
+    319.5,
+    178.4
+   ]
+  },
+  {
+   "muzzle": [
+    449.8,
+    151.9
+   ],
+   "angle": 7.8,
+   "eject": [
+    314.4,
+    172.7
+   ]
+  },
+  {
+   "muzzle": [
+    447.4,
+    147.8
+   ],
+   "angle": 8.5,
+   "eject": [
+    312.2,
+    170.4
+   ]
+  },
+  {
+   "muzzle": [
+    449.8,
+    151.9
+   ],
+   "angle": 7.8,
+   "eject": [
+    314.4,
+    172.7
+   ]
+  }
+ ],
+ "shoot": [
+  {
+   "muzzle": [
+    401.3,
+    126.3
+   ],
+   "angle": 21.2,
+   "eject": [
+    274.4,
+    178.0
+   ]
+  },
+  {
+   "muzzle": [
+    409.3,
+    130.2
+   ],
+   "angle": 19.1,
+   "eject": [
+    280.6,
+    177.1
+   ]
+  },
+  {
+   "muzzle": [
+    422.8,
+    137.6
+   ],
+   "angle": 15.4,
+   "eject": [
+    291.3,
+    176.3
+   ]
+  },
+  {
+   "muzzle": [
+    435.8,
+    146.1
+   ],
+   "angle": 11.8,
+   "eject": [
+    302.2,
+    176.4
+   ]
+  },
+  {
+   "muzzle": [
+    445.3,
+    153.2
+   ],
+   "angle": 9.0,
+   "eject": [
+    310.4,
+    177.0
+   ]
+  },
+  {
+   "muzzle": [
+    451.4,
+    158.3
+   ],
+   "angle": 7.2,
+   "eject": [
+    315.8,
+    177.8
+   ]
+  },
+  {
+   "muzzle": [
+    455.5,
+    161.8
+   ],
+   "angle": 6.0,
+   "eject": [
+    319.5,
+    178.4
+   ]
+  },
+  {
+   "muzzle": [
+    455.5,
+    161.8
+   ],
+   "angle": 6.0,
+   "eject": [
+    319.5,
+    178.4
+   ]
+  },
+  {
+   "muzzle": [
+    455.5,
+    161.8
+   ],
+   "angle": 6.0,
+   "eject": [
+    319.5,
+    178.4
+   ]
+  },
+  {
+   "muzzle": [
+    455.5,
+    161.8
+   ],
+   "angle": 6.0,
+   "eject": [
+    319.5,
+    178.4
+   ]
+  },
+  {
+   "muzzle": [
+    455.5,
+    161.8
+   ],
+   "angle": 6.0,
+   "eject": [
+    319.5,
+    178.4
+   ]
+  },
+  {
+   "muzzle": [
+    455.5,
+    161.8
+   ],
+   "angle": 6.0,
+   "eject": [
+    319.5,
+    178.4
+   ]
+  },
+  {
+   "muzzle": [
+    455.5,
+    161.8
+   ],
+   "angle": 6.0,
+   "eject": [
+    319.5,
+    178.4
+   ]
+  },
+  {
+   "muzzle": [
+    455.5,
+    161.8
+   ],
+   "angle": 6.0,
+   "eject": [
+    319.5,
+    178.4
+   ]
+  },
+  {
+   "muzzle": [
+    455.5,
+    161.8
+   ],
+   "angle": 6.0,
+   "eject": [
+    319.5,
+    178.4
+   ]
+  },
+  {
+   "muzzle": [
+    455.5,
+    161.8
+   ],
+   "angle": 6.0,
+   "eject": [
+    319.5,
+    178.4
+   ]
+  },
+  {
+   "muzzle": [
+    455.5,
+    161.8
+   ],
+   "angle": 6.0,
+   "eject": [
+    319.5,
+    178.4
+   ]
+  }
+ ],
+ "bullet": {
+  "file": "fx/shotgun_bullet.png",
+  "speed_px_per_s": 3546,
+  "anchor": "the tip of the sprite is at its right edge, middle"
+ },
+ "smoke": {
+  "file": "fx/shotgun_smoke.png",
+  "start_scale": 0.33,
+  "end_scale": 1.0,
+  "life_s": 0.8,
+  "drift_px_per_s": [
+   37,
+   -32
+  ],
+  "start_alpha": 0.8
+ },
+ "shell": {
+  "file": "fx/shotgun_shell.png",
+  "start_velocity_px_per_s": [
+   -59,
+   -226
+  ],
+  "random_px_per_s": [
+   32,
+   40
+  ],
+  "gravity_px_per_s2": 1023,
+  "spin_deg_per_s": [
+   600,
+   960
+  ],
+  "bounce": 0.32,
+  "lands_on": "ground_y +- 12 px, then lies flat; fade after 1.5 s"
+ },
+ "pellets": {
+  "file": "fx/shotgun_pellet.png",
+  "count": 6,
+  "spread_deg": 7,
+  "speed_px_per_s": 3546
+ }
+}

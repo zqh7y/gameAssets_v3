@@ -1,0 +1,252 @@
+{
+ "fruit": "malina_mini",
+ "gun": "pistol",
+ "frame_size": [
+  334,
+  227
+ ],
+ "ground_y": 197,
+ "body_center_x": 167,
+ "strips": {
+  "idle": {
+   "file": "malina_mini_pistol_idle.png",
+   "frames": 1
+  },
+  "walk": {
+   "file": "malina_mini_pistol_walk.png",
+   "frames": 8,
+   "fps": 10,
+   "loop": true
+  },
+  "shoot": {
+   "file": "malina_mini_pistol_shoot.png",
+   "frames": 7,
+   "fps": 24,
+   "loop": false
+  }
+ },
+ "events": [
+  {
+   "frame": 0,
+   "spawn": [
+    "bullet",
+    "smoke",
+    "shell"
+   ]
+  }
+ ],
+ "idle": {
+  "muzzle": [
+   303.1,
+   94.2
+  ],
+  "angle": 6.0,
+  "eject": [
+   275.9,
+   94.6
+  ]
+ },
+ "walk": [
+  {
+   "muzzle": [
+    303.1,
+    94.2
+   ],
+   "angle": 6.0,
+   "eject": [
+    275.9,
+    94.6
+   ]
+  },
+  {
+   "muzzle": [
+    305.7,
+    97.1
+   ],
+   "angle": 4.2,
+   "eject": [
+    278.5,
+    96.7
+   ]
+  },
+  {
+   "muzzle": [
+    306.7,
+    98.3
+   ],
+   "angle": 3.5,
+   "eject": [
+    279.5,
+    97.5
+   ]
+  },
+  {
+   "muzzle": [
+    305.7,
+    97.1
+   ],
+   "angle": 4.2,
+   "eject": [
+    278.5,
+    96.7
+   ]
+  },
+  {
+   "muzzle": [
+    303.1,
+    94.2
+   ],
+   "angle": 6.0,
+   "eject": [
+    275.9,
+    94.6
+   ]
+  },
+  {
+   "muzzle": [
+    294.9,
+    83.2
+   ],
+   "angle": 7.8,
+   "eject": [
+    267.7,
+    84.4
+   ]
+  },
+  {
+   "muzzle": [
+    291.3,
+    78.8
+   ],
+   "angle": 8.5,
+   "eject": [
+    264.1,
+    80.3
+   ]
+  },
+  {
+   "muzzle": [
+    294.9,
+    83.2
+   ],
+   "angle": 7.8,
+   "eject": [
+    267.7,
+    84.4
+   ]
+  }
+ ],
+ "shoot": [
+  {
+   "muzzle": [
+    278.9,
+    83.7
+   ],
+   "angle": 28.6,
+   "eject": [
+    254.0,
+    94.5
+   ]
+  },
+  {
+   "muzzle": [
+    283.4,
+    84.7
+   ],
+   "angle": 24.5,
+   "eject": [
+    257.7,
+    93.7
+   ]
+  },
+  {
+   "muzzle": [
+    289.9,
+    86.7
+   ],
+   "angle": 18.7,
+   "eject": [
+    263.4,
+    93.1
+   ]
+  },
+  {
+   "muzzle": [
+    295.7,
+    89.4
+   ],
+   "angle": 13.2,
+   "eject": [
+    268.7,
+    93.3
+   ]
+  },
+  {
+   "muzzle": [
+    299.7,
+    91.8
+   ],
+   "angle": 9.4,
+   "eject": [
+    272.6,
+    93.8
+   ]
+  },
+  {
+   "muzzle": [
+    302.0,
+    93.3
+   ],
+   "angle": 7.1,
+   "eject": [
+    274.8,
+    94.3
+   ]
+  },
+  {
+   "muzzle": [
+    303.1,
+    94.2
+   ],
+   "angle": 6.0,
+   "eject": [
+    275.9,
+    94.6
+   ]
+  }
+ ],
+ "bullet": {
+  "file": "fx/pistol_bullet.png",
+  "speed_px_per_s": 2226,
+  "anchor": "the tip of the sprite is at its right edge, middle"
+ },
+ "smoke": {
+  "file": "fx/pistol_smoke.png",
+  "start_scale": 0.33,
+  "end_scale": 1.0,
+  "life_s": 0.8,
+  "drift_px_per_s": [
+   8,
+   -7
+  ],
+  "start_alpha": 0.8
+ },
+ "shell": {
+  "file": "fx/pistol_shell.png",
+  "start_velocity_px_per_s": [
+   -13,
+   -49
+  ],
+  "random_px_per_s": [
+   7,
+   9
+  ],
+  "gravity_px_per_s2": 221,
+  "spin_deg_per_s": [
+   600,
+   960
+  ],
+  "bounce": 0.32,
+  "lands_on": "ground_y +- 12 px, then lies flat; fade after 1.5 s"
+ }
+}

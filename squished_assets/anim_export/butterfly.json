@@ -1,0 +1,32 @@
+{
+ "frame_size": [
+  416,
+  414
+ ],
+ "unit_scale": 0.181,
+ "size_tiles": [
+  0.9,
+  0.9
+ ],
+ "facing": "right",
+ "fly": {
+  "file": "butterfly_fly.png",
+  "frames": 8,
+  "fps": 18,
+  "loop": true
+ },
+ "drink": {
+  "file": "butterfly_drink.png",
+  "frames": 12,
+  "fps": 12,
+  "loop": true,
+  "perch": [
+   172.0,
+   348.0
+  ],
+  "tongue_tip": [
+   300.0,
+   356.0
+  ]
+ }
+}

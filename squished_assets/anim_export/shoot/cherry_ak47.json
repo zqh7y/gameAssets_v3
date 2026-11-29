@@ -1,0 +1,249 @@
+{
+ "fruit": "cherry",
+ "gun": "ak47",
+ "frame_size": [
+  462,
+  329
+ ],
+ "ground_y": 299,
+ "body_center_x": 231,
+ "strips": {
+  "idle": {
+   "file": "cherry_ak47_idle.png",
+   "frames": 1
+  },
+  "walk": {
+   "file": "cherry_ak47_walk.png",
+   "frames": 8,
+   "fps": 10,
+   "loop": true
+  },
+  "shoot": {
+   "file": "cherry_ak47_shoot.png",
+   "frames": 6,
+   "fps": 24,
+   "loop": true
+  }
+ },
+ "events": [
+  {
+   "frame": 0,
+   "spawn": [
+    "bullet",
+    "smoke",
+    "shell"
+   ]
+  },
+  {
+   "frame": 3,
+   "spawn": [
+    "bullet",
+    "smoke",
+    "shell"
+   ]
+  }
+ ],
+ "idle": {
+  "muzzle": [
+   381.6,
+   187.4
+  ],
+  "angle": 2.0,
+  "eject": [
+   251.1,
+   189.6
+  ]
+ },
+ "walk": [
+  {
+   "muzzle": [
+    381.6,
+    187.4
+   ],
+   "angle": 2.0,
+   "eject": [
+    251.1,
+    189.6
+   ]
+  },
+  {
+   "muzzle": [
+    385.7,
+    186.6
+   ],
+   "angle": 0.2,
+   "eject": [
+    255.1,
+    184.7
+   ]
+  },
+  {
+   "muzzle": [
+    387.4,
+    186.2
+   ],
+   "angle": -0.5,
+   "eject": [
+    256.8,
+    182.8
+   ]
+  },
+  {
+   "muzzle": [
+    385.7,
+    186.6
+   ],
+   "angle": 0.2,
+   "eject": [
+    255.1,
+    184.7
+   ]
+  },
+  {
+   "muzzle": [
+    381.6,
+    187.4
+   ],
+   "angle": 2.0,
+   "eject": [
+    251.1,
+    189.6
+   ]
+  },
+  {
+   "muzzle": [
+    378.5,
+    178.3
+   ],
+   "angle": 3.8,
+   "eject": [
+    248.0,
+    184.5
+   ]
+  },
+  {
+   "muzzle": [
+    377.1,
+    174.5
+   ],
+   "angle": 4.5,
+   "eject": [
+    246.8,
+    182.4
+   ]
+  },
+  {
+   "muzzle": [
+    378.5,
+    178.3
+   ],
+   "angle": 3.8,
+   "eject": [
+    248.0,
+    184.5
+   ]
+  }
+ ],
+ "shoot": [
+  {
+   "muzzle": [
+    356.4,
+    169.2
+   ],
+   "angle": 9.5,
+   "eject": [
+    227.3,
+    188.4
+   ]
+  },
+  {
+   "muzzle": [
+    371.3,
+    179.1
+   ],
+   "angle": 5.2,
+   "eject": [
+    241.1,
+    188.5
+   ]
+  },
+  {
+   "muzzle": [
+    378.7,
+    184.9
+   ],
+   "angle": 2.9,
+   "eject": [
+    248.2,
+    189.2
+   ]
+  },
+  {
+   "muzzle": [
+    359.1,
+    170.8
+   ],
+   "angle": 8.8,
+   "eject": [
+    229.6,
+    188.3
+   ]
+  },
+  {
+   "muzzle": [
+    371.8,
+    179.5
+   ],
+   "angle": 5.0,
+   "eject": [
+    241.6,
+    188.6
+   ]
+  },
+  {
+   "muzzle": [
+    379.2,
+    185.3
+   ],
+   "angle": 2.8,
+   "eject": [
+    248.7,
+    189.3
+   ]
+  }
+ ],
+ "bullet": {
+  "file": "fx/ak47_bullet.png",
+  "speed_px_per_s": 4359,
+  "anchor": "the tip of the sprite is at its right edge, middle"
+ },
+ "smoke": {
+  "file": "fx/ak47_smoke.png",
+  "start_scale": 0.33,
+  "end_scale": 1.0,
+  "life_s": 0.8,
+  "drift_px_per_s": [
+   34,
+   -29
+  ],
+  "start_alpha": 0.8
+ },
+ "shell": {
+  "file": "fx/ak47_shell.png",
+  "start_velocity_px_per_s": [
+   -53,
+   -204
+  ],
+  "random_px_per_s": [
+   29,
+   36
+  ],
+  "gravity_px_per_s2": 922,
+  "spin_deg_per_s": [
+   600,
+   960
+  ],
+  "bounce": 0.32,
+  "lands_on": "ground_y +- 12 px, then lies flat; fade after 1.5 s"
+ }
+}

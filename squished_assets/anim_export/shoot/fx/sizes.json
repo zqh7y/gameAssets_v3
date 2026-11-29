@@ -1,0 +1,142 @@
+{
+ "m4a1_bullet.png": [
+  104,
+  30
+ ],
+ "m4a1_shell.png": [
+  19,
+  6
+ ],
+ "m4a1_smoke.png": [
+  102,
+  97
+ ],
+ "m4a1_flash.png": [
+  104,
+  68
+ ],
+ "ak47_bullet.png": [
+  102,
+  29
+ ],
+ "ak47_shell.png": [
+  21,
+  6
+ ],
+ "ak47_smoke.png": [
+  95,
+  91
+ ],
+ "ak47_flash.png": [
+  102,
+  79
+ ],
+ "shotgun_pellet.png": [
+  9,
+  10
+ ],
+ "shotgun_shell.png": [
+  27,
+  10
+ ],
+ "shotgun_smoke.png": [
+  105,
+  100
+ ],
+ "shotgun_flash.png": [
+  167,
+  91
+ ],
+ "pistol_bullet.png": [
+  52,
+  15
+ ],
+ "pistol_shell.png": [
+  13,
+  6
+ ],
+ "pistol_smoke.png": [
+  23,
+  22
+ ],
+ "pistol_flash.png": [
+  58,
+  48
+ ],
+ "uzi_bullet.png": [
+  80,
+  23
+ ],
+ "uzi_shell.png": [
+  16,
+  8
+ ],
+ "uzi_smoke.png": [
+  53,
+  50
+ ],
+ "uzi_flash.png": [
+  88,
+  66
+ ],
+ "rpg_rocket.png (4 frames)": [
+  232,
+  36
+ ],
+ "rpg_smoke.png": [
+  141,
+  135
+ ],
+ "rpg_flash.png": [
+  65,
+  56
+ ],
+ "sniper_bullet.png": [
+  130,
+  22
+ ],
+ "sniper_shell.png": [
+  36,
+  9
+ ],
+ "sniper_smoke.png": [
+  128,
+  121
+ ],
+ "sniper_flash.png": [
+  214,
+  108
+ ],
+ "explosion.png (14 frames)": [
+  341,
+  327
+ ],
+ "hit_spark_0.png (5 frames)": [
+  99,
+  85
+ ],
+ "hit_spark_1.png (5 frames)": [
+  105,
+  98
+ ],
+ "hit_spark_2.png (5 frames)": [
+  117,
+  112
+ ],
+ "hit_spark_3.png (5 frames)": [
+  106,
+  109
+ ],
+ "ground_dust_0.png": [
+  130,
+  80
+ ],
+ "ground_dust_1.png": [
+  130,
+  70
+ ],
+ "ground_dust_2.png": [
+  130,
+  71
+ ]
+}

@@ -1,4 +1,5 @@
 """Cut the Gemini object sheet (white background) into transparent PNGs: pond, mushroom, log / boulder, rock, sugar."""
+import os
 import sys
 import numpy as np
 from PIL import Image
@@ -17,7 +18,12 @@ for i, sl in enumerate(ndi.find_objects(lab), 1):
     if area < 3000:
         continue
     comps.append((sl, i, area))
-comps.sort(key=lambda c: (round(((c[0][0].start + c[0][0].stop) / 2) / (H / 2) - 0.5), (c[0][1].start + c[0][1].stop) / 2))
+NROWS = int(os.environ.get('ROWS', '2'))
+SORT_BY_LABEL = os.environ.get('SORT') == 'label'
+if SORT_BY_LABEL:
+    comps.sort(key=lambda c: c[1])
+else:
+    comps.sort(key=lambda c: (int(((c[0][0].start + c[0][0].stop) / 2) // (H / NROWS)), (c[0][1].start + c[0][1].stop) / 2))
 print('found', len(comps))
 for (sl, i, area), name in zip(comps, names):
     pad = 4
@@ -34,7 +40,14 @@ for (sl, i, area), name in zip(comps, names):
     lo, no = ndi.label(obj)
     if no > 1:
         sizes = ndi.sum(obj, lo, range(1, no + 1))
-        keep = lo == (np.argmax(sizes) + 1)
+        main = lo == (np.argmax(sizes) + 1)
+        kn = int(os.environ.get('KEEP_NEAR', '0'))
+        near_main = ndi.binary_dilation(main, iterations=kn) if kn > 0 else main   # iterations=0 would grow forever
+        keep = main.copy()
+        for j in range(1, no + 1):
+            m_ = lo == j
+            if sizes[j - 1] >= 6 and (m_ & near_main).any():
+                keep |= m_
         keep = ndi.binary_fill_holes(keep)
         bg = ~keep
     near = ndi.binary_dilation(bg, iterations=2) & ~bg

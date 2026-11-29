@@ -1,7 +1,9 @@
 # Squished Battler – notes for Claude Code
 
-Squished Battler is a portrait 9:16 auto-battler for Android / Google Play. Fruits and veggies run for the
-top of the arena while a black ant army tries to eat them; every kill leaves juice on the floor.
+Squished Battler is a portrait 9:16 game for Android / Google Play: cute fruits and veggies against the black ants
+(and a mouse and a butterfly) that want to eat them; every kill leaves juice on the floor.
+Since late Nov 2026 the main screen is an idle game laid out like Legend of Slime: the fight on top (a cherry with
+an AK-47 holds a kitchen counter against endless waves of enemies) and upgrades at the bottom.
 This repo holds all the art made so far and the Python tools that built it. The game itself is not coded yet.
 
 ## Working with Artem
@@ -11,65 +13,74 @@ This repo holds all the art made so far and the Python tools that built it. The 
 - Every rule below is his decision. Ask him before changing rules, units, the map or the look.
 - Art comes from Gemini, code comes from you. Use the images in this repo as they are: don't redraw, restyle
   or recolour approved art. If an asset is missing, say which one instead of inventing a new style.
-- Keep all gameplay numbers (speeds, HP, bite time, round time, chances) in one config file so they're easy to tune.
+- Keep all gameplay numbers (speeds, HP, damage, prices, chances) in one config file so they're easy to tune.
+- Git: Artem is the only author. Don't add Co-Authored-By or other AI lines to commits.
 
-## Rules
+## The main screen (current direction)
 
-- The player always plays the fruits and veggies; a smart bot plays the ants. Battles are fully automatic;
-  the player only drafts cards between rounds.
-- Fruits start in the bottom rows and escape off the top edge. Ants come in at the top edge and eat fruits.
-- **Draft:** before each round each side picks 3 times, choosing 1 of 3 cards. The loser of the last round picks
-  4 times. Cards look like "+5 Grapes", "+2 Cherry", "x2 Cherry", "+4 Small Ants", "+1 Queen", "x2 Small Ants":
-  "+N" adds units, "xN" multiplies what you already have. Drafted units come back every round and keep adding up.
-- **Round:** ends when every fruit is eaten or has escaped, 40 seconds max. Fruits win the round if 10% or more
-  of them escape; otherwise the ants win.
-- **Match:** 3 hearts each; losing a round costs 1 heart, so a match lasts 5 rounds at most.
-- **Escape bonus:** every fruit that escaped comes back next round holding an AK-47 and shoots ants. That is the
-  only way ants die. Normal fruits never hurt ants; they only slow them down or are hard to catch.
-- **Ant bot:** drafts cleverly. First version: the player always plays fruits against the bot.
+Portrait 1080 x 1920. Look at `squished_assets/ui/main_screen/main_screen_mockup.png` first; its README.txt and
+layout.json give every piece, size, position, text style and how it behaves.
 
-## Units
+- **Top 1000 px, the fight:** the kitchen counter (`squished_assets/battle_area/kitchen`, its README tells how the
+  room moves) scaled 1.302 to fill the height, its left side shown. The cherry stands on the left (x 249, feet on
+  y 870) and shoots to the right; enemies come in from the right edge and walk at it.
+- **Over the fight:** a top bar (power score, coins, sugar cubes, menu button), the stage line (map name,
+  floor-wave and 10 wave dots), a quest note with an alert badge, a side tab, and a row of 6 skill slots with an
+  AUTO button (skills are locked for now).
+- **Waves and floors:** 10 waves per floor, floors never end. The stage line: `squished_assets/ui/stage_banner/README.txt`.
+  After wave 10 the floor-up screen plays (black screen, FLOOR N slams in): `squished_assets/ui/floor_up/README.txt`.
+- **Bottom, the upgrades:** a wooden board with upgrade cards (Damage, Health, Health Regen, Fire Rate, Crit Chance,
+  Crit Damage), each with a green Upgrade button showing its price in coins (grey when you can't pay), and a tab bar
+  with 6 tabs (Hero, Guns, Friends, Skills, Areas, Shop); only Hero is open for now.
+- **Money:** coins from popped enemies; sugar cubes are the rare money, from quests.
+- **The hero:** only the cherry for now (Artem: "we are not using them now" about the other fruits).
+- **Enemies:** small ant, fast ant, mouse, butterfly. The strong ant and the queen were dropped; their files are in
+  `squished_assets/unused/` (same folders), so they can come back.
+- **Kills:** every shot enemy pops apart (`anim_export/ant_death/`, README in anim_export) and leaves a juice splash
+  lying flat on the counter (turn it to a random angle, then squash it to 50% height).
 
-Sizes are in map tiles (width x height). "Scale" is what to multiply the art by so the unit has that size on the
-18 x 32 map (tile 59.55 px); it's worked out from the drawn body across all walk frames.
+### Units on the main screen
 
-| Unit | Skill | Size | Scale |
+"Scale" is the unit's size factor from the earlier arena (tile 59.55 px). On the main screen multiply the art by
+the unit's scale x 3.417 (the ants x 1.709: Artem wants them at half size). The same factor works for every strip
+of that unit (walk, shoot, bite, death).
+
+| Unit | What it does here | Scale | On screen |
 | --- | --- | --- | --- |
-| Grape | Comes as a bunch of 5 separate grapes; each is fast and weak | 1.0 x 1.0 | 0.200 |
-| Cherry | One piece with about 2x a grape's HP: the tank | 1.1 x 1.1 | 0.221 |
-| Malina (raspberry) | When eaten, splits into 3 mini malinas that keep running | 1.1 x 1.1 | 0.238 |
-| Mini malina | Made by a malina's split | 1.0 x 1.0 | 0.309 |
-| Tomato | When eaten, leaves a slippery red puddle; ants in it slip and slow down | 1.15 x 1.1 | 0.221 |
-| Potato | When eaten, leaves a green juice puddle that lures some ants (not all) for a while | 1.2 x 1.15 | 0.202 |
-| Avocado | When eaten, its pit survives and keeps rolling to the top | 1.15 x 1.25 | 0.217 |
-| Avocado pit | Rolls instead of walking; the guide says ants can't eat it (an eaten strip exists anyway) | 1.0 x 1.0 | 0.462 |
-| Small Ant | Basic swarm unit; comes in big numbers | 1.0 x 1.0 | 0.260 |
-| Fast Ant | Quick but weak | 1.05 x 1.0 | 0.220 |
-| Strong Ant | Big jaws, eats fast, chews through boxes | 1.2 x 1.15 | 0.182 |
-| Queen | Big and slow; lays eggs that hatch Small Ants | 1.2 x 1.25 | 0.168 |
+| Cherry with AK-47 | The hero: stands still and shoots (strips in `anim_export/shoot/`, cherry_ak47_*) | 0.221 | 0.755 |
+| Small Ant | Basic swarm unit; bites when it reaches the cherry | 0.260 | 0.444 |
+| Fast Ant | Quick but weak | 0.220 | 0.376 |
+| Mouse | A slim baby mouse, its body 2.5x an ant's; fast. Strips run, grab (lunge + bite on frame 3), carry; mouth points in mouse.json | 0.160 | 0.547 |
+| Butterfly | White and grey; flies and zig-zags over everything; lands and drinks juice (strips fly, drink; butterfly.json) | 0.181 | 0.619 |
+
+The mouse's carry strip and the butterfly's drink strip were made for stealing from and drinking from other fruits;
+with only the cherry on screen they can be its attacks (ask Artem).
 
 ## Look
 
 - Minimal, chunky and cute: thick black hand-drawn outlines (#1A1A1A), flat colours, a few shading strokes.
 - Characters are seen straight-on from the side. Fruits have 2 dot eyes and thin stick legs; they get a scared
-  face while being eaten. Ants are black with white dot eyes. Ants are drawn facing right: flip them to go left.
-- Armed fruits: 2 small round floating hands in the fruit's colour holding a plain AK-47 low; the face stays visible.
-- No text inside images: all text is added in code (suggested font: Lilita One).
-- Juice splashes stay on the floor for the whole round.
+  face while being eaten. Ants are black with white dot eyes. Enemies are drawn facing right: flip them to go left.
+- Enemies are black, grey and white, so they stand apart from the colourful fruits.
+- Armed fruits hold their gun with stick arms drawn like their legs; the face stays visible.
+- UI: kitchen theme (warm wood, cream paper, mint-green buttons, gold coins), all from Gemini.
+- No text inside images: all text is added in code with Lilita One
+  (`squished_assets/ui/stage_banner/fonts/lilita-one-latin-400-normal.woff`).
+- Juice splashes stay on the floor.
 
 ## Animations
 
-`squished_assets/anim_export/README.txt` has every file with its frame count, frame size and fps. In short:
+`squished_assets/anim_export/README.txt` has every file with its frame count, frame size and fps (sections for
+walking, biting, shooting, ant death and the new enemies). In short:
 
 - Each file is one horizontal strip of equal frames: frame width = image width / frames, play left to right.
-- **Walk** (loop): fruits 8 frames at 10 fps; avocado pit rolls, 12 frames at 15 fps; ants 8 frames at
-  12 fps (small), 18 (fast), 8 (strong) and 6 (queen).
+- **Shoot** (`anim_export/shoot/`): idle, walk and shoot strips per armed fruit, a JSON per frame (muzzle point,
+  angle, shell eject point) and `fx/` (bullets, shells, smoke, muzzle flash, hit sparks).
+- **Walk** (loop): ants 8 frames at 12 fps (small) and 18 (fast); mouse run 8 at 16; butterfly fly 8 at 18.
 - **Bite** (ants, loop while eating): 8 frames at 12 fps; the mandibles shut on the 5th frame.
-- **Bitten** (fruits, 4 still frames): 0-3 bites taken out, use them for 100 / 75 / 50 / 25% health. Flip when the
-  ant bites from the right.
-- **Eaten** (fruits, play once): 32 frames at 12 fps, which lines up with 4 loops of the bite. Flinches on frames
-  4, 12 and 20, swallowed on 28-30, frame 31 is empty.
-- Fruit frames stand on a line 30 px above the bottom edge, centred left to right.
+- **Pop apart** (`anim_export/ant_death/`, ant_death.json): 4 versions per enemy, 22 frames at 24 fps; start the
+  juice splash on frame 1.
+- Older fruit strips (walk, bitten, eaten) are there too, for the earlier arena.
 
 ## Death splashes
 
@@ -78,75 +89,57 @@ Sizes are in map tiles (width x height). "Scale" is what to multiply the art by 
 - 8 shapes per unit: `{unit}_splash_{0..7}.png` (the finished splash) and `{unit}_splash_{0..7}_anim.png`
   (14-frame pop at 24 fps; the last frame is the finished splash). Files are square and the splash is centred.
 - Every death: pick one of the 8 at random, turn it to a random angle, mirror it half the time, scale 0.9-1.1.
-- Start it on frame 29 of a fruit's eaten strip (or when an ant dies), centred where the unit stood. Draw it
-  on the floor layer, under bushes, boxes and characters. It uses the same pixel scale as the character art.
-
-## Map
-
-The current map is **layout 8**: 18 x 32 tiles, 1072 x 1907 px, which fits a 1080 x 1920 phone screen.
-
-- Image: `squished_assets/map_layout8/map_layout8.png`; the plan with routes: `map_layout8_plan.png`.
-- Grid: `squished_assets/map_layout8/layout8.txt`, one line per row, top row first.
-- Tile size and origin in px: `map_layout8_grid.json`. Linked ant holes: `layout8_holes.json` (`[row, col]` pairs).
-- Older versions: `squished_assets/map_v3/` (layout 1, 13 x 23, the first approved map) and the `map_layout2` to
-  `map_layout7` folders (layout 6, the 3-bridge river, is inside `map_layout5`).
-  Artem wants about 6 hand-made layouts in the end, with one picked at random each match.
-
-| Letter | Tile | Rule |
-| --- | --- | --- |
-| `.` | Floor | Walkable |
-| `#` | Box | Wall. Only the Strong Ant can chew through it |
-| `g` | Bush | Walkable. Fruits inside are hidden from ants |
-| `w` | Water | Nobody can walk on it; units can still see and shoot across it |
-| `b` | Bridge | Water with a bridge over it; walkable for everyone |
-| `h` | Ant hole | Ants only: walk in, pop out of the linked hole about 1 s later. Fruits go around it |
-
-Suggested but not tested yet:
-- Units walk through each other, so ants can't block a bridge.
-- Each ant hole waits about 3 s before it can be used again.
-- The Strong Ant chews bunker and fence boxes to expose hidden fruits, never the gate wall, which would open new
-  exits for the fruits.
-
-**Important for coding:** `map_layout8.png` is baked into one image. In the game, units have to pass behind boxes
-and inside bushes, and Strong Ants break boxes, so boxes and bushes need to be separate sprites drawn in depth order:
-lower on the screen means drawn in front. `scripts/map_engine.py` builds every box and bush separately before it
-flattens them, so it can be extended to export a floor image plus one sprite per box and bush with its position.
-
-`python3 scripts/map_engine.py <layout.txt> <out.png>` rebuilds a map from a grid. The scripts were written for a
-working folder at `/home/claude/` (assets in `/home/claude/squished_assets`), so a few paths may need changing.
+- Draw it on the floor layer, under the characters. It uses the same pixel scale as the character art.
 
 ## Tech plan
 
 - Godot 4 with GDScript, written entirely by Claude Code, for Android and Google Play, portrait 1080 x 1920.
-- First version: only the battle arena and the round loop (draft, battle, result, repeat) for testing.
-  No home screen, shop, collection, settings or logo yet.
-- First-version UI: 3 draft cards (fruit card, ant card, card back), a top bar (round, hearts for both sides,
-  escaped counter, timer), banners (round won or lost, victory, defeat) and a Play Again button.
+- First version: the main screen (the fight, waves and floors, the stage line, the floor-up screen, the upgrades,
+  the top bar and a simple quest), everything else locked.
 - Feel: screen shake, hit-stop and squishy, satisfying kills. Sounds come later.
 
 ## What's missing
 
-- The AK kit, effects, fruit bits, cards and HUD kit only exist as 768-px Gemini previews in
-  `squished_assets/previews/`. They need full-size versions and cut-outs.
-- Armed fruits still have to be put together from the AK kit, the hands and the bodies.
-- Effect animations: malina splitting, the avocado pit popping out, the tomato and potato puddles, queen eggs
-  hatching, a box breaking, the ant hole teleport, muzzle flash and bullets, dust, hit stars, a sparkle when a
-  fruit escapes, leaves when a bush rustles.
-- Separate map sprites for boxes and bushes (see Map).
+- The screens behind the locked tabs (guns, fruit friends, skills, areas, shop) and the skills themselves.
 - Sounds.
+
+## Earlier design: the top-down arena (on hold)
+
+Before the main screen, the game was planned as a top-down auto-battler. It is on hold, not part of the main screen;
+ask Artem before using any of it. In short:
+
+- The player played the fruits and veggies, a smart bot the ants; battles were automatic and the player drafted
+  cards between rounds (3 picks of 1 of 3 cards, the loser 4; "+N" adds units, "xN" multiplies them).
+- Fruits started in the bottom rows and escaped off the top edge; ants came in at the top. A round ended when every
+  fruit was eaten or escaped, 40 s max; fruits won with 10% escaped. 3 hearts each, 5 rounds at most. Fruits that
+  escaped came back next round with an AK-47, the only way ants died.
+- Units: Grape (bunch of 5, fast and weak, 0.200), Cherry (the tank, 0.221), Malina (splits into 3 mini malinas,
+  0.238; mini 0.309), Tomato (slippery puddle, 0.221), Potato (puddle that lures ants, 0.202), Avocado (its pit
+  rolls on, 0.217; pit 0.462), plus the ants. Sizes in tiles of the 18 x 32 map.
+- The map: layout 8, 18 x 32 tiles, 1072 x 1907 px (`squished_assets/map_layout8/`: image, plan, layout8.txt grid,
+  map_layout8_grid.json, layout8_holes.json). Tiles: `.` floor, `#` box (a wall; nothing breaks it now that the
+  strong ant is gone), `g` bush (hides fruits), `w` water, `b` bridge, `h` ant hole (ants teleport to the linked
+  hole). `scripts/map_engine.py <layout.txt> <out.png>` rebuilds a map. Older layouts are in `map_v3/` and
+  `map_layout2` to `map_layout7`.
+- Missing for it: effect animations (malina split, pit pop, puddles, ant hole teleport, dust, escape sparkle, bush
+  leaves) and separate box and bush sprites.
 
 ## Where things are
 
 | Path | Contents |
 | --- | --- |
-| `squished_assets/anim_export/` | Game-ready animation strips and death splashes, with README.txt |
-| `squished_assets/anim/` | Every animation strip and work file |
-| `squished_assets/cutouts/` | Whole characters, approved box and bush tiles, grass marks |
-| `squished_assets/parts/`, `fullres/` | Cut-out character parts and the full-size Gemini sheets |
-| `squished_assets/bush_set/` | The hedge drawing all bushes are cut from, and the dirt floor |
-| `squished_assets/map_layout8/` | The current map |
-| `squished_assets/previews/` | Gemini previews of every sheet (characters, map, AK kit, effects, cards, HUD) |
-| `scripts/` | Python tools: map engine, water, bridges, ant holes, rigs, splash generator |
+| `squished_assets/ui/main_screen/` | The main screen: mockup, README, layout.json, and every UI piece (panels, buttons, tabs, icons) |
+| `squished_assets/ui/stage_banner/` | The stage line (Gemini art in gemini/line), the font, README |
+| `squished_assets/ui/floor_up/` | The floor-up screen's timeline (README) |
+| `squished_assets/battle_area/kitchen/` | The kitchen: layers that move, layout.json, README, preview videos |
+| `squished_assets/anim_export/` | Game-ready strips (walk, bite, shoot, pop apart, mouse, butterfly) and death splashes, with README.txt |
+| `squished_assets/enemies/` | The mouse and butterfly: Gemini sheets, parts, death pieces |
+| `squished_assets/weapons/`, `shoot/` | Gun parts, shooting effects, preview GIFs and videos |
+| `squished_assets/anim/`, `cutouts/`, `parts/`, `fullres/` | Work files, cut-out characters and parts, full-size Gemini sheets |
+| `squished_assets/unused/` | Things Artem dropped (strong ant, queen, the first mouse, earlier UI tries), same folders |
+| `squished_assets/map_layout8/`, `bush_set/`, `previews/` | The earlier arena (on hold) |
+| `scripts/` | Python tools that made everything: rigs, previews, main_screen_mockup.py, stage_hud.py, floor_up.py, enemies_kitchen.py |
 
-Artem's full design doc (Game Guide) is at https://claude.ai/artifact/DMFubKZovq1q8h649TNehi. It's private, so ask
-him if you need something from it.
+The scripts were written for a working folder at `/home/claude/` (assets in `/home/claude/squished_assets`), so
+a few paths may need changing. Artem's full design doc (Game Guide) is at
+https://claude.ai/artifact/DMFubKZovq1q8h649TNehi. It's private, so ask him if you need something from it.

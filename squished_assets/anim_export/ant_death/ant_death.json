@@ -1,0 +1,72 @@
+{
+ "ant_small": {
+  "files": [
+   "ant_small_death_0.png",
+   "ant_small_death_1.png",
+   "ant_small_death_2.png",
+   "ant_small_death_3.png"
+  ],
+  "frames": 22,
+  "fps": 24,
+  "frame_size": [
+   698,
+   293
+  ],
+  "ground_y": 224,
+  "center_x": 349,
+  "splash_frame": 1
+ },
+ "ant_fast": {
+  "files": [
+   "ant_fast_death_0.png",
+   "ant_fast_death_1.png",
+   "ant_fast_death_2.png",
+   "ant_fast_death_3.png"
+  ],
+  "frames": 22,
+  "fps": 24,
+  "frame_size": [
+   866,
+   354
+  ],
+  "ground_y": 265,
+  "center_x": 433,
+  "splash_frame": 1
+ },
+ "mouse": {
+  "files": [
+   "mouse_death_0.png",
+   "mouse_death_1.png",
+   "mouse_death_2.png",
+   "mouse_death_3.png"
+  ],
+  "frames": 22,
+  "fps": 24,
+  "frame_size": [
+   898,
+   482
+  ],
+  "ground_y": 372,
+  "center_x": 449,
+  "splash_frame": 1
+ },
+ "butterfly": {
+  "files": [
+   "butterfly_death_0.png",
+   "butterfly_death_1.png",
+   "butterfly_death_2.png",
+   "butterfly_death_3.png"
+  ],
+  "frames": 22,
+  "fps": 24,
+  "frame_size": [
+   620,
+   775
+  ],
+  "ground_y": 379,
+  "center_x": 310,
+  "splash_frame": 1,
+  "floor_y": 665,
+  "note": "shot in the air: ground_y is where it was, the pieces fall to floor_y"
+ }
+}
