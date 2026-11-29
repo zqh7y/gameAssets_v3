@@ -2,15 +2,16 @@ Squished Battler - the main screen UI (v2, Nov 29 2026)
 
 The game's main screen, laid out like Legend of Slime (Artem's ask): the fight on top, upgrades at the bottom.
 Portrait 1080 x 1920. main_screen_mockup.png shows how it should look; layout.json has the x, y, width, height of
-every piece in it (px on the 1080 x 1920 screen) and the unit sizes. All UI art is from Gemini (gemini/ has the 6
+every piece in it (px on the 1080 x 1920 screen) and the unit sizes. All UI art is from Gemini (gemini/ has the 7
 full sheets) in the game's style; nothing in it has text: all text is drawn in code with Lilita One
 (squished_assets/ui/stage_banner/fonts/lilita-one-latin-400-normal.woff).
 Made by scripts/main_screen_mockup.py.
 
 v2 changes (Artem): no tab bar; a wider fight (the whole kitchen, so the cherry and the enemies are about twice as
 far apart); the skill slots and AUTO on their own one-colour band; only coins (with what they earn per second) and
-sugar cubes at the top, smaller; no quest note, side tab, power or menu button; new cartoon upgrade icons with no
-circle behind them, on a plain card. The dropped pieces are in squished_assets/unused/ui/main_screen_first_try/.
+sugar cubes at the top, smaller; no quest note, side tab, power or menu button; new upgrade icons with no circle
+behind them, on a plain card, drawn flat like Artem's reference (gemini/sheet7). The dropped pieces are in
+squished_assets/unused/ui/main_screen_first_try/ (the glossy icons that came between: unused/ui/main_screen_glossy_icons/).
 
 SCREEN, TOP TO BOTTOM
   0-558      the fight: the whole kitchen (squished_assets/battle_area/kitchen, its README tells how it moves)
@@ -39,7 +40,8 @@ PIECES (sizes are the art's own pixels)
   buttons/button_auto.png         207 x 216  the round gear button ("AUTO" written over its bottom edge)
   icons/coin.png (coins), sugar_cube.png (sugar cubes, the rare money)
   icons/stat_damage, stat_hp, stat_hp_regen, stat_fire_rate, stat_crit_chance, stat_crit_damage .png
-        the upgrade icons: no circle behind them, each fitted into a 124 x 104 box on the card, centred at x 132
+        the upgrade icons, flat sticker style (thick dark outline, flat colours, one small highlight), no circle
+        behind them; each fitted into a 124 x 104 box on the card, centred at x 132
         and 70 px below the card's top
 
 TEXT (Lilita One; "outlined" = dark #1A1A1A outline, 4 px)

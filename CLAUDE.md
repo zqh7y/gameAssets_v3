@@ -32,7 +32,7 @@ layout.json give every piece, size, position, text style and how it behaves.
 - **Waves and floors:** 10 waves per floor, floors never end. The stage line: `squished_assets/ui/stage_banner/README.txt`.
   After wave 10 the floor-up screen plays (black screen, FLOOR N slams in): `squished_assets/ui/floor_up/README.txt`.
 - **Bottom (y 688 to the end), the upgrades:** a wooden board with 6 upgrade cards (Damage, Health, Health Regen,
-  Fire Rate, Crit Chance, Crit Damage), each with its cartoon icon (no circle behind it), level, name, value and a
+  Fire Rate, Crit Chance, Crit Damage), each with its flat cartoon icon (thick outline, no circle behind it), level, name, value and a
   green Upgrade button showing its price in coins (grey when you can't pay). No tab bar (Artem: "no nav bar at all").
 - **Money:** coins from popped enemies; sugar cubes are the rare money (the quest note that gave them was removed;
   Artem decides what gives them now).
@@ -140,7 +140,7 @@ ask Artem before using any of it. In short:
 | `squished_assets/enemies/` | The mouse and butterfly: Gemini sheets, parts, death pieces |
 | `squished_assets/weapons/`, `shoot/` | Gun parts, shooting effects, preview GIFs and videos |
 | `squished_assets/anim/`, `cutouts/`, `parts/`, `fullres/` | Work files, cut-out characters and parts, full-size Gemini sheets |
-| `squished_assets/unused/` | Things Artem dropped (strong ant, queen, the first mouse, earlier UI tries, the first main screen's tab bar, quest note and icons), same folders |
+| `squished_assets/unused/` | Things Artem dropped (strong ant, queen, the first mouse, earlier UI tries, the first main screen's tab bar, quest note and icons, the glossy upgrade icons), same folders |
 | `squished_assets/map_layout8/`, `bush_set/`, `previews/` | The earlier arena (on hold) |
 | `scripts/` | Python tools that made everything: rigs, previews, main_screen_mockup.py, stage_hud.py, floor_up.py, enemies_kitchen.py |
 
