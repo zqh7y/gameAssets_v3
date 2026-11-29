@@ -45,8 +45,10 @@ layout.json give every piece, size, position, text style and how it behaves.
   money (icon: a pink sugar crystal; the quest note that gave them was removed, Artem decides what gives them now).
 - **The hero:** only the cherry for now (Artem: "we are not using them now" about the other fruits).
 - **Enemies:** small ant, fast ant, mouse, butterfly. The strong ant and the queen were dropped; their files are in
-  `squished_assets/unused/` (same folders), so they can come back. New: a red ladybug (art approved Nov 29 in
-  `squished_assets/enemies/ladybug/`; not animated or in the game yet, its role is Artem's call).
+  `squished_assets/unused/` (same folders), so they can come back. New (art approved Nov 29, not animated or in the
+  game yet; what each one does is Artem's call): ladybug, firebug, hedgehog, squirrel and wasp (it flies), each in
+  `squished_assets/enemies/<name>/` with a README and a first-guess size; all of them together:
+  `squished_assets/enemies/new_enemies_lineup.png`.
 - **Kills:** every shot enemy pops apart (`anim_export/ant_death/`, README in anim_export) and leaves a juice splash
   lying flat on the counter (turn it to a random angle, then squash it to 50% height).
 
@@ -73,8 +75,9 @@ with only the cherry on screen they can be its attacks (ask Artem).
 - Characters are seen straight-on from the side. Fruits have 2 dot eyes and thin stick legs; they get a scared
   face while being eaten. Ants are black with white dot eyes. Enemies are drawn facing right: flip them to go left.
 - The ants, mouse and butterfly are black, grey and white. Newer enemies can be colourful with Artem's 3-colour law:
-  one bright colour plus black and white (the ladybug: red, black, white). They must be cute and real bugs: Artem
-  rejected realistic beetles ("disgusting") and made-up ones ("not even real").
+  one bright colour plus black and white (the ladybug: red, black, white). They must be cute and real: Artem
+  rejected realistic beetles ("disgusting") and made-up ones ("not even real"). Small real animals like the mouse
+  are fine too (the hedgehog and the squirrel).
 - Armed fruits hold their gun with stick arms drawn like their legs; the face stays visible.
 - UI: kitchen theme (warm wood, cream paper, green buttons), all from Gemini. The upgrade section is
   flat cartoon like its icons (thick dark outlines, flat colours, one shade and one small shine).
@@ -150,7 +153,7 @@ ask Artem before using any of it. In short:
 | `play_test/` | The web play test (index.html; its CONFIG has every number). `scripts/web_play_export.py` makes its assets/ |
 | `squished_assets/battle_area/kitchen/` | The kitchen: layers that move, layout.json, README, preview videos |
 | `squished_assets/anim_export/` | Game-ready strips (walk, bite, shoot, pop apart, mouse, butterfly) and death splashes, with README.txt |
-| `squished_assets/enemies/` | The mouse and butterfly: Gemini sheets, parts, death pieces |
+| `squished_assets/enemies/` | The mouse and butterfly (Gemini sheets, parts, death pieces); the new enemies' art (ladybug, firebug, hedgehog, squirrel, wasp; suggestions/ has the sheet three were picked from) |
 | `squished_assets/weapons/`, `shoot/` | Gun parts, shooting effects, preview GIFs and videos |
 | `squished_assets/anim/`, `cutouts/`, `parts/`, `fullres/` | Work files, cut-out characters and parts, full-size Gemini sheets |
 | `squished_assets/unused/` | Things Artem dropped (strong ant, queen, the first mouse, earlier UI tries, the first main screen's tab bar, quest note and icons, the glossy upgrade icons, the painted upgrade board, card and buttons, the painted coin and sugar cube, the other money icon options: coins and 25 seeds, the before-wave warning's ribbon and sign), same folders |

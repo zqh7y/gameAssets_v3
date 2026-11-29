@@ -1,0 +1,9 @@
+Squished Battler - the hedgehog, Nov 29 2026
+
+A new enemy Artem picked from the suggestions sheet ("hedgehog squirrel wasp"). A small real animal like the mouse,
+drawn by Gemini in the same style (thick dark outline, chunky simple shapes, white dot eye, side view facing right).
+
+  hedgehog.png   206 x 146, the cut-out hedgehog (faces right; flip it to walk left)
+  Source: ../suggestions/gemini_enemy_suggestions_sheet.png (bottom row, first).
+
+On the main screen: about 95 px tall (a first guess). Not animated and not in the game yet.
