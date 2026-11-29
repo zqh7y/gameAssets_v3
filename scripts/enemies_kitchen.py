@@ -1,9 +1,9 @@
-"""The kitchen with the new enemies: the cherry holds the counter while small ants, a fast ant, the baby mouse and
-the butterfly come at it, and it pops every one of them apart. Real art and the real strips throughout. No other
+"""The kitchen with the enemies: the cherry holds the counter while small ants, fast ants and the butterfly come at
+it, and it pops every one of them apart (the mouse was dropped Nov 29: Artem removed it from the game). Real art and the real strips throughout. No other
 fruits: Artem only uses the cherry for now.
 
-Every unit is at its game size next to the cherry, with the ants at half size as in every clip: the mouse's body is
-2.5x an ant's (1.2 tiles), the butterfly is 0.9 tiles.
+Every unit is at its game size next to the cherry, with the ants at half size as in every clip; the butterfly is
+0.9 tiles.
 Two cameras on the same fight: the whole kitchen (kitchen_enemies.mp4) and a close-up that follows the enemies
 coming at the cherry (kitchen_enemies_closeup.mp4), where the sprites are drawn at 0.75 of their art size.
 python3 enemies_kitchen.py   writes both into battle_area/kitchen/, with poster pictures"""
@@ -42,14 +42,13 @@ KINDS = {
                 splash='ant_small'),
     'fast': dict(strip='ant_fast_walk.png', fps=18, sc=0.5 * 0.220 / CHERRY, speed=17.0, hp=3, death='fast',
                  splash='ant_fast'),
-    'mouse': dict(strip='mouse_run.png', fps=16, sc=0.160 / CHERRY, speed=24.0, hp=7, death='mouse', splash='mouse'),
     'butterfly': dict(strip='butterfly_fly.png', fps=18, sc=0.181 / CHERRY, speed=16.0, hp=3, death='butterfly',
                       splash='butterfly', fly=True),
 }
 # who comes, when, where its centre starts (None: just off the right edge), and its wave (0 = the first one shown)
 # floor 2's waves come in after the floor-up screen (it starts about 10 frames after wave 10 is cleared, at ~183)
-WAVE = [('ant', 0, 1450.0, 0), ('ant', 0, 1740.0, 0), ('mouse', 34, None, 1), ('butterfly', 92, None, 2),
-        ('fast', 238, None, 3), ('ant', 238, 2150.0, 3), ('mouse', 290, None, 4)]
+WAVE = [('ant', 0, 1450.0, 0), ('ant', 0, 1740.0, 0), ('fast', 34, None, 1), ('butterfly', 92, None, 2),
+        ('fast', 238, None, 3), ('ant', 238, 2150.0, 3), ('fast', 290, None, 4)]
 STAGE = ('Kitchen', 1, 8)                   # the stage line starts at floor 1, wave 8: it shows 1-10 turning into 2-1
 POSTERS = (90, 170, 205, 300)
 FLOOR_UP_DELAY = 10                         # the last dot fills and the flag starts to flap first

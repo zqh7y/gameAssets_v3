@@ -76,6 +76,6 @@ HOW IT BEHAVES (suggested, Artem can change it)
     "Coming soon". AUTO toggles on and off.
 
 UNIT SIZES ON THIS SCREEN (multiply the art by these; the same for walk, shoot, bite and death strips)
-  cherry 0.455   small ant 0.268 and fast ant 0.227 (ants at half size, as Artem asked)   mouse 0.330
-  butterfly 0.373   (= the unit table's scale x 2.060; ants x 1.030)
+  cherry 0.455   small ant 0.268 and fast ant 0.227 (ants at half size, as Artem asked)   butterfly 0.373
+  (= the unit table's scale x 2.060; ants x 1.030). The mouse was dropped (Nov 29).
   death splashes lie flat on the counter: turn to a random angle, then squash to 50% height.

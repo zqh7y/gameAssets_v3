@@ -35,13 +35,13 @@ const CONFIG = {
                 // so 175 px/s = 5 s to reach it); bite = damage per bite; walk_fps keeps the legs in step with the speed
     ant_small: { hp: 30, speed: 175, walk_fps: 26, bite: 5,  seeds: 1, reach: 70 },
     ant_fast:  { hp: 18, speed: 260, walk_fps: 34, bite: 4,  seeds: 2, reach: 72 },
-    mouse:     { hp: 90, speed: 290, walk_fps: 30, bite: 12, seeds: 6, reach: 112 },
     butterfly: { hp: 30, speed: 170, walk_fps: 26, bite: 4,  seeds: 2, reach: 30, fly_h: 210 },
   },
   perFloor: { hp: 1.40, bite: 1.18, seeds: 1.30 },   // multiplied once per floor above 1
   perWave:  { hp: 0.06 },                              // +6% hp per wave inside a floor
   wavesPerFloor: 10,
-  wave: { base: 4, perWave: 1, fastFrom: 3, fastShare: 0.35, butterflyFrom: 5, butterflyEvery: 4, mouseFrom: 7 },
+  wave: { base: 4, perWave: 1, fastFrom: 3, fastShare: 0.35, butterflyFrom: 5, butterflyEvery: 4,
+          packFrom: 7, pack: ['ant_small', 'ant_small', 'ant_fast'] },   // from wave 7 a pack of 3 extra ants, wave 10 two packs
   spawnEvery: [0.35, 0.6],       // seconds between enemies, random in this range
   range: 700,                    // the cherry shoots enemies at most this far to its right (px), so they walk in first
   wavePause: 0.6,                // seconds between waves
@@ -117,7 +117,7 @@ async function load() {
     loadImg('bullet', 'ak47_bullet.png'), loadImg('shell', 'ak47_shell.png'), loadImg('smoke', 'ak47_smoke.png'),
     loadImg('floor_splash', 'floor_splash.png'), loadImg('explosion', 'explosion.png')];
   for (let v = 0; v < 4; v++) jobs.push(loadImg('spark' + v, `hit_spark_${v}.png`));
-  for (const k of ['ant_small', 'ant_fast', 'mouse', 'butterfly']) {
+  for (const k of ['ant_small', 'ant_fast', 'butterfly']) {
     jobs.push(loadImg(k + '_walk', `${k}_walk.png`), loadImg(k + '_attack', `${k}_attack.png`));
     MAN[k].deaths.forEach((d, i) => jobs.push(loadImg(`${k}_death_${i}`, d.file)));
     MAN[k].splashes.forEach((s, i) => jobs.push(loadImg(`${k}_splash_${i}`, s.file)));
@@ -167,8 +167,8 @@ function buildWave(f, w) {
     if (w >= c.butterflyFrom && i % c.butterflyEvery === c.butterflyEvery - 1) k = 'butterfly';
     list.push(k);
   }
-  if (w >= c.mouseFrom) list.push('mouse');
-  if (w === CONFIG.wavesPerFloor) list.push('mouse');
+  if (w >= c.packFrom) list.push(...c.pack);
+  if (w === CONFIG.wavesPerFloor) list.push(...c.pack);
   return list;
 }
 function rollMutations(f, w) {
@@ -187,7 +187,7 @@ function startWave() {
   WAVE.swarm = WAVE.muts.includes('swarm');
   let kinds = buildWave(S.floor, S.wave);
   if (WAVE.swarm) {
-    const extra = Math.round(kinds.length * (ML.swarm.count - 1)), small = kinds.filter(k => k !== 'mouse');
+    const extra = Math.round(kinds.length * (ML.swarm.count - 1)), small = kinds.slice();
     for (let i = 0; i < extra; i++) kinds.splice(Math.floor(rnd(0, kinds.length)), 0, pick(small));
   }
   const all = WAVE.muts.filter(k => !ML[k].share);
@@ -289,7 +289,7 @@ function hitEnemy(e, x, y) {
   let dmg = stat('damage') * (crit ? stat('critd') / 100 : 1);
   if (e.muts.has('armor')) dmg *= ML.armor.damageTaken;
   e.lastHit = time; e.flash = CONFIG.hitFlash;
-  e.x += CONFIG.knockback * (e.kind === 'mouse' || e.muts.has('giant') ? 0.5 : 1);
+  e.x += CONFIG.knockback * (e.muts.has('giant') ? 0.5 : 1);
   sparks.push({ x, y, v: Math.floor(Math.random() * 4), t: 0 });
   if (e.shield > 0) {
     const s = Math.min(e.shield, dmg);
@@ -424,7 +424,7 @@ function update(dt) {
       }
     } else {
       e.x = Math.max(e.stopX, e.x - sp * dt);                 // walk back in after a knockback
-      attackTick(e, MAN[e.kind].attack.frames, e.kind === 'mouse' ? 3 : 4);
+      attackTick(e, MAN[e.kind].attack.frames, 4);
     }
   }
   // bullets: each one hits the first enemy on its way (ghosts that faded out and dodged shots let it through)

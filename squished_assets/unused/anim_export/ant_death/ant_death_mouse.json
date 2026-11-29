@@ -1,0 +1,19 @@
+{
+ "mouse": {
+  "files": [
+   "mouse_death_0.png",
+   "mouse_death_1.png",
+   "mouse_death_2.png",
+   "mouse_death_3.png"
+  ],
+  "frames": 22,
+  "fps": 24,
+  "frame_size": [
+   898,
+   482
+  ],
+  "ground_y": 372,
+  "center_x": 449,
+  "splash_frame": 1
+ }
+}

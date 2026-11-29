@@ -1,7 +1,7 @@
 # Squished Battler – notes for Claude Code
 
 Squished Battler is a portrait 9:16 game for Android / Google Play: cute fruits and veggies against the black ants
-(and a mouse and a butterfly) that want to eat them; every kill leaves juice on the floor.
+(and other little kitchen pests) that want to eat them; every kill leaves juice on the floor.
 Since late Nov 2026 the main screen is an idle game laid out like Legend of Slime: the fight on top (a cherry with
 an AK-47 holds a kitchen counter against endless waves of enemies) and upgrades at the bottom.
 This repo holds all the art made so far and the Python tools that built it. The game itself is not coded yet; a quick
@@ -44,8 +44,9 @@ layout.json give every piece, size, position, text style and how it behaves.
   seed with a little green sprout); sugar cubes ("gems") are the rare
   money (icon: a pink sugar crystal; the quest note that gave them was removed, Artem decides what gives them now).
 - **The hero:** only the cherry for now (Artem: "we are not using them now" about the other fruits).
-- **Enemies:** small ant, fast ant, mouse, butterfly. The strong ant and the queen were dropped; their files are in
-  `squished_assets/unused/` (same folders), so they can come back. New (art approved Nov 29, not animated or in the
+- **Enemies:** small ant, fast ant, butterfly. Dropped: the strong ant, the queen and the mouse (Artem, Nov 29: "i would
+  remove the mouse from the game completly"); their files are in `squished_assets/unused/` (same folders), so they
+  can come back. New (art approved Nov 29, not animated or in the
   game yet; what each one does is Artem's call): ladybug, firebug, hedgehog, squirrel and wasp (it flies), each in
   `squished_assets/enemies/<name>/` with a README and a first-guess size; all of them together:
   `squished_assets/enemies/new_enemies_nov29_lineup.png`.
@@ -63,21 +64,20 @@ of that unit (walk, shoot, bite, death).
 | Cherry with AK-47 | The hero: stands still and shoots (strips in `anim_export/shoot/`, cherry_ak47_*) | 0.221 | 0.455 |
 | Small Ant | Basic swarm unit; bites when it reaches the cherry | 0.260 | 0.268 |
 | Fast Ant | Quick but weak | 0.220 | 0.227 |
-| Mouse | A slim baby mouse, its body 2.5x an ant's; fast. Strips run, grab (lunge + bite on frame 3), carry; mouth points in mouse.json | 0.160 | 0.330 |
 | Butterfly | White and grey; flies and zig-zags over everything; lands and drinks juice (strips fly, drink; butterfly.json) | 0.181 | 0.373 |
 
-The mouse's carry strip and the butterfly's drink strip were made for stealing from and drinking from other fruits;
-with only the cherry on screen they can be its attacks (ask Artem).
+The butterfly's drink strip was made for drinking from other fruits; with only the cherry on screen it can be its
+attack (ask Artem).
 
 ## Look
 
 - Minimal, chunky and cute: thick black hand-drawn outlines (#1A1A1A), flat colours, a few shading strokes.
 - Characters are seen straight-on from the side. Fruits have 2 dot eyes and thin stick legs; they get a scared
   face while being eaten. Ants are black with white dot eyes. Enemies are drawn facing right: flip them to go left.
-- The ants, mouse and butterfly are black, grey and white. Newer enemies can be colourful with Artem's 3-colour law:
+- The ants and the butterfly are black, grey and white. Newer enemies can be colourful with Artem's 3-colour law:
   one bright colour plus black and white (the ladybug: red, black, white). They must be cute and real: Artem
-  rejected realistic beetles ("disgusting") and made-up ones ("not even real"). Small real animals like the mouse
-  are fine too (the hedgehog and the squirrel).
+  rejected realistic beetles ("disgusting") and made-up ones ("not even real"). Small real animals are fine
+  too (the hedgehog and the squirrel).
 - Armed fruits hold their gun with stick arms drawn like their legs; the face stays visible.
 - UI: kitchen theme (warm wood, cream paper, green buttons), all from Gemini. The upgrade section is
   flat cartoon like its icons (thick dark outlines, flat colours, one shade and one small shine).
@@ -93,7 +93,7 @@ walking, biting, shooting, ant death and the new enemies). In short:
 - Each file is one horizontal strip of equal frames: frame width = image width / frames, play left to right.
 - **Shoot** (`anim_export/shoot/`): idle, walk and shoot strips per armed fruit, a JSON per frame (muzzle point,
   angle, shell eject point) and `fx/` (bullets, shells, smoke, muzzle flash, hit sparks).
-- **Walk** (loop): ants 8 frames at 12 fps (small) and 18 (fast); mouse run 8 at 16; butterfly fly 8 at 18.
+- **Walk** (loop): ants 8 frames at 12 fps (small) and 18 (fast); butterfly fly 8 at 18.
 - **Bite** (ants, loop while eating): 8 frames at 12 fps; the mandibles shut on the 5th frame.
 - **Pop apart** (`anim_export/ant_death/`, ant_death.json): 4 versions per enemy, 22 frames at 24 fps; start the
   juice splash on frame 1.
@@ -152,11 +152,11 @@ ask Artem before using any of it. In short:
 | `squished_assets/ui/mutations/` | Enemy mutation icons, the tile behind them, the shield bubble, README with every rule |
 | `play_test/` | The web play test (index.html; its CONFIG has every number). `scripts/web_play_export.py` makes its assets/ |
 | `squished_assets/battle_area/kitchen/` | The kitchen: layers that move, layout.json, README, preview videos |
-| `squished_assets/anim_export/` | Game-ready strips (walk, bite, shoot, pop apart, mouse, butterfly) and death splashes, with README.txt |
-| `squished_assets/enemies/` | The mouse and butterfly (Gemini sheets, parts, death pieces); the new enemies' art (ladybug, firebug, hedgehog, squirrel, wasp; suggestions/ has the sheet three were picked from) |
+| `squished_assets/anim_export/` | Game-ready strips (walk, bite, shoot, pop apart, butterfly) and death splashes, with README.txt |
+| `squished_assets/enemies/` | The butterfly (Gemini sheets, parts, death pieces); the new enemies' art (ladybug, firebug, hedgehog, squirrel, wasp; suggestions/ has the sheet three were picked from) |
 | `squished_assets/weapons/`, `shoot/` | Gun parts, shooting effects, preview GIFs and videos |
 | `squished_assets/anim/`, `cutouts/`, `parts/`, `fullres/` | Work files, cut-out characters and parts, full-size Gemini sheets |
-| `squished_assets/unused/` | Things Artem dropped (strong ant, queen, the first mouse, earlier UI tries, the first main screen's tab bar, quest note and icons, the glossy upgrade icons, the painted upgrade board, card and buttons, the painted coin and sugar cube, the other money icon options: coins and 25 seeds, the before-wave warning's ribbon and sign), same folders |
+| `squished_assets/unused/` | Things Artem dropped (strong ant, queen, the mouse (both versions), earlier UI tries, the first main screen's tab bar, quest note and icons, the glossy upgrade icons, the painted upgrade board, card and buttons, the painted coin and sugar cube, the other money icon options: coins and 25 seeds, the before-wave warning's ribbon and sign), same folders |
 | `squished_assets/map_layout8/`, `bush_set/`, `previews/` | The earlier arena (on hold) |
 | `scripts/` | Python tools that made everything: rigs, previews, main_screen_mockup.py, stage_hud.py, floor_up.py, enemies_kitchen.py |
 

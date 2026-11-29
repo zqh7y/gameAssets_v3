@@ -17,7 +17,7 @@ X = A + 'anim_export/'
 OUT = '/home/claude/play_web/assets/'
 F = 1080 / 2372                                          # scene px -> screen px (the cherry's art)
 UNIT = {'cherry': F, 'ant_small': F * 0.5 * 0.260 / 0.221, 'ant_fast': F * 0.5 * 0.220 / 0.221,
-        'mouse': F * 0.160 / 0.221, 'butterfly': F * 0.181 / 0.221}
+        'butterfly': F * 0.181 / 0.221}
 M = {}
 
 
@@ -52,15 +52,12 @@ def feet_and_centre(src, frames):
 def unit_strips():
     for kind, walk, attack in (('ant_small', ('ant_small_walk.png', 8, 12), ('ant_small_bite.png', 8, 12)),
                                ('ant_fast', ('ant_fast_walk.png', 8, 18), ('ant_fast_bite.png', 8, 12)),
-                               ('mouse', ('mouse_run.png', 8, 16), ('mouse_grab.png', 8, 16)),
                                ('butterfly', ('butterfly_fly.png', 8, 18), ('butterfly_drink.png', 12, 12))):
         k = UNIT[kind]
         e = {}
         for role, (fn, n, fps) in (('walk', walk), ('attack', attack)):
             s = strip(X + fn, n, k, f'{kind}_{role}')
             feet, cx = feet_and_centre(X + fn, n)
-            if kind == 'mouse':
-                feet = 276
             s.update(fps=fps, ax=round(cx * s['sx'], 1), ay=round(feet * s['sy'], 1))
             e[role] = s
         if kind == 'butterfly':                           # it drinks sitting on the cherry: perch point
@@ -170,7 +167,7 @@ if __name__ == '__main__':
     print('files', len(os.listdir(OUT)), 'total KB', total // 1024)
     print(json.dumps({k: M[k] for k in ('kitchen',)}), M['cherry']['ax'], M['cherry']['ay'], M['cherry']['head_top'],
           M['cherry']['top'], M['cherry']['bullet_speed'])
-    for kind in ('ant_small', 'ant_fast', 'mouse', 'butterfly'):
+    for kind in ('ant_small', 'ant_fast', 'butterfly'):
         e = M[kind]
         print(kind, {r: (e[r]['fw'], e[r]['fh'], e[r]['ax'], e[r]['ay']) for r in ('walk', 'attack')},
               [(d['fw'], d['fh']) for d in e['deaths']], e['splashes'][0]['size'])

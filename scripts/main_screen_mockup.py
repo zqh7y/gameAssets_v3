@@ -124,7 +124,7 @@ def fight():
     bullet = Image.open(fx + 'ak47_bullet.png').convert('RGBA')
     for x in (mz[0] + 260, mz[0] + 520):
         SP.put(sc, bullet, x, mz[1] + 2, 0, 1.0, anchor=(1.0, 0.5))
-    for name, x, fi in (('ant', 1180, 1), ('ant', 1420, 5), ('fast', 1640, 2), ('mouse', 1990, 3)):
+    for name, x, fi in (('ant', 1180, 1), ('ant', 1420, 5), ('fast', 1640, 2), ('ant', 1990, 3)):
         k = EK.kind(name)
         sc.alpha_composite(k['frames'][fi], (int(x - k['w'] / 2), int(G - k['feet'])))
     k = EK.kind('ant')
@@ -235,7 +235,6 @@ def main():
     LAYOUT['units_on_screen'] = dict(note='multiply the art (every strip of the unit) by this', cherry=round(f, 4),
                                      small_ant=round(f * EK.KINDS['ant']['sc'], 4),
                                      fast_ant=round(f * EK.KINDS['fast']['sc'], 4),
-                                     mouse=round(f * EK.KINDS['mouse']['sc'], 4),
                                      butterfly=round(f * EK.KINDS['butterfly']['sc'], 4))
     json.dump(dict(screen=[W, H], note='x, y, width, height in px on a 1080 x 1920 portrait screen', **LAYOUT),
               open(M + 'layout.json', 'w'), indent=1)

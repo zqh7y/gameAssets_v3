@@ -1,7 +1,7 @@
 Squished Battler - animations
 
-Dropped (Nov 2026): the strong ant and the queen. Their files are in squished_assets/unused/ (same folders).
-The enemies now: small ant, fast ant, mouse, butterfly.
+Dropped (Nov 2026): the strong ant, the queen and the mouse. Their files are in squished_assets/unused/ (same folders;
+the mouse's notes below are kept for if it comes back). The enemies now: small ant, fast ant, butterfly.
 
 Each file is one horizontal strip of equal-size frames on a transparent background.
 Frame width = image width / frames. Play the frames left to right.
@@ -160,7 +160,7 @@ file | frames | frame size (px) | fps | where the ant stood
 ant_small_death_0..3.png | 22 | 698 x 293 | 24 | ground 224, ant centre x 349
 ant_fast_death_0..3.png | 22 | 866 x 354 | 24 | ground 265, ant centre x 433
 
-NEW ENEMIES: MOUSE AND BUTTERFLY (made from their Gemini parts in squished_assets/enemies/{mouse,butterfly}/parts).
+NEW ENEMIES: MOUSE (DROPPED Nov 29, files in squished_assets/unused/) AND BUTTERFLY (made from their Gemini parts).
 Both face right like the ants: flip the frames to go left (points become x' = frame width - x).
 Suggested rules, not tested yet: the mouse grabs a fruit in its mouth and runs back with it; shooting it makes it
 drop the fruit. The butterfly flies over boxes, bushes and water, zig-zags, lands on a fruit and drinks its juice.
