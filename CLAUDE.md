@@ -33,9 +33,8 @@ layout.json give every piece, size, position, text style and how it behaves.
 - **The 3 roads:** enemies walk in on 3 roads across the counter (feet on y 492, 524, 549; drawn at 0.9x, 1x, 1.08x),
   spread so they don't all walk the same road (Artem's ask). Draw back to front.
 - **Mutations:** every wave the enemies get 1-4 mutations (Speedy, Shield, Swarm, Armor, Regen, Dodge, Jump, Split into
-  3 minis, Giant, Rage, Ghost, Bomb), shown in a quick warning before the wave (ribbon + one tile per mutation, about
-  1.6 s) and as small icons under the stage line during it (Artem: "Its really easy to win"). Rules, numbers and art:
-  `squished_assets/ui/mutations/README.txt`.
+  3 minis, Giant, Rage, Ghost, Bomb), shown only as small icons on the right side of the fight (tap one for its name);
+  no warning over the fight (Artem: it gets in the way). Rules, numbers and art: `squished_assets/ui/mutations/README.txt`.
 - **Waves and floors:** 10 waves per floor, floors never end. The stage line: `squished_assets/ui/stage_banner/README.txt`.
   After wave 10 the floor-up screen plays (black screen, FLOOR N slams in): `squished_assets/ui/floor_up/README.txt`.
 - **Bottom (y 692 to the end), the upgrades:** a wooden tray with 6 upgrade cards (Damage, Health, Health Regen,
@@ -144,14 +143,14 @@ ask Artem before using any of it. In short:
 | `squished_assets/ui/main_screen/` | The main screen: mockup, README, layout.json, and every UI piece (panels, buttons, icons) |
 | `squished_assets/ui/stage_banner/` | The stage line (Gemini art in gemini/line), the font, README |
 | `squished_assets/ui/floor_up/` | The floor-up screen's timeline (README) |
-| `squished_assets/ui/mutations/` | Enemy mutation icons, the before-wave warning (ribbon, sign, tile), the shield bubble, README with every rule |
+| `squished_assets/ui/mutations/` | Enemy mutation icons, the tile behind them, the shield bubble, README with every rule |
 | `play_test/` | The web play test (index.html; its CONFIG has every number). `scripts/web_play_export.py` makes its assets/ |
 | `squished_assets/battle_area/kitchen/` | The kitchen: layers that move, layout.json, README, preview videos |
 | `squished_assets/anim_export/` | Game-ready strips (walk, bite, shoot, pop apart, mouse, butterfly) and death splashes, with README.txt |
 | `squished_assets/enemies/` | The mouse and butterfly: Gemini sheets, parts, death pieces |
 | `squished_assets/weapons/`, `shoot/` | Gun parts, shooting effects, preview GIFs and videos |
 | `squished_assets/anim/`, `cutouts/`, `parts/`, `fullres/` | Work files, cut-out characters and parts, full-size Gemini sheets |
-| `squished_assets/unused/` | Things Artem dropped (strong ant, queen, the first mouse, earlier UI tries, the first main screen's tab bar, quest note and icons, the glossy upgrade icons, the painted upgrade board, card and buttons, the painted coin and sugar cube, the other money icon options: coins and 25 seeds), same folders |
+| `squished_assets/unused/` | Things Artem dropped (strong ant, queen, the first mouse, earlier UI tries, the first main screen's tab bar, quest note and icons, the glossy upgrade icons, the painted upgrade board, card and buttons, the painted coin and sugar cube, the other money icon options: coins and 25 seeds, the before-wave warning's ribbon and sign), same folders |
 | `squished_assets/map_layout8/`, `bush_set/`, `previews/` | The earlier arena (on hold) |
 | `scripts/` | Python tools that made everything: rigs, previews, main_screen_mockup.py, stage_hud.py, floor_up.py, enemies_kitchen.py |
 

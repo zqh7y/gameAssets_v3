@@ -140,20 +140,11 @@ def mutations():
         im = load(U + f'icons/mut_{n}.png')
         k = 150 / max(im.size)
         im.resize((round(im.width * k), round(im.height * k)), Image.LANCZOS).save(OUT + f'mut_{n}.png', optimize=True)
-    rib = load(U + 'alert_ribbon.png')
-    a = np.asarray(rib)
-    row = a[int(a.shape[0] * 0.4)]
-    cream = np.nonzero((row[:, :3].min(-1) > 225) & (row[:, 3] > 200))[0]
-    col = a[:, a.shape[1] // 2]
-    cream_y = np.nonzero((col[:, :3].min(-1) > 225) & (col[:, 3] > 200))[0]
-    k = 900 / rib.width
-    rib.resize((900, round(rib.height * k)), Image.LANCZOS).save(OUT + 'alert_ribbon.png', optimize=True)
-    for n, side in (('alert_warning', 150), ('mutation_tile', 160), ('shield_bubble', 300)):
+    for n, side in (('mutation_tile', 160), ('shield_bubble', 300)):
         im = load(U + n + '.png')
         kk = side / max(im.size)
         im.resize((round(im.width * kk), round(im.height * kk)), Image.LANCZOS).save(OUT + n + '.png', optimize=True)
-    M['mutations'] = dict(names=names, ribbon=dict(w=900, h=round(rib.height * k), band_x0=round(cream.min() * k),
-                          band_x1=round(cream.max() * k), band_y0=round(cream_y.min() * k), band_y1=round(cream_y.max() * k)))
+    M['mutations'] = dict(names=names)
     ex = strip(X + 'shoot/fx/explosion.png', 14, 0.62, 'explosion')
     ex.update(fps=24)
     M['fx']['explosion'] = ex

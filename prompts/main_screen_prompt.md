@@ -4,7 +4,7 @@ First read CLAUDE.md, then these, and look at the mockup: the finished screen mu
 - squished_assets/ui/main_screen/main_screen_mockup.png, README.txt, layout.json (every UI piece, where it goes, text styles, how it behaves, unit sizes)
 - squished_assets/ui/stage_banner/README.txt (the stage line at the top)
 - squished_assets/ui/floor_up/README.txt (the FLOOR N screen after wave 10)
-- squished_assets/ui/mutations/README.txt (enemy mutations, the warning before every wave, the 3 roads)
+- squished_assets/ui/mutations/README.txt (enemy mutations, their icons on the side, the 3 roads)
 - play_test/index.html: a web play test of this screen that Artem played. Copy its rules and start from its CONFIG numbers (put them in balance.json).
 - squished_assets/battle_area/kitchen/README.txt (the kitchen and how it moves)
 - squished_assets/anim_export/README.txt (every animation strip: frames, sizes, fps, JSON points)
@@ -30,7 +30,7 @@ THE FIGHT
 - A hit flashes the enemy white and pushes it back a little. A popped enemy plays one of its 4 pop-apart strips (anim_export/ant_death) and leaves a juice splash lying flat on the counter (random angle, squashed to 50% height); the splashes stay until the next floor. Every pop gives seeds (the money: ants carry seeds), and a couple of seed icons fly up to the seed counter.
 - Sizes on screen (multiply the art, every strip of the unit, by these): cherry 0.455, small ant 0.268, fast ant 0.227, mouse 0.330, butterfly 0.373 (also in layout.json "units_on_screen" and the units table in CLAUDE.md).
 - Waves and floors: 10 waves per floor, floors never end. A wave is cleared when all its enemies are popped; the next one comes after a short pause, and enemies get stronger every floor. After wave 10 the stage line runs to its flag, then the floor-up screen plays (the fight pauses), then the next floor starts. If the cherry's health reaches 0, the same floor starts again from wave 1 with full health.
-- Mutations: every wave the enemies get 1-4 mutations (Speedy, Shield, Swarm, Armor, Regen, Dodge, Jump, Split, Giant, Rage, Ghost, Bomb), with a quick warning before the wave and small icons under the stage line during it, exactly as squished_assets/ui/mutations/README.txt and the play test do. A shot aimed at an enemy standing right at the gun hits at once (bullets also check their whole path each frame, so none skip through an enemy).
+- Mutations: every wave the enemies get 1-4 mutations (Speedy, Shield, Swarm, Armor, Regen, Dodge, Jump, Split, Giant, Rage, Ghost, Bomb), shown only as small icons on the right side of the fight (tap one for its name; no warning over the fight), exactly as squished_assets/ui/mutations/README.txt and the play test do. A shot aimed at an enemy standing right at the gun hits at once (bullets also check their whole path each frame, so none skip through an enemy).
 - Health Regen heals the cherry slowly. Show its health as a small bar above it (there is no art for it yet: draw a simple rounded bar in code in the game's style and list it as missing art).
 
 OVER THE FIGHT AND THE SKILL BAND
