@@ -45,7 +45,8 @@ layout.json give every piece, size, position, text style and how it behaves.
   money (icon: a pink sugar crystal; the quest note that gave them was removed, Artem decides what gives them now).
 - **The hero:** only the cherry for now (Artem: "we are not using them now" about the other fruits).
 - **Enemies:** small ant, fast ant, mouse, butterfly. The strong ant and the queen were dropped; their files are in
-  `squished_assets/unused/` (same folders), so they can come back.
+  `squished_assets/unused/` (same folders), so they can come back. New: a red ladybug (art approved Nov 29 in
+  `squished_assets/enemies/ladybug/`; not animated or in the game yet, its role is Artem's call).
 - **Kills:** every shot enemy pops apart (`anim_export/ant_death/`, README in anim_export) and leaves a juice splash
   lying flat on the counter (turn it to a random angle, then squash it to 50% height).
 
@@ -71,7 +72,9 @@ with only the cherry on screen they can be its attacks (ask Artem).
 - Minimal, chunky and cute: thick black hand-drawn outlines (#1A1A1A), flat colours, a few shading strokes.
 - Characters are seen straight-on from the side. Fruits have 2 dot eyes and thin stick legs; they get a scared
   face while being eaten. Ants are black with white dot eyes. Enemies are drawn facing right: flip them to go left.
-- Enemies are black, grey and white, so they stand apart from the colourful fruits.
+- The ants, mouse and butterfly are black, grey and white. Newer enemies can be colourful with Artem's 3-colour law:
+  one bright colour plus black and white (the ladybug: red, black, white). They must be cute and real bugs: Artem
+  rejected realistic beetles ("disgusting") and made-up ones ("not even real").
 - Armed fruits hold their gun with stick arms drawn like their legs; the face stays visible.
 - UI: kitchen theme (warm wood, cream paper, green buttons), all from Gemini. The upgrade section is
   flat cartoon like its icons (thick dark outlines, flat colours, one shade and one small shine).
