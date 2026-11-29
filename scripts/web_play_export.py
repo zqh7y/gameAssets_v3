@@ -157,7 +157,7 @@ def cherry():
 def ui():
     U = A + 'ui/main_screen/'
     for p in ('panels/pill_dark', 'panels/bottom_panel_board', 'panels/upgrade_card', 'buttons/button_green',
-              'buttons/button_grey', 'buttons/skill_slot_add', 'buttons/skill_slot_locked', 'buttons/button_auto',
+              'buttons/button_grey', 'buttons/skill_slot_add', 'buttons/skill_slot_locked',
               'icons/seed', 'icons/sugar_cube', 'icons/stat_damage', 'icons/stat_hp', 'icons/stat_hp_regen',
               'icons/stat_fire_rate', 'icons/stat_crit_chance', 'icons/stat_crit_damage'):
         shutil.copy(U + p + '.png', OUT + os.path.basename(p) + '.png')
@@ -178,12 +178,12 @@ def ui():
 def mutations():
     """the enemy mutation art (squished_assets/ui/mutations), sized for the 1080-wide screen"""
     U = A + 'ui/mutations/'
-    names = ['speedy', 'shield', 'split', 'armor', 'regen', 'giant', 'swarm', 'dodge', 'rage', 'jump', 'ghost', 'bomb']
+    names = ['speedy', 'split', 'armor', 'regen', 'swarm', 'dodge', 'rage', 'jump', 'ghost', 'bomb']   # Shield and Giant: removed (Artem)
     for n in names:
         im = load(U + f'icons/mut_{n}.png')
         k = 150 / max(im.size)
         im.resize((round(im.width * k), round(im.height * k)), Image.LANCZOS).save(OUT + f'mut_{n}.png', optimize=True)
-    for n, side in (('mutation_tile', 160), ('shield_bubble', 300)):
+    for n, side in (('mutation_tile', 160),):
         im = load(U + n + '.png')
         kk = side / max(im.size)
         im.resize((round(im.width * kk), round(im.height * kk)), Image.LANCZOS).save(OUT + n + '.png', optimize=True)

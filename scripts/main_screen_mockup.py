@@ -2,10 +2,11 @@
 layout numbers for Claude Code (ui/main_screen/layout.json). Portrait 1080 x 1920, like Legend of Slime. v2 (Artem's
 changes, Nov 29): no tab bar, a wide fight strip showing the whole kitchen (the cherry and the enemies are twice as far
 apart), the skill buttons on their own one-colour band, only money (with its per-second income) and gems on top,
-no quest note, and new cartoon upgrade icons with no circle behind them.
+no quest note, and new cartoon upgrade icons with no circle behind them. Later the same day: the DPS box between the
+money and the gems (Artem picked the place), and no AUTO button.
 
   y    0-558   the fight: the whole kitchen (scaled 0.785), cut just under the counter top where everyone stands
-  y  558-698   the skill band: one colour, 6 skill slots and the AUTO button
+  y  558-698   the skill band: one colour, 6 skill slots (the AUTO button was deleted: Artem, "its useless")
   y  688-1920  the upgrades: the wooden board with 6 upgrade cards
 
 All text is drawn in code with Lilita One, never in the art. python3 main_screen_mockup.py writes
@@ -37,7 +38,8 @@ INK = (26, 26, 26, 255)
 WHITE = (255, 255, 255, 255)
 BROWN = (122, 74, 42, 255)                  # labels on cream
 DARK_BROWN = (74, 46, 26, 255)              # values on cream
-RATE = (255, 230, 160, 255)                 # the coins-per-second text
+RATE = (255, 230, 160, 255)                 # the coins-per-second text (and the DPS box's words)
+LOW = (255, 107, 94, 255)                   # the DPS number while it is below what the wave needs
 LAYOUT = {}
 
 
@@ -160,6 +162,15 @@ def top_bar(screen):
     cube = scale_to(art('icons/sugar_cube.png'), h=80)
     place(screen, cube, x2 - 14, y + ph / 2 - 40, 'top_gems_icon')
     text(d, (x2 + cube.width - 14 + (w2 - cube.width + 14) / 2, y + ph / 2 + 2), '120', 34, WHITE, 4, 'mm')
+    # between them the DPS box: the cherry's DPS / the DPS this wave needs (the first number is red while it's below)
+    dw = 300
+    dx = (x + w + x2) / 2 - dw / 2
+    place(screen, three_slice(pill, dw, ph, 55, 55), dx, y, 'top_dps_pill')
+    parts = (('DPS ', 26, RATE, 4), ('62', 34, LOW, 2), (' / 85', 26, RATE, 4))
+    tx = dx + (dw - sum(d.textlength(t, font=font(px)) for t, px, _, _ in parts)) / 2
+    for t, px, fill, dy in parts:
+        text(d, (tx, y + ph / 2 + dy), t, px, fill, 4, 'lm')
+        tx += d.textlength(t, font=font(px))
 
 
 def skill_band(screen):
@@ -174,10 +185,6 @@ def skill_band(screen):
     for i in range(6):
         img = art('buttons/skill_slot_add.png' if i == 0 else 'buttons/skill_slot_locked.png')
         place(screen, scale_to(img, w=s), x + i * (s + gap), y, f'skill_slot_{i + 1}')
-    auto = scale_to(art('buttons/button_auto.png'), h=104)
-    ax = W - 34 - auto.width
-    place(screen, auto, ax, y - 6, 'auto_button')
-    text(d, (ax + auto.width / 2, y - 6 + auto.height - 8), 'AUTO', 28, WHITE, 4, 'mm')
 
 
 def upgrades(screen):

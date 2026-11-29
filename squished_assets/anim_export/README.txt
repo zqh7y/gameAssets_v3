@@ -57,7 +57,7 @@ DEATH SPLASHES (folder death_splashes): the colour a unit leaves on the floor wh
 Smooth round juice splash in the flat brush style: a round middle, chunky rounded fingers (some
 with a round drop at the tip), soft waves on the edge, a few drops around it, one flat colour.
 Every unit has 8 different splashes, so the floor never repeats the same mark:
-  {unit}_splash_{0..7}.png       the finished splash (stays on the floor).
+  {unit}_splash_{0..7}.png       the finished splash (stays on the floor until the next wave starts, then fades).
   {unit}_splash_{0..7}_anim.png  14-frame strip at 24 fps: a bright pop in the middle, the fingers
                                  shoot out and settle, the drops fly out as teardrops and land,
                                  a small bounce; the last frame is the finished splash.

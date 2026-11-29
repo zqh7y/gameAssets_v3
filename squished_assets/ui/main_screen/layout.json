@@ -46,6 +46,12 @@
   65,
   80
  ],
+ "top_dps_pill": [
+  465,
+  20,
+  300,
+  60
+ ],
  "upgrade_board": [
   0,
   692,
@@ -208,12 +214,6 @@
   574,
   100,
   98
- ],
- "auto_button": [
-  946,
-  568,
-  100,
-  104
  ],
  "units_on_screen": {
   "note": "multiply the art (every strip of the unit) by this",

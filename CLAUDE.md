@@ -27,14 +27,18 @@ layout.json give every piece, size, position, text style and how it behaves.
   feet on y 524) and shoots to the right; enemies come in from the right edge and walk at it (Artem wanted them
   far apart, so the fight is wide and low).
 - **Over the fight:** only the seeds (with what they earn per second: "973 - 12/sec") and the sugar cubes at the
-  top, small, and the stage line under them (map name, floor-wave and 10 wave dots). No power score, menu button,
-  quest note or side tab (Artem removed them).
-- **The skill band (y 558-698):** one brown colour, with 6 skill slots and an AUTO button (skills are locked for now).
-- **The 3 roads:** enemies walk in on 3 roads across the counter (feet on y 492, 524, 549; drawn at 0.9x, 1x, 1.08x),
-  spread so they don't all walk the same road (Artem's ask). Draw back to front.
-- **Mutations:** every wave the enemies get 1-4 mutations (Speedy, Shield, Swarm, Armor, Regen, Dodge, Jump, Split into
-  3 minis, Giant, Rage, Ghost, Bomb), shown only as small icons on the right side of the fight (tap one for its name);
-  no warning over the fight (Artem: it gets in the way). Rules, numbers and art: `squished_assets/ui/mutations/README.txt`.
+  top, small, the DPS box between them (Artem's pick: "DPS 62 / 85", the cherry's DPS / the DPS this wave needs; the
+  first number is red while it's below) and the stage line under them (map name, floor-wave and 10 wave dots). No power
+  score, menu button, quest note or side tab (Artem removed them). No health bars over enemies (Artem); when the
+  cherry's health is low the fight's edges glow red.
+- **The skill band (y 558-698):** one brown colour, with 6 skill slots (skills are locked for now). No AUTO button
+  (Artem: "its useless").
+- **The 3 roads:** enemies walk in on 3 roads across the counter (feet on y 492, 524, 549), spread so they don't all
+  walk the same road (Artem's ask). Draw back to front. Every enemy is the same size on all of them.
+- **Mutations:** every wave the enemies get exactly 1 mutation (Artem; Speedy, Swarm, Armor, Regen, Dodge, Jump, Split
+  into 3, Rage, Ghost, Bomb; Shield and Giant were removed), shown only as a small icon on the right side of the fight
+  (tap it for its name); no warning over the fight (Artem: it gets in the way). Rules, numbers and art:
+  `squished_assets/ui/mutations/README.txt`.
 - **Waves and floors:** 10 waves per floor, floors never end. The stage line: `squished_assets/ui/stage_banner/README.txt`.
   After wave 10 the floor-up screen plays (black screen, FLOOR N slams in): `squished_assets/ui/floor_up/README.txt`.
 - **Bottom (y 692 to the end), the upgrades:** a wooden tray with 6 upgrade cards (Damage, Health, Health Regen,
@@ -47,18 +51,21 @@ layout.json give every piece, size, position, text style and how it behaves.
 - **Enemies:** small ant, fast ant, butterfly. Dropped: the strong ant, the queen and the mouse (Artem, Nov 29: "i would
   remove the mouse from the game completly"); their files are in `squished_assets/unused/` (same folders), so they
   can come back. New (approved Nov 29, in the play test): the ladybug (the tank), firebug (groups of 3), wasp (flies,
-  stings hard), squirrel (the fast runner) and hedgehog (tough and slow); they first show up on floor 1 waves 2-6, then
-  every wave gets 1-4 of them. Roles and numbers are first guesses in the play test's CONFIG (Artem's call). Art:
+  stings hard), squirrel (the fast runner) and hedgehog (tough and slow); they first show up on floor 1 waves 2-6.
+  Every kind that is in is equally likely in a wave (Artem asked why half the enemies were ants), so the ants are about
+  a quarter. Roles and numbers are first guesses in the play test's CONFIG (Artem's call). Art:
   `squished_assets/enemies/<name>/` (sizes approved: "perfect sizing"; together: `enemies/new_enemies_nov29_lineup.png`),
   animations: `anim_export/new_enemies/`.
 - **Kills:** every shot enemy pops apart (`anim_export/ant_death/`, README in anim_export) and leaves a juice splash
-  lying flat on the counter (turn it to a random angle, then squash it to 50% height).
+  lying flat on the counter (turn it to a random angle, then squash it to 50% height). Every new wave the splashes fade
+  away (Artem: a clean floor every wave).
 
 ### Units on the main screen
 
 "Scale" is the unit's size factor from the earlier arena (tile 59.55 px). On the main screen multiply the art by
 the unit's scale x 2.060 (the ants x 1.030: Artem wants them at half size). The same factor works for every strip
-of that unit (walk, shoot, bite, death).
+of that unit (walk, shoot, bite, death). An enemy is always this size: no road, mutation or split makes it bigger or
+smaller (Artem).
 
 | Unit | What it does here | Scale | On screen |
 | --- | --- | --- | --- |
@@ -89,7 +96,7 @@ attack (ask Artem).
   flat cartoon like its icons (thick dark outlines, flat colours, one shade and one small shine).
 - No text inside images: all text is added in code with Lilita One
   (`squished_assets/ui/stage_banner/fonts/lilita-one-latin-400-normal.woff`).
-- Juice splashes stay on the floor.
+- Juice splashes stay on the floor until the next wave starts (then they fade).
 
 ## Animations
 
@@ -115,6 +122,7 @@ walking, biting, shooting, ant death and the new enemies). In short:
   (14-frame pop at 24 fps; the last frame is the finished splash). Files are square and the splash is centred.
 - Every death: pick one of the 8 at random, turn it to a random angle, mirror it half the time, scale 0.9-1.1.
 - Draw it on the floor layer, under the characters. It uses the same pixel scale as the character art.
+- When the next wave starts, fade every splash out (0.5 s).
 
 ## Tech plan
 
@@ -157,14 +165,14 @@ ask Artem before using any of it. In short:
 | `squished_assets/ui/main_screen/` | The main screen: mockup, README, layout.json, and every UI piece (panels, buttons, icons) |
 | `squished_assets/ui/stage_banner/` | The stage line (Gemini art in gemini/line), the font, README |
 | `squished_assets/ui/floor_up/` | The floor-up screen's timeline (README) |
-| `squished_assets/ui/mutations/` | Enemy mutation icons, the tile behind them, the shield bubble, README with every rule |
+| `squished_assets/ui/mutations/` | Enemy mutation icons, the tile behind them, README with every rule |
 | `play_test/` | The web play test (index.html; its CONFIG has every number). `scripts/web_play_export.py` makes its assets/ |
 | `squished_assets/battle_area/kitchen/` | The kitchen: layers that move, layout.json, README, preview videos |
 | `squished_assets/anim_export/` | Game-ready strips (walk, bite, shoot, pop apart, butterfly) and death splashes, with README.txt |
 | `squished_assets/enemies/` | The butterfly (Gemini sheets, parts, death pieces); the new enemies' art (ladybug, firebug, hedgehog, squirrel, wasp; suggestions/ has the sheet three were picked from) |
 | `squished_assets/weapons/`, `shoot/` | Gun parts, shooting effects, preview GIFs and videos |
 | `squished_assets/anim/`, `cutouts/`, `parts/`, `fullres/` | Work files, cut-out characters and parts, full-size Gemini sheets |
-| `squished_assets/unused/` | Things Artem dropped (strong ant, queen, the mouse (both versions), earlier UI tries, the first main screen's tab bar, quest note and icons, the glossy upgrade icons, the painted upgrade board, card and buttons, the painted coin and sugar cube, the other money icon options: coins and 25 seeds, the before-wave warning's ribbon and sign), same folders |
+| `squished_assets/unused/` | Things Artem dropped (strong ant, queen, the mouse (both versions), earlier UI tries, the first main screen's tab bar, quest note and icons, the glossy upgrade icons, the painted upgrade board, card and buttons, the painted coin and sugar cube, the other money icon options: coins and 25 seeds, the before-wave warning's ribbon and sign, the Shield and Giant mutations, the AUTO button), same folders |
 | `squished_assets/map_layout8/`, `bush_set/`, `previews/` | The earlier arena (on hold) |
 | `scripts/` | Python tools that made everything: rigs, previews, main_screen_mockup.py, stage_hud.py, floor_up.py, enemies_kitchen.py |
 

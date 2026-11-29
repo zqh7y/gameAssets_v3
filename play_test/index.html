@@ -33,13 +33,14 @@ const CONFIG = {
   ],
   enemies: {    // floor 1 numbers; px/s on the 1080-wide screen (about 880 px from the right edge to the cherry,
                 // so 175 px/s = 5 s to reach it); bite = damage per bite; walk_fps keeps the legs in step with the speed
-    ant_small: { hp: 30, speed: 175, walk_fps: 26, bite: 5,  seeds: 1, reach: 70 },
-    ant_fast:  { hp: 18, speed: 260, walk_fps: 34, bite: 4,  seeds: 2, reach: 72 },
-    butterfly: { hp: 30, speed: 170, walk_fps: 26, bite: 4,  seeds: 2, reach: 30, fly_h: 210, fly: true },
-    // the enemies approved Nov 29; "from" = the wave they first show up (counted over floors: floor 2 wave 1 = 11),
-    // from then on each wave gets a few of them (CONFIG.wave.specials)
+    // "from" = the wave a kind first shows up (counted over floors: floor 2 wave 1 = 11). After that every kind that is
+    // in is equally likely in a wave ("weight"; the firebug comes in 3s, so its groups come a third as often)
+    ant_small: { hp: 30, speed: 175, walk_fps: 26, bite: 5,  seeds: 1, reach: 70, from: 1 },
+    ant_fast:  { hp: 18, speed: 260, walk_fps: 34, bite: 4,  seeds: 2, reach: 72, from: 3 },
+    butterfly: { hp: 30, speed: 170, walk_fps: 26, bite: 4,  seeds: 2, reach: 30, from: 5, fly_h: 210, fly: true },
+    // the enemies approved Nov 29
     ladybug:   { hp: 80,  speed: 110, walk_fps: 18, bite: 6,  seeds: 3, reach: 84,  from: 2, heavy: true },   // the tank: slow, tough shell
-    firebug:   { hp: 16,  speed: 190, walk_fps: 26, bite: 4,  seeds: 1, reach: 86,  from: 3, group: 3 },      // comes in groups of 3
+    firebug:   { hp: 16,  speed: 190, walk_fps: 26, bite: 4,  seeds: 1, reach: 86,  from: 3, group: 3, weight: 1 / 3 },   // comes in groups of 3
     wasp:      { hp: 26,  speed: 210, walk_fps: 24, bite: 9,  seeds: 3, reach: 92,  from: 4, fly_h: 200, fly: true },  // flies in, stings hard
     squirrel:  { hp: 55,  speed: 320, walk_fps: 22, bite: 8,  seeds: 5, reach: 100, from: 5 },                // the fast runner
     hedgehog:  { hp: 140, speed: 100, walk_fps: 14, bite: 12, seeds: 7, reach: 104, from: 6, heavy: true },   // tough and slow
@@ -47,34 +48,39 @@ const CONFIG = {
   perFloor: { hp: 1.40, bite: 1.18, seeds: 1.30 },   // multiplied once per floor above 1
   perWave:  { hp: 0.06 },                              // +6% hp per wave inside a floor
   wavesPerFloor: 10,
-  wave: { base: 4, perWave: 1, fastFrom: 3, fastShare: 0.35, butterflyFrom: 5, butterflyEvery: 4,
-          packFrom: 7, pack: ['ant_small', 'ant_small', 'ant_fast'],
-          specials: { base: 1, everyWaves: 3, max: 4 } },   // new enemies per wave: 1, +1 every 3 waves, at most 4   // from wave 7 a pack of 3 extra ants, wave 10 two packs
+  // how much enemy a wave has: the floor-1 health of all its enemies together (wave 1: 120 = 4 small ants), +70 each
+  // wave; kinds are picked at random from the ones that are in until it is spent
+  wave: { budget: 120, perWave: 70 },
   spawnEvery: [0.35, 0.6],       // seconds between enemies, random in this range
   range: 700,                    // the cherry shoots enemies at most this far to its right (px), so they walk in first
   wavePause: 0.6,                // seconds between waves
   seedsPerSecWindow: 10,         // "N/sec" = seeds that came in over the last 10 seconds / 10
   startSeeds: 0, startGems: 0,
   knockback: 4, hitFlash: 0.07, hitStop: 0.035,   // knockback px per hit (small: the AK fires fast)
-  // the 3 roads on the counter: where the feet are (screen y) and how big the units look there (back is smaller)
-  lanes: [ { y: 492, scale: 0.9 }, { y: 524, scale: 1.0 }, { y: 549, scale: 1.08 } ],
+  // the 3 roads on the counter: where the feet are (screen y). Every enemy of a kind is the same size everywhere:
+  // no road, mutation or split makes it bigger or smaller (Artem)
+  lanes: [ { y: 492 }, { y: 524 }, { y: 549 } ],
   laneCrowd: 0.3,                // enemies already biting on the same road make the next one stop 0.3 x their width further out
+  splashFade: 0.5,               // seconds: when a new wave starts, the juice splashes on the floor fade away (Artem)
+  lowHp: { below: 0.35, alpha: 0.85, side: 300 },   // under 35% health the fight's edges glow red (side: how far in, px),
+                                                    // stronger and faster the lower it gets
+  // the recommended DPS shown for each wave: enough to kill every enemy between coming into range and reaching the
+  // cherry over the hardest stretch of the wave, times "safety". Tested in a simulation: at exactly this DPS about 8 waves
+  // in 10 end with no enemy reaching the cherry; at 80% of it, 1 in 10. rate: the fire rate it counts whole shots with
+  dps: { safety: 1.1, rate: 5 },
   mutations: {
-    // how many each wave gets: base + 1 every "plusEvery" waves + "plusPerFloor" per floor above 1 (max "max");
-    // the boss wave (wave 10) gets one more and always Giant
-    count: { base: 1, plusEvery: 5, plusPerFloor: 1, max: 4, bossWaveExtra: 1 },
+    // every wave gets exactly 1 (Artem), never the same one two waves in a row.
+    // Shield and Giant were removed (Artem); their art is in squished_assets/unused/ui/mutations
     unlock: { tier2: 4, tier3: 8 },      // the wave count ((floor - 1) * 10 + wave) when tier 2 and tier 3 can show up
     startDelay: 0.3,                     // seconds from a wave's start to its first enemy
     list: {   // "share": only that part of the wave gets it (at least 1 enemy); everything else goes to every enemy
       speedy: { tier: 1, name: 'Speedy', desc: '+50% speed',     speed: 1.5 },
-      shield: { tier: 1, name: 'Shield', desc: 'Bubble shield',  shieldPct: 0.35 },
       swarm:  { tier: 1, name: 'Swarm',  desc: '+60% enemies',   count: 1.6, hp: 0.75 },
       armor:  { tier: 1, name: 'Armor',  desc: '-25% damage',    damageTaken: 0.75 },
       regen:  { tier: 2, name: 'Regen',  desc: 'Heals itself',   perSec: 0.12, after: 0.8 },
       dodge:  { tier: 2, name: 'Dodge',  desc: 'Dodges 25%',     chance: 0.25 },
       jump:   { tier: 2, name: 'Jump',   desc: 'Leaps ahead',    every: [1.3, 2.0], dist: 150, time: 0.4, height: 60 },
-      split:  { tier: 2, name: 'Split',  desc: 'Pops into 3',    share: 0.5, minis: 3, hp: 0.2, scale: 0.6, speed: 1.15, bite: 0.4 },
-      giant:  { tier: 3, name: 'Giant',  desc: 'Huge & tough',   share: 0.2, scale: 1.45, hp: 2.2, speed: 0.8, bite: 2, seeds: 3 },
+      split:  { tier: 2, name: 'Split',  desc: 'Pops into 3',    share: 0.5, minis: 3, hp: 0.2, speed: 1.15, bite: 0.4 },  // same size, weak
       rage:   { tier: 3, name: 'Rage',   desc: 'Fast when hurt', below: 0.5, speed: 1.7, bite: 1.4 },
       ghost:  { tier: 3, name: 'Ghost',  desc: 'Fades away',     cycle: 2.6, hidden: 0.8 },
       bomb:   { tier: 3, name: 'Bomb',   desc: 'Blows up',       share: 0.35, damagePct: 0.12, blastRadius: 130, blastPct: 0.6 },
@@ -82,7 +88,6 @@ const CONFIG = {
   },
 };
 const ML = CONFIG.mutations.list;
-const NEW_KINDS = ['ladybug', 'firebug', 'wasp', 'squirrel', 'hedgehog'];
 const isFly = e => !!CONFIG.enemies[e.kind].fly;
 const perched = e => e.kind === 'butterfly' && (e.state === 'attack' || e.state === 'land');
 
@@ -134,8 +139,8 @@ async function load() {
     MAN[k].splashes.forEach((s, i) => jobs.push(loadImg(`${k}_splash_${i}`, s.file)));
   }
   for (const n of ['pill_dark', 'bottom_panel_board', 'upgrade_card', 'button_green', 'button_grey', 'skill_slot_add',
-    'skill_slot_locked', 'button_auto', 'seed', 'sugar_cube', 'stat_damage', 'stat_hp', 'stat_hp_regen', 'stat_fire_rate',
-    'stat_crit_chance', 'stat_crit_damage', 'mutation_tile', 'shield_bubble'])
+    'skill_slot_locked', 'seed', 'sugar_cube', 'stat_damage', 'stat_hp', 'stat_hp_regen', 'stat_fire_rate',
+    'stat_crit_chance', 'stat_crit_damage', 'mutation_tile'])
     jobs.push(loadImg(n, n + '.png'));
   for (const n of MAN.mutations.names) jobs.push(loadImg('mut_' + n, `mut_${n}.png`));
   for (const n of ['node_filled', 'node_current', 'node_empty', 'bar', 'bar_filled', 'flag'])
@@ -145,13 +150,14 @@ async function load() {
 }
 
 // ---------------------------------------------------------------- state
-const S = { seeds: CONFIG.startSeeds, gems: CONFIG.startGems, lv: {}, floor: 1, wave: 1, auto: true };
+const S = { seeds: CONFIG.startSeeds, gems: CONFIG.startGems, lv: {}, floor: 1, wave: 1 };
 CONFIG.upgrades.forEach(u => S.lv[u.key] = 0);
 function save() { try { localStorage.setItem('squished_battler_play_v1', JSON.stringify(S)); } catch (e) {} }
 function restore() {
   try {
     const d = JSON.parse(localStorage.getItem('squished_battler_play_v1') || 'null');
     if (d && d.lv) { Object.assign(S, d); CONFIG.upgrades.forEach(u => { if (typeof S.lv[u.key] !== 'number') S.lv[u.key] = 0; }); }
+    delete S.auto;                                     // the AUTO button is gone (Artem)
   } catch (e) {}
 }
 function stat(key, lv = S.lv[key]) {
@@ -161,45 +167,42 @@ function stat(key, lv = S.lv[key]) {
 }
 function price(u, lv = S.lv[u.key]) { return Math.ceil(u.cost * Math.pow(u.grow, lv)); }
 function maxed(u) { return u.max !== undefined && stat(u.key) >= u.max; }
+// the cherry's DPS: damage x shots a second, with crits counted in on average
+function playerDps() { return stat('damage') * stat('rate') * (1 + Math.min(100, stat('critc')) / 100 * (stat('critd') / 100 - 1)); }
 
 let enemies = [], bullets = [], shells = [], smokes = [], sparks = [], deaths = [], splashes = [], flyers = [], floaters = [];
-let explosions = [], pops = [], hearts = [];
+let explosions = [], hearts = [];
 let queue = [], spawnT = 0, waveClearT = -1, hp = 100, fireT = 0, shotT = 99, shotN = 0, time = 0;
 let shake = 0, hitStop = 0, cherryHurt = 0, income = [], seedPulse = 0;
 let floorUp = null, defeat = null, toast = null, stageEv = null, numPop = 0, sideInfo = null, laneBag = [];
-const WAVE = { muts: [], swarm: false, shownAt: 0 };
+let lowGlow = 0, dpsSeen = 0, dpsPopAt = -9;
+const WAVE = { muts: [], swarm: false, shownAt: 0, rec: 0, last: null };
 
 // ---------------------------------------------------------------- waves and mutations
+function pickW(a, wt) {                                         // a random one, by weight
+  let r = Math.random() * a.reduce((t, x) => t + wt(x), 0);
+  for (const x of a) { r -= wt(x); if (r <= 0) return x; }
+  return a[a.length - 1];
+}
 function buildWave(f, w) {
-  const c = CONFIG.wave, n = c.base + c.perWave * (w - 1), list = [];
-  for (let i = 0; i < n; i++) {
-    let k = 'ant_small';
-    if (w >= c.fastFrom && Math.random() < c.fastShare) k = 'ant_fast';
-    if (w >= c.butterflyFrom && i % c.butterflyEvery === c.butterflyEvery - 1) k = 'butterfly';
-    list.push(k);
+  const E = CONFIG.enemies, g = (f - 1) * CONFIG.wavesPerFloor + w;
+  const kinds = Object.keys(E).filter(k => g >= E[k].from), cost = k => E[k].hp * (E[k].group || 1);
+  let left = CONFIG.wave.budget + CONFIG.wave.perWave * (w - 1);
+  const picks = kinds.filter(k => E[k].from === g);                  // just came in: always in this wave
+  picks.forEach(k => left -= cost(k));
+  while (left > 0) {                                                  // the rest: any kind that is in, evenly
+    const k = pickW(kinds, k => E[k].weight !== undefined ? E[k].weight : 1);
+    picks.push(k); left -= cost(k);
   }
-  if (w >= c.packFrom) list.push(...c.pack);
-  if (w === CONFIG.wavesPerFloor) list.push(...c.pack);
-  const g = (f - 1) * CONFIG.wavesPerFloor + w, blocks = list.map(k => [k]);
-  const pool = NEW_KINDS.filter(k => g >= CONFIG.enemies[k].from);
-  if (pool.length) {
-    const n = Math.min(c.specials.max, c.specials.base + Math.floor((w - 1) / c.specials.everyWaves));
-    const picks = pool.filter(k => CONFIG.enemies[k].from === g);          // just unlocked: always shown
-    while (picks.length < n) picks.push(pick(pool));
-    for (const k of picks) blocks.push(Array(CONFIG.enemies[k].group || 1).fill(k));
-  }
-  return shuffle(blocks).flat();
+  return shuffle(picks.map(k => Array(E[k].group || 1).fill(k))).flat();
 }
 function rollMutations(f, w) {
-  const c = CONFIG.mutations, g = (f - 1) * CONFIG.wavesPerFloor + w, boss = w === CONFIG.wavesPerFloor;
+  const c = CONFIG.mutations, g = (f - 1) * CONFIG.wavesPerFloor + w;
   const tier = g >= c.unlock.tier3 ? 3 : g >= c.unlock.tier2 ? 2 : 1;
-  const pool = Object.keys(ML).filter(k => ML[k].tier <= tier);
-  let n = c.count.base + Math.floor((w - 1) / c.count.plusEvery) + (f - 1) * c.count.plusPerFloor + (boss ? c.count.bossWaveExtra : 0);
-  n = Math.min(n, c.count.max, pool.length);
-  const out = [];
-  if (boss && pool.includes('giant')) out.push('giant');
-  while (out.length < n) { const k = pick(pool); if (!out.includes(k)) out.push(k); }
-  return out;
+  let pool = Object.keys(ML).filter(k => ML[k].tier <= tier);
+  if (pool.length > 1) pool = pool.filter(k => k !== WAVE.last);     // not the same one twice in a row
+  WAVE.last = pick(pool);
+  return [WAVE.last];
 }
 function startWave() {
   WAVE.muts = rollMutations(S.floor, S.wave);
@@ -210,45 +213,82 @@ function startWave() {
     for (let i = 0; i < extra; i++) kinds.splice(Math.floor(rnd(0, kinds.length)), 0, pick(small));
   }
   const all = WAVE.muts.filter(k => !ML[k].share);
-  queue = kinds.map(kind => ({ kind, muts: new Set(all) }));
-  for (const k of WAVE.muts.filter(k => ML[k].share)) {          // giant and bomb: only part of the wave
+  queue = kinds.map((kind, i) => ({ kind, muts: new Set(all),                  // wait: seconds before it comes in
+    wait: i ? rnd(CONFIG.spawnEvery[0], CONFIG.spawnEvery[1]) / (WAVE.swarm ? 1.4 : 1) : CONFIG.mutations.startDelay }));
+  for (const k of WAVE.muts.filter(k => ML[k].share)) {          // split and bomb: only part of the wave
     const n = Math.max(1, Math.round(queue.length * ML[k].share));
     shuffle(queue.map((_, i) => i)).slice(0, n).forEach(i => queue[i].muts.add(k));
   }
+  WAVE.rec = recommendedDps(queue, S.floor, S.wave);
+  splashes.forEach(sp => { if (sp.fade === undefined) sp.fade = 0; });  // last wave's juice fades: a clean floor
   laneBag = [];
-  spawnT = CONFIG.mutations.startDelay; waveClearT = -1;
+  spawnT = queue[0].wait; waveClearT = -1;
   WAVE.shownAt = time; sideInfo = null;
+}
+// the DPS that kills this wave in time: every enemy has to die between coming into range and reaching the cherry, and
+// the hardest stretch of the wave (the most health coming in the least time) sets the number, times CONFIG.dps.safety.
+// Every enemy takes whole shots (at a fire rate of CONFIG.dps.rate), so many weak enemies need more than their health.
+function recommendedDps(q, f, w) {
+  const E = CONFIG.enemies, edge = CHERRY_X + CONFIG.range, jobs = [];
+  const seen = 1 - ML.ghost.hidden / ML.ghost.cycle, hop = ML.jump.dist / ((ML.jump.every[0] + ML.jump.every[1]) / 2 + ML.jump.time);
+  let t = 0;
+  for (const it of q) {
+    const c = E[it.kind], m = it.muts;
+    t += it.wait;
+    let life = c.hp * Math.pow(CONFIG.perFloor.hp, f - 1) * (1 + CONFIG.perWave.hp * (w - 1));
+    if (m.has('swarm')) life *= ML.swarm.hp;
+    if (m.has('armor')) life /= ML.armor.damageTaken;
+    if (m.has('dodge')) life /= 1 - ML.dodge.chance;
+    if (m.has('ghost')) life /= seen;                                 // it can't be shot while faded
+    if (m.has('regen')) life *= 1.1;
+    let v = c.speed * (m.has('speedy') ? ML.speedy.speed : 1) * (m.has('rage') ? (1 + ML.rage.speed) / 2 : 1);
+    if (m.has('jump')) v += hop;
+    const x0 = W + MAN[it.kind].walk.fw * 0.6 + 15, stop = it.kind === 'butterfly' ? CHERRY_X + 70 : CHERRY_X + c.reach + 13;
+    jobs.push({ a: t + Math.max(0, x0 - edge) / v, d: t + (x0 - stop) / v, life,
+      minis: m.has('split') ? ML.split.minis : 0, miniLife: life * ML.split.hp });   // its 3 weak ones die in its time too
+  }
+  const solve = shot => {                                             // shot: the damage of one shot (0: no waste)
+    const cost = x => shot > 0 ? Math.ceil(x / shot - 1e-9) * shot : x;
+    let need = 0;
+    for (const s0 of jobs) for (const s1 of jobs) {
+      if (s1.d <= s0.a) continue;
+      let sum = 0;
+      for (const j of jobs) if (j.a >= s0.a && j.d <= s1.d) sum += cost(j.life) + j.minis * cost(j.miniLife);
+      need = Math.max(need, sum / (s1.d - s0.a));
+    }
+    return need;
+  };
+  const base = solve(0);
+  let need = base;
+  for (let i = 0; i < 6; i++) need = Math.min(base * 3, solve(need / CONFIG.dps.rate));
+  return need * CONFIG.dps.safety;
 }
 function nextLane() { if (!laneBag.length) laneBag = shuffle([0, 1, 2]); return laneBag.pop(); }
 function spawn(kind, o = {}) {
   const c = CONFIG.enemies[kind], m = MAN[kind], f = S.floor - 1;
-  const muts = o.muts || new Set(), mini = !!o.mini, giant = muts.has('giant');
+  const muts = o.muts || new Set(), mini = !!o.mini;
   const lane = o.lane !== undefined ? o.lane : nextLane(), L = CONFIG.lanes[lane];
-  const sc = L.scale * (giant ? ML.giant.scale : 1) * (mini ? ML.split.scale : 1);
+  const sc = 1;                                       // the same size on every road, with any mutation (Artem)
   let hpMax = c.hp * Math.pow(CONFIG.perFloor.hp, f) * (1 + CONFIG.perWave.hp * (S.wave - 1));
   if (muts.has('swarm')) hpMax *= ML.swarm.hp;
-  if (giant) hpMax *= ML.giant.hp;
   if (o.hp) hpMax = o.hp;
   const e = {
     kind, lane, baseY: L.y, y: L.y, sc, muts, mini, hp: hpMax, hpMax,
     x: o.x !== undefined ? o.x : W + m.walk.fw * sc * 0.6 + rnd(0, 30),
-    shield: muts.has('shield') ? hpMax * ML.shield.shieldPct : 0,
     state: 'walk', t: rnd(0, 1), age: 0, phase: rnd(0, 6.28), ghostOff: rnd(0, ML.ghost.cycle), flash: 0, bitT: 0,
     lastHit: -99, regenFx: 0, hop: null, nextHop: rnd(ML.jump.every[0], ML.jump.every[1]) * 0.6,
     pop: o.yFrom !== undefined ? { t: 0, yFrom: o.yFrom } : null,
-    stopX: CHERRY_X + c.reach * Math.max(sc, 0.85) + rnd(0, 26),
-    bite: c.bite * Math.pow(CONFIG.perFloor.bite, f) * (giant ? ML.giant.bite : 1) * (mini ? ML.split.bite : 1),
-    seeds: o.seeds !== undefined ? o.seeds : Math.round(c.seeds * Math.pow(CONFIG.perFloor.seeds, f) * (giant ? ML.giant.seeds : 1)),
+    stopX: CHERRY_X + c.reach + rnd(0, 26),
+    bite: c.bite * Math.pow(CONFIG.perFloor.bite, f) * (mini ? ML.split.bite : 1),
+    seeds: o.seeds !== undefined ? o.seeds : Math.round(c.seeds * Math.pow(CONFIG.perFloor.seeds, f)),
   };
-  e.shieldMax = e.shield;
   if (c.fly) e.y = flyY(e);
   enemies.push(e);
   return e;
 }
 const enraged = e => e.muts.has('rage') && e.hp < e.hpMax * ML.rage.below;
 function speedK(e) {
-  return (e.muts.has('speedy') ? ML.speedy.speed : 1) * (e.muts.has('giant') ? ML.giant.speed : 1) *
-    (e.mini ? ML.split.speed : 1) * (enraged(e) ? ML.rage.speed : 1);
+  return (e.muts.has('speedy') ? ML.speedy.speed : 1) * (e.mini ? ML.split.speed : 1) * (enraged(e) ? ML.rage.speed : 1);
 }
 function ghostVis(e) {
   if (!e.muts.has('ghost')) return 1;
@@ -308,18 +348,10 @@ function hitEnemy(e, x, y) {
   let dmg = stat('damage') * (crit ? stat('critd') / 100 : 1);
   if (e.muts.has('armor')) dmg *= ML.armor.damageTaken;
   e.lastHit = time; e.flash = CONFIG.hitFlash;
-  e.x += CONFIG.knockback * (e.muts.has('giant') || CONFIG.enemies[e.kind].heavy ? 0.5 : 1);
+  e.x += CONFIG.knockback * (CONFIG.enemies[e.kind].heavy ? 0.5 : 1);
   sparks.push({ x, y, v: Math.floor(Math.random() * 4), t: 0 });
-  if (e.shield > 0) {
-    const s = Math.min(e.shield, dmg);
-    e.shield -= s; dmg -= s;
-    floaters.push({ x: x + rnd(-10, 10), y: y - 20, t: 0, s: fmt(Math.max(1, s)), col: '#9FD8FF' });
-    if (e.shield <= 0) { const b = box(e); pops.push({ x: e.x, y: b.cy, r: bubbleSize(e), t: 0 }); }
-  }
-  if (dmg > 0) {
-    e.hp -= dmg;
-    floaters.push({ x: x + rnd(-10, 10), y: y - 20, t: 0, s: fmt(Math.max(1, dmg)), crit, col: crit ? '#FFD45E' : e.muts.has('armor') ? '#D8D8D8' : '#FFFFFF' });
-  }
+  e.hp -= dmg;
+  floaters.push({ x: x + rnd(-10, 10), y: y - 20, t: 0, s: fmt(Math.max(1, dmg)), crit, col: crit ? '#FFD45E' : e.muts.has('armor') ? '#D8D8D8' : '#FFFFFF' });
   if (crit) shake = Math.max(shake, 0.12);
   if (e.hp <= 0) kill(e);
 }
@@ -335,8 +367,8 @@ function kill(e, o = {}) {
     for (let k = 0; k < n; k++) flyers.push({ x0: e.x + rnd(-14, 14), y0: e.y - 40 + rnd(-10, 10), t: -k * 0.06, d: rnd(0.55, 0.75), arc: rnd(120, 220) });
   }
   if (e.muts.has('bomb') && !o.exploded) blast(e, false);
-  if (e.muts.has('split') && !e.mini && !o.exploded) {             // three minis, one on each road
-    const keep = new Set([...e.muts].filter(k => !['split', 'giant', 'shield', 'bomb', 'swarm'].includes(k)));
+  if (e.muts.has('split') && !e.mini && !o.exploded) {             // three weak ones (same size), one on each road
+    const keep = new Set([...e.muts].filter(k => !['split', 'bomb', 'swarm'].includes(k)));
     for (let k = 0; k < ML.split.minis; k++)
       spawn(e.kind, { mini: true, lane: k % 3, x: e.x + (k - 1) * 22 + 8, muts: new Set(keep), hp: e.hpMax * ML.split.hp,
         seeds: Math.max(1, Math.round(e.seeds * 0.25)), yFrom: isFly(e) ? undefined : e.y + offY(e) });
@@ -364,7 +396,6 @@ function addSplash(kind, x, y, sc) {
     mirror: Math.random() < 0.5, s: rnd(0.9, 1.1) * sc, t: 0 });
   if (splashes.length > 160) splashes.shift();
 }
-const bubbleSize = e => { const [bw, bh] = MAN[e.kind].body; return Math.max(bw * 1.0, bh * 1.35) * e.sc; };
 
 // ---------------------------------------------------------------- update
 function update(dt) {
@@ -384,7 +415,7 @@ function update(dt) {
     if (spawnT <= 0) {
       const q = queue.shift();
       spawn(q.kind, { muts: q.muts });
-      spawnT = rnd(CONFIG.spawnEvery[0], CONFIG.spawnEvery[1]) / (WAVE.swarm ? 1.4 : 1);
+      spawnT = queue.length ? queue[0].wait : 0;
     }
   } else if (!enemies.length) {
     if (waveClearT < 0) waveClearT = CONFIG.wavePause;
@@ -494,9 +525,9 @@ function update(dt) {
   sparks.forEach(s => s.t += dt); sparks = sparks.filter(s => s.t < 5 / 24);
   floaters.forEach(f => f.t += dt); floaters = floaters.filter(f => f.t < 0.7);
   explosions.forEach(x => x.t += dt); explosions = explosions.filter(x => x.t < 14 / 24);
-  pops.forEach(p => p.t += dt); pops = pops.filter(p => p.t < 0.22);
   hearts.forEach(h => h.t += dt); hearts = hearts.filter(h => h.t < 0.8);
-  splashes.forEach(s => s.t += dt);
+  splashes.forEach(s => { s.t += dt; if (s.fade !== undefined) s.fade += dt; });
+  splashes = splashes.filter(s => !(s.fade >= CONFIG.splashFade));
   for (const d of deaths) {
     d.t += dt;
     const fr = Math.floor(d.t * 24);
@@ -520,10 +551,10 @@ function nextWave() {
   S.wave++; stageEv = { kind: 'wave', t: time, old }; numPop = time;
   startWave(); save();
 }
-function clearFight() { enemies = []; bullets = []; deaths = []; queue = []; explosions = []; pops = []; hearts = []; }
+function clearFight() { enemies = []; bullets = []; deaths = []; queue = []; explosions = []; hearts = []; }
 function restartFloor() { clearFight(); S.wave = 1; hp = stat('health'); numPop = time; stageEv = null; startWave(); save(); }
 function resetAll() {
-  Object.assign(S, { seeds: CONFIG.startSeeds, gems: CONFIG.startGems, floor: 1, wave: 1, auto: true });
+  Object.assign(S, { seeds: CONFIG.startSeeds, gems: CONFIG.startGems, floor: 1, wave: 1 });
   CONFIG.upgrades.forEach(u => S.lv[u.key] = 0);
   income = []; splashes = []; shells = []; toast = { s: 'Started over', t: 0 }; restartFloor();
 }
@@ -593,9 +624,10 @@ function drawFight() {
   if (shake > 0) ctx.translate(rnd(-1, 1) * 9 * Math.min(1.6, shake / 0.12), rnd(-1, 1) * 6 * Math.min(1.6, shake / 0.12));
   ctx.drawImage(IMG.kitchen, 0, 0, W, FIGHT_H);
   // juice splashes lie flat on the counter
-  for (const s of splashes) {
+  for (const s of splashes) {                                // (they fade away when a new wave starts)
     const img = IMG[`${s.kind}_splash_${s.v}`], k = s.t < 0.16 ? 0.25 + 0.85 * ease(s.t / 0.16) : 1.1 - 0.1 * ease((s.t - 0.16) / 0.12);
     ctx.save(); ctx.translate(s.x, s.y); ctx.scale(1, 0.5); ctx.rotate(s.a); ctx.scale((s.mirror ? -1 : 1) * s.s * k, s.s * k);
+    if (s.fade !== undefined) ctx.globalAlpha = 1 - ease(s.fade / CONFIG.splashFade);
     ctx.drawImage(img, -img.width / 2, -img.height / 2); ctx.restore();
   }
   for (const s of shells) {
@@ -625,10 +657,6 @@ function drawFight() {
     const s = MAN[d.kind].deaths[d.v], fr = Math.min(s.frames - 1, Math.floor(d.t * s.fps));
     frameDraw(IMG[`${d.kind}_death_${d.v}`], s, fr, d.x, d.y, !d.mirror, null, 1, d.sc);
   }
-  for (const p of pops) {                                                    // a shield bubble bursting
-    const k = p.t / 0.22, r = p.r * (1 + 0.45 * ease(k));
-    ctx.globalAlpha = 1 - k; ctx.drawImage(IMG.shield_bubble, p.x - r / 2, p.y - r / 2, r, r); ctx.globalAlpha = 1;
-  }
   const ex = MAN.fx.explosion;
   for (const x of explosions) {
     const fr = Math.min(ex.frames - 1, Math.floor(x.t * ex.fps)), w = ex.fw * x.sc, h = ex.fh * x.sc;
@@ -650,11 +678,30 @@ function drawFight() {
     ctx.globalAlpha = 1;
   }
   drawHpBar();
+  ctx.restore();
+  ctx.save();                                               // over the fight, not shaking with it
+  ctx.beginPath(); ctx.rect(0, 0, W, FIGHT_H); ctx.clip();
+  drawLowHp();
   if (defeat) {
     ctx.fillStyle = `rgba(20,8,8,${Math.min(0.55, defeat.t * 1.2)})`; ctx.fillRect(0, 0, W, FIGHT_H);
     text('Ouch! Try again', W / 2, FIGHT_H / 2, 64 * (1 + 0.3 * (1 - ease(defeat.t / 0.25))), '#FFFFFF', 7, 'center');
   }
   ctx.restore();
+}
+// low health: the fight's edges glow red (strongest on the sides), pulsing faster the lower it gets
+function lowHpK() { const b = CONFIG.lowHp.below; return clamp((b - hp / stat('health')) / b, 0, 1); }
+function drawLowHp() {
+  if (lowGlow < 0.01) return;
+  const a = CONFIG.lowHp.alpha * lowGlow * (0.72 + 0.28 * Math.sin(time * (5 + 6 * lowHpK())));
+  const band = (x0, y0, x1, y1, k) => {
+    const g = ctx.createLinearGradient(x0, y0, x1, y1);
+    g.addColorStop(0, `rgba(200,30,48,${a * k})`); g.addColorStop(0.35, `rgba(200,30,48,${a * k * 0.45})`);
+    g.addColorStop(1, 'rgba(200,30,48,0)');
+    ctx.fillStyle = g; ctx.fillRect(Math.min(x0, x1), Math.min(y0, y1), Math.abs(x1 - x0) || W, Math.abs(y1 - y0) || FIGHT_H);
+  };
+  const sw = CONFIG.lowHp.side;
+  band(0, 0, sw, 0, 1); band(W, 0, W - sw, 0, 1);           // the sides
+  band(0, 0, 0, 120, 0.7); band(0, FIGHT_H, 0, FIGHT_H - 120, 0.7);
 }
 function drawEnemy(e) {
   const m = MAN[e.kind], role = e.state === 'attack' ? 'attack' : 'walk', s = m[role];
@@ -673,31 +720,18 @@ function drawEnemy(e) {
   else if (enraged(e)) { tint = '#ff3020'; tintA = 0.28 + 0.14 * Math.sin(time * 18); }
   frameDraw(IMG[`${e.kind}_${role}`], s, fr, e.x, y, true, tint, tintA, e.sc, vis);
   const b = box(e);
-  if (e.shield > 0) {                                                 // the shield bubble, wobbling a little
-    const r = bubbleSize(e) * (1 + 0.03 * Math.sin(e.age * 7)), wob = 1 + 0.03 * Math.sin(e.age * 9 + 1);
-    ctx.globalAlpha = vis; ctx.drawImage(IMG.shield_bubble, e.x - r * wob / 2, b.cy - r / wob / 2, r * wob, r / wob); ctx.globalAlpha = 1;
-  }
-  // little signs over the head: bomb, armor, rage
+  // little signs over the head: bomb, armor, rage (no health bars over enemies: Artem)
   const signs = [];
   if (e.muts.has('bomb')) signs.push('mut_bomb');
   if (e.muts.has('armor')) signs.push('mut_armor');
   if (enraged(e)) signs.push('mut_rage');
-  const top = b.top - 20 * e.sc - (e.hp < e.hpMax || e.shield < e.shieldMax ? 16 : 0);
+  const top = b.top - 20 * e.sc;
   ctx.globalAlpha = vis;
   signs.forEach((n, i) => {
     const bob = n === 'mut_bomb' ? 3 * Math.sin(e.age * 10) : 0;
     fitDraw(IMG[n], e.x + (i - (signs.length - 1) / 2) * 34, top - 6 + bob, 32, 32);
   });
   ctx.globalAlpha = 1;
-  if (e.hp < e.hpMax || (e.shieldMax && e.shield < e.shieldMax)) {   // a small health bar (and shield bar) over hurt enemies
-    const w = Math.max(44, s.fw * 0.5 * e.sc), x = e.x - w / 2, yy = b.top - 12;
-    ctx.globalAlpha = vis;
-    ctx.fillStyle = INK; roundRect(x - 3, yy - 3, w + 6, 12, 6); ctx.fill();
-    ctx.fillStyle = '#5a3a2a'; roundRect(x, yy, w, 6, 3); ctx.fill();
-    ctx.fillStyle = '#ff6b5e'; roundRect(x, yy, w * clamp(e.hp / e.hpMax, 0, 1), 6, 3); ctx.fill();
-    if (e.shield > 0) { ctx.fillStyle = '#7cc8ff'; roundRect(x, yy, w * clamp(e.shield / e.shieldMax, 0, 1), 6, 3); ctx.fill(); }
-    ctx.globalAlpha = 1;
-  }
 }
 function drawCherry() {
   const [ox, oy] = cherryOrigin(), c = C();
@@ -787,7 +821,7 @@ function drawStageLine() {
 }
 
 // ---------------------------------------------------------------- top bar, skill band, upgrades
-const UI = { buttons: [], slots: [], auto: null, pressed: null };
+const UI = { buttons: [], slots: [], dps: null, pressed: null };
 function seedRate() {
   const win = CONFIG.seedsPerSecWindow;
   income = income.filter(([t]) => t > time - win);
@@ -809,6 +843,19 @@ function drawTop() {
   const gw = IMG.sugar_cube.width * 80 / IMG.sugar_cube.height;
   ctx.drawImage(IMG.sugar_cube, x2 - 14, y + ph / 2 - 40, gw, 80);
   text(fmt(S.gems), x2 + gw - 14 + (w2 - gw + 14) / 2, y + ph / 2 + 2, 34, '#FFFFFF', 4, 'center');
+  // between them the DPS box: your DPS / what this wave needs (yours is red while it's below; it pops when it goes up)
+  const dw = 300, dx = (x + w + x2) / 2 - dw / 2;
+  three(IMG.pill_dark, dx, y, dw, ph, 55);
+  const mine = playerDps(), low = mine < WAVE.rec;
+  if (mine > dpsSeen + 1e-6 && dpsSeen) dpsPopAt = time;
+  dpsSeen = mine;
+  const pop = 1 + 0.3 * Math.max(0, 1 - (time - dpsPopAt) * 3);
+  const dl = 'DPS ', dv = fmt(mine), dn = ` / ${fmt(Math.ceil(WAVE.rec))}`, dlw = textW(dl, 26), dvw = textW(dv, 34);
+  const dtx = dx + (dw - dlw - dvw - textW(dn, 26)) / 2;
+  text(dl, dtx, y + ph / 2 + 4, 26, '#FFE6A0', 4);
+  text(dv, dtx + dlw + dvw / 2, y + ph / 2 + 2, 34 * pop, low ? '#FF6B5E' : '#FFFFFF', 4, 'center');
+  text(dn, dtx + dlw + dvw, y + ph / 2 + 4, 26, '#FFE6A0', 4);
+  UI.dps = [dx, y, dw, ph];
 }
 function drawBand() {
   ctx.fillStyle = '#7A4E2C'; ctx.fillRect(0, FIGHT_H, W, BAND_H);
@@ -822,13 +869,6 @@ function drawBand() {
     ctx.drawImage(img, x + s * (1 - pr) / 2, sy + h * (1 - pr) / 2, s * pr, h * pr);
     UI.slots.push([x, sy, s, h]);
   }
-  const ah = 104, aw = IMG.button_auto.width * ah / IMG.button_auto.height, ax = W - 34 - aw, ay = sy - 6;
-  ctx.globalAlpha = S.auto ? 1 : 0.5;
-  const pr = UI.pressed && UI.pressed.kind === 'auto' ? 0.92 : 1;
-  ctx.drawImage(IMG.button_auto, ax + aw * (1 - pr) / 2, ay + ah * (1 - pr) / 2, aw * pr, ah * pr);
-  text('AUTO', ax + aw / 2, ay + ah - 8, 28, '#FFFFFF', 4, 'center');
-  ctx.globalAlpha = 1;
-  UI.auto = [ax, ay, aw, ah];
 }
 function drawUpgrades() {
   nine(IMG.bottom_panel_board, 0, BOARD_Y, W, H - BOARD_Y, 100, 0.85);
@@ -947,7 +987,7 @@ cv.addEventListener('pointerdown', ev => {
   const p = toLogical(ev);
   UI.buttons.forEach((b, i) => { if (inside(p, b)) { UI.pressed = { kind: 'buy', i }; buy(i); holdT = 0.45; } });
   UI.slots.forEach((b, i) => { if (inside(p, b)) { UI.pressed = { kind: 'slot', i }; toast = { s: 'Skills are coming soon', t: 0 }; } });
-  if (inside(p, UI.auto)) { UI.pressed = { kind: 'auto' }; S.auto = !S.auto; save(); }
+  if (inside(p, UI.dps)) toast = { s: `Your DPS / this wave needs ${fmt(Math.ceil(WAVE.rec))}`, t: 0 };
   WAVE.muts.forEach((k, i) => { if (inside(p, sideRect(i))) sideInfo = { i, t: time }; });
   if (inside(p, [830, 10, 230, 80])) { UI.pressed = { kind: 'gems' }; resetT = 3; toast = { s: 'Hold 3 s to restart from zero', t: 0 }; }
 });
@@ -980,6 +1020,8 @@ function frame(now) {
   const dt = Math.min(0.05, (now - last) / 1000 || 0.016); last = now;
   if (window.__simulating) { requestAnimationFrame(frame); return; }
   update(dt); updateHold(dt);
+  const glow = hp < stat('health') * CONFIG.lowHp.below ? 0.5 + 0.5 * lowHpK() : 0;
+  lowGlow += (glow - lowGlow) * Math.min(1, dt * 6);
   if (toast) { toast.t += dt; if (toast.t > 1.4) toast = null; }
   saveT += dt; if (saveT > 3) { saveT = 0; save(); }
   ctx.setTransform(cv.width / W, 0, 0, cv.height / H, 0, 0);

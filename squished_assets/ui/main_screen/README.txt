@@ -9,10 +9,14 @@ Made by scripts/main_screen_mockup.py.
 
 v2 changes (Artem): the money is seeds now (ants carry seeds), with a flat seed icon, and a new sugar cube icon; the upgrade section restyled flat like the icons (thick dark outlines, flat colours:
 gemini/sheet8; the painted board, card and buttons are in unused/ui/main_screen_painted_panel/); no tab bar; a wider fight (the whole kitchen, so the cherry and the enemies are about twice as
-far apart); the skill slots and AUTO on their own one-colour band; only seeds (with what they earn per second) and
+far apart); the skill slots on their own one-colour band; only seeds (with what they earn per second) and
 sugar cubes at the top, smaller; no quest note, side tab, power or menu button; new upgrade icons with no circle
 behind them, on a plain card, drawn flat like Artem's reference (gemini/sheet7). The dropped pieces are in
 squished_assets/unused/ui/main_screen_first_try/ (the glossy icons that came between: unused/ui/main_screen_glossy_icons/).
+
+Later on Nov 29 (Artem): the DPS box between the seeds and the sugar cubes (Artem picked the place out of 3); the AUTO
+button deleted ("its useless"; its art is in unused/ui/main_screen/); no health bars over enemies; the fight's edges glow
+red when the cherry's health is low; the juice splashes fade away every new wave; every enemy keeps one size.
 
 SCREEN, TOP TO BOTTOM
   0-558      the fight: the whole kitchen (squished_assets/battle_area/kitchen, its README tells how it moves)
@@ -20,11 +24,12 @@ SCREEN, TOP TO BOTTOM
              Fighters stand on y 524. The cherry stands at x 150 and shoots to the right; the enemies come in from
              the right edge. Over the fight:
                top bar (y 20-80): seeds on the left, sugar cubes on the right (dark pills with their icon over the
-                 left end); seeds show what they earn per second after the number: "973 - 12/sec"
+                 left end); seeds show what they earn per second after the number: "973 - 12/sec"; between them
+                 the DPS box (a 300 px dark pill, x 465-765): the cherry's DPS / the DPS this wave needs, "DPS 62 / 85"
                the stage line under it (y 100): squished_assets/ui/stage_banner/README.txt
   558-698    the skill band: one colour, warm brown #7A4E2C, with a 5 px dark line (#1A1A1A) along its top and a
-             4 px lighter line (#96663E) under that. On it: 6 skill slots (100 px, 12 px apart, from x 24, y 574) and
-             the round AUTO button on the right (104 px tall, x 946, y 568)
+             4 px lighter line (#96663E) under that. On it: 6 skill slots (100 px, 12 px apart, from x 24, y 574).
+             No AUTO button (Artem deleted it)
   692-1920   the upgrades: the wooden tray (9-slice, its bottom edge at the bottom of the screen; its top 6 px are
              under the skill band) holding 6 upgrade cards, 948 x 168 px at x 66, the first at y 758, 17.6 px
              apart (spread evenly, 66 px from the tray's top and bottom). No tab bar: the space is the board's.
@@ -41,7 +46,6 @@ PIECES (sizes are the art's own pixels)
                                              under it
   buttons/button_grey.png         348 x 153  the same button when you can't pay
   buttons/skill_slot_empty.png, skill_slot_locked.png, skill_slot_add.png   228 x 224 (100 px on screen)
-  buttons/button_auto.png         207 x 216  the round gear button ("AUTO" written over its bottom edge)
   icons/seed.png (seeds, the money: a seed with a little green sprout, seed 13 of gemini/sheet11; all 25 seeds are in
         unused/ui/money_icon_options/seeds/, the leaf one Artem also liked is seed_14), sugar_cube.png (sugar cubes, the gems,
         the rare money: a pink sugar crystal, gemini/sheet9); flat like the rest (the other options are in
@@ -54,6 +58,9 @@ PIECES (sizes are the art's own pixels)
 TEXT (Lilita One; "outlined" = dark #1A1A1A outline, 4 px)
   top bar                seeds 34 px white, outlined, then " - 12/sec" 26 px pale yellow #FFE6A0, outlined, both
                          centred together in the pill right of the seed; sugar cubes 34 px white, outlined
+  DPS box                "DPS " 26 px pale yellow #FFE6A0, your DPS 34 px white (light red #FF6B5E while it is below
+                         what the wave needs), " / 85" 26 px pale yellow; all outlined, centred together in the pill.
+                         When your DPS goes up the number pops (1.3x, back in a third of a second)
   upgrade card: name     34 px, brown #7A4A2A, left edge at x 252, 55 px below the card's top
                 value    50 px, dark brown #4A2E1A, 102 px below the card's top
                 level    28 px, white, outlined, under the icon ("Lv 44"), 128 px below the card's top
@@ -61,7 +68,6 @@ TEXT (Lilita One; "outlined" = dark #1A1A1A outline, 4 px)
                 the button: 26 px in from the card's right end, centred at 48% of the card's height
   Upgrade button         "Upgrade" 33 px at 28% of the button's height, and the price 33 px next to a small seed
                          (44 px) at 58%, white, outlined (both on the green face, above the lip)
-  AUTO                   28 px, white, outlined
   big numbers are short: 1.2K, 3.4M, 5.6B
 
 HOW IT BEHAVES (suggested, Artem can change it)
@@ -73,9 +79,20 @@ HOW IT BEHAVES (suggested, Artem can change it)
     Crit Damage.
   - Sugar cubes are the rare money. The quest note that gave them is gone, so nothing gives them yet (Artem decides).
   - 5 of the 6 skill slots are locked (padlock) and the "+" slot does nothing yet: a tap shows a small
-    "Coming soon". AUTO toggles on and off.
+    "Coming soon".
+  - The DPS box. Your DPS = damage x fire rate x (1 + crit chance x (crit damage - 1)): the average, crits counted in.
+    The wave's DPS is worked out when the wave starts: enough to kill every enemy of the wave between coming into range
+    (700 px from the cherry) and reaching it, over the hardest stretch of the wave, counting whole shots (at 5 a
+    second), times 1.1. In a simulation, at exactly that DPS about 8 waves in 10 end with no enemy reaching the cherry;
+    at 80% of it about 1 in 10. The play test's recommendedDps() is the reference. Tapping the box says what it shows.
+  - No health bars over enemies (Artem). The cherry keeps its small bar.
+  - Low health: under 35% of the cherry's health the fight's edges glow red (rgba 200,30,48), strongest on the left and
+    right (300 px in), lighter at the top and bottom (120 px), pulsing faster the lower it gets; it fades in and out.
+  - Every new wave the last wave's juice splashes fade away in 0.5 s, so each wave starts on a clean floor (Artem).
 
 UNIT SIZES ON THIS SCREEN (multiply the art by these; the same for walk, shoot, bite and death strips)
   cherry 0.455   small ant 0.268 and fast ant 0.227 (ants at half size, as Artem asked)   butterfly 0.373
   (= the unit table's scale x 2.060; ants x 1.030). The mouse was dropped (Nov 29).
-  death splashes lie flat on the counter: turn to a random angle, then squash to 50% height.
+  Every enemy is always its own size: no road, mutation or split makes it bigger or smaller (Artem).
+  death splashes lie flat on the counter: turn to a random angle, then squash to 50% height; they fade away when the
+  next wave starts.
