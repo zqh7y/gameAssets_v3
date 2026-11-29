@@ -7,5 +7,5 @@ the ladybug (thick dark outline, thin black stick legs and antennae, white dot e
   firebug.png                           391 x 229, the cut-out firebug (faces right; flip it to walk left)
   gemini/gemini_real_bugs_sheet.png     the Gemini sheet it came from (the other 4 bugs on it were not approved)
 
-On the main screen: about 58 px tall (a first guess; see new_enemies_nov29_lineup.png in enemies/).
+On the main screen: about 58 px tall (Artem: "perfect sizing"; see new_enemies_nov29_lineup.png in enemies/).
 Not animated and not in the game yet.
