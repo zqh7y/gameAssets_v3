@@ -8,7 +8,12 @@ single Gemini pictures (squished_assets/enemies/<name>/<name>.png): no new drawi
          floor and fade (the wasp's pieces fall from where it flew); the juice splash starts on "splash_frame"
 
 Everything is in the art's own pixels, like every other strip; multiply by "on_screen" from new_enemies.json to put it
-on the main screen. python3 new_enemy_anim.py writes squished_assets/anim_export/new_enemies/ and a preview sheet."""
+on the main screen. python3 new_enemy_anim.py writes squished_assets/anim_export/new_enemies/ and a preview sheet.
+
+Nov 30: Artem made every enemy an ant. "python3 new_enemy_anim.py ants" animates the mixed ants he kept (fire ant, wasp
+ant, butterfly ant) into anim_export/ant_enemies/, and "python3 new_enemy_anim.py bosses" the 6 mutant ant bosses into
+anim_export/bosses/. The Nov 29 animals (the default set) are dropped; their files are in squished_assets/unused/."""
+import sys
 import json
 import os
 import cv2
@@ -25,11 +30,28 @@ NEW = {   # height on screen in px (approved), the walk style, and how far thing
     'squirrel': dict(h=120, style='gallop', leg=6,  bob=14, tilt=6.0, lunge=22, pieces=7, fps=18),
     'wasp':     dict(h=62,  style='fly',    leg=5,  bob=7,  tilt=3.0, lunge=30, pieces=6, fps=24),
 }
+# Nov 30: the mixed ants Artem kept (normal size, the clean style) and the mutant ant bosses (sketchy, big).
+# wing: the wings are above this part of the height and left of this part of the width (they beat)
+ANTS = {
+    'fire_ant':      dict(h=62,  style='bug', leg=12, bob=4, tilt=1.2, lunge=30, pieces=6, fps=24),
+    'wasp_ant':      dict(h=72,  style='fly', leg=5,  bob=7, tilt=3.0, lunge=30, pieces=6, fps=24, wing=(0.42, 0.66)),
+    'butterfly_ant': dict(h=100, style='fly', leg=4,  bob=8, tilt=3.0, lunge=26, pieces=7, fps=18, wing=(0.55, 0.62)),
+}
+BOSSES = {
+    'boss_brute':       dict(h=175, style='waddle', leg=5,  bob=6, tilt=3.5, lunge=38, pieces=9, fps=10, src='boss/boss_brute'),
+    'boss_warrior':     dict(h=160, style='bug',    leg=10, bob=5, tilt=1.5, lunge=40, pieces=9, fps=12, src='boss/boss_warrior'),
+    'boss_mandible':    dict(h=165, style='bug',    leg=10, bob=5, tilt=1.5, lunge=42, pieces=9, fps=12, src='boss/boss_mandible'),
+    'boss_king':        dict(h=165, style='bug',    leg=10, bob=5, tilt=1.5, lunge=36, pieces=9, fps=12, src='boss/boss_king'),
+    'boss_quad':        dict(h=175, style='waddle', leg=6,  bob=6, tilt=3.0, lunge=38, pieces=9, fps=10, src='boss/boss_quad'),
+    'boss_radioactive': dict(h=170, style='bug',    leg=9,  bob=5, tilt=1.5, lunge=36, pieces=9, fps=11, src='boss/boss_radioactive'),
+}
+SETS = {'nov29': (NEW, 'new_enemies', 'new_enemies.json'), 'ants': (ANTS, 'ant_enemies', 'ant_enemies.json'),
+        'bosses': (BOSSES, 'bosses', 'bosses.json')}
 NF, DF, DFPS = 8, 22, 24
 
 
-def load(name):
-    a = np.asarray(Image.open(E + f'{name}/{name}.png').convert('RGBA')).astype(np.float32) / 255.0
+def load(name, src=None):
+    a = np.asarray(Image.open(E + (src or f'{name}/{name}') + '.png').convert('RGBA')).astype(np.float32) / 255.0
     a[..., :3] *= a[..., 3:4]                     # premultiplied, so moved edges stay clean
     return a
 
@@ -114,12 +136,12 @@ def gallop(P, g, p, phi, lunge=0.0, nod=0.0, push=0.0):
     return remap(P, xs, ys)
 
 
-def wasp_layers(P, g):
-    """the wasp's wings (the pale shapes above its body) and the rest, so the wings can beat"""
+def wasp_layers(P, g, wing_at=(0.37, 0.58)):
+    """the wings (the pale shapes above the body) and the rest, so the wings can beat"""
     Hp, Wp = P.shape[:2]
     yy, xx = np.mgrid[0:Hp, 0:Wp]
-    base = g['top'] + int(0.37 * (g['foot'] - g['top']))             # the wings join the body here
-    wing = (yy < base) & (xx < g['left'] + int(0.58 * (g['right'] - g['left'])))
+    base = g['top'] + int(wing_at[0] * (g['foot'] - g['top']))       # the wings join the body here
+    wing = (yy < base) & (xx < g['left'] + int(wing_at[1] * (g['right'] - g['left'])))
     W_ = P * wing[..., None]
     B_ = P * (~wing)[..., None]
     return W_, B_, base
@@ -213,13 +235,13 @@ def death(P, g, p, seed, fall=0.0):
 
 
 def make(name, p):
-    a = load(name)
+    a = load(name, p.get('src'))
     g = geometry(a)
     h, w = a.shape[:2]
     P, gp = pad(a, g, int(0.3 * w), int(0.3 * w), int(0.3 * h), 8)
     phis = [2 * np.pi * i / NF for i in range(NF)]
     if p['style'] == 'fly':
-        layers = wasp_layers(P, gp)
+        layers = wasp_layers(P, gp, p.get('wing', (0.37, 0.58)))
         walk = [fly_frame(P, gp, p, ph, layers) for ph in phis]
         bite = [fly_frame(P, gp, p, ph, layers, lunge=p['lunge'] * np.sin(np.pi * i / NF) ** 1.5,
                           nod=-14 * np.sin(np.pi * i / NF) ** 1.5) for i, ph in enumerate(phis)]
@@ -254,7 +276,10 @@ def make(name, p):
 
 
 if __name__ == '__main__':
-    meta = {n: make(n, p) for n, p in NEW.items()}
-    json.dump(meta, open(OUT + 'new_enemies.json', 'w'), indent=1)
+    which = sys.argv[1] if len(sys.argv) > 1 else 'nov29'
+    units, folder, jname = SETS[which]
+    OUT = f'/home/claude/squished_assets/anim_export/{folder}/'
+    meta = {n: make(n, p) for n, p in units.items()}
+    json.dump(meta, open(OUT + jname, 'w'), indent=1)
     for n, m in meta.items():
         print(n, m['on_screen'], m['frame_size'], m['death']['size'], 'splash frame', m['death']['splash_frame'])

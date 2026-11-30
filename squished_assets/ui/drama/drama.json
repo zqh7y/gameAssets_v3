@@ -1,0 +1,51 @@
+{
+ "boss_bar_frame": {
+  "size": [
+   840,
+   190
+  ],
+  "medallion": {
+   "cx": 94.0,
+   "cy": 95.0,
+   "r": 51.0
+  },
+  "bar": {
+   "x": 165,
+   "y": 68,
+   "w": 629,
+   "h": 55
+  }
+ },
+ "sunburst": {
+  "size": [
+   252,
+   248
+  ]
+ },
+ "warning_band": {
+  "size": [
+   771,
+   89
+  ],
+  "period": 75,
+  "cap": 30
+ },
+ "combo_badge": {
+  "size": [
+   354,
+   176
+  ]
+ },
+ "warning_plate": {
+  "size": [
+   398,
+   222
+  ]
+ },
+ "winged_banner": {
+  "size": [
+   369,
+   174
+  ]
+ }
+}

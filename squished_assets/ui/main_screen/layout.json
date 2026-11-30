@@ -220,6 +220,9 @@
   "cherry": 0.4553,
   "small_ant": 0.2678,
   "fast_ant": 0.2266,
-  "butterfly": 0.3729
+  "fire_ant": 0.3087,
+  "wasp_ant": 0.3119,
+  "butterfly_ant": 0.3511,
+  "bosses": "squished_assets/anim_export/bosses/bosses.json: on_screen of each boss"
  }
 }

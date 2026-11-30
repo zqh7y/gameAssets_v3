@@ -1,7 +1,7 @@
 # Squished Battler – notes for Claude Code
 
-Squished Battler is a portrait 9:16 game for Android / Google Play: cute fruits and veggies against the black ants
-(and other little kitchen pests) that want to eat them; every kill leaves juice on the floor.
+Squished Battler is a portrait 9:16 game for Android / Google Play: cute fruits and veggies against the ants (black
+ants, mixed ants and mutant ant bosses) that want to eat them; every kill leaves juice on the floor.
 Since late Nov 2026 the main screen is an idle game laid out like Legend of Slime: the fight on top (a cherry with
 an AK-47 holds a kitchen counter against endless waves of enemies) and upgrades at the bottom.
 This repo holds all the art made so far and the Python tools that built it. The game itself is not coded yet; a quick
@@ -29,34 +29,47 @@ layout.json give every piece, size, position, text style and how it behaves.
 - **Over the fight:** only the seeds (with what they earn per second: "973 - 12/sec") and the sugar cubes at the
   top, small, the DPS box between them (Artem's pick: "DPS 62 / 85", the cherry's DPS / the DPS this wave needs; the
   first number is red while it's below) and the stage line under them (map name, floor-wave and 10 wave dots). No power
-  score, menu button, quest note or side tab (Artem removed them). No health bars over enemies (Artem); when the
-  cherry's health is low the fight's edges glow red.
-- **The skill band (y 558-698):** one brown colour, with 6 skill slots (skills are locked for now). No AUTO button
-  (Artem: "its useless").
+  score, menu button, quest note or side tab (Artem removed them). No health bars over enemies (Artem), except the
+  boss's bar at the top of the fight; when the cherry's health is low the fight's edges glow red.
+- **The skill band (y 558-698):** one brown colour, with 6 skill slots: Grenade, Rapid Fire, Freeze, Juice Rain, Heal,
+  Seed Rush, one unlocking every floor or so (`squished_assets/ui/skills/README.txt`). No AUTO button (Artem: "its useless").
 - **The 3 roads:** enemies walk in on 3 roads across the counter (feet on y 492, 524, 549), spread so they don't all
   walk the same road (Artem's ask). Draw back to front. Every enemy is the same size on all of them.
 - **Mutations:** every wave the enemies get exactly 1 mutation (Artem; Speedy, Swarm, Armor, Regen, Dodge, Jump, Split
   into 3, Rage, Ghost, Bomb; Shield and Giant were removed), shown only as a small icon on the right side of the fight
   (tap it for its name); no warning over the fight (Artem: it gets in the way). Rules, numbers and art:
-  `squished_assets/ui/mutations/README.txt`.
+  `squished_assets/ui/mutations/README.txt`. The boss gets it too, except Swarm, Bomb and Split.
 - **Waves and floors:** 10 waves per floor, floors never end. The stage line: `squished_assets/ui/stage_banner/README.txt`.
   After wave 10 the floor-up screen plays (black screen, FLOOR N slams in): `squished_assets/ui/floor_up/README.txt`.
+- **Bosses (Nov 30):** wave 10 of every floor has one of 6 mutant ant bosses, in turn (Artem: "ant mutant that stand on
+  its 2 legs"; approved "yessss", sketchy look kept): Brute Ant, Warrior Ant, Mandible Lord, Ant King (calls small
+  ants), Quad-Arm Mutant (hits twice as often), Radioactive Ant (heals itself). Art: `squished_assets/enemies/boss/`;
+  Gemini drew each in 8 poses (walk, wind up, strike, head attack, roar: Artem wanted them to "use their hands, head and
+  everything"). The fight around it is dramatic (Artem's ask): a WARNING, the kitchen goes dark, heavy steps shake the
+  screen, it stops and roars, a spiked health bar with its face, a furious look under 35%, a big death and BOSS DOWN!:
+  `squished_assets/ui/drama/README.txt`. A boss drops sugar cubes and gives a fruit friend.
+- **The feel (Nov 30, Artem: "do everything except the 7"):** sounds (made in code in the play test for now), the combo
+  badge for kill streaks and DOUBLE!/TRIPLE!, each new wave's number sweeping across, WAVE CLEAR! with bonus seeds,
+  PERFECT! (no hit taken: x2), slow motion on a wave's last kill, a milestone every 10 upgrade levels (gold flash and
+  star), seeds earned while away (half the seeds per second, up to 8 hours). No golden enemy (that was the 7th idea).
 - **Bottom (y 692 to the end), the upgrades:** a wooden tray with 6 upgrade cards (Damage, Health, Health Regen,
   Fire Rate, Crit Chance, Crit Damage), each with its flat cartoon icon (thick outline, no circle behind it), level, name, value and a
   green Upgrade button showing its price in seeds (grey when you can't pay). No tab bar (Artem: "no nav bar at all").
 - **Money:** seeds, the common money, dropped by popped enemies (ants carry seeds; Artem: "its very logical"; icon: a
   seed with a little green sprout); sugar cubes ("gems") are the rare
-  money (icon: a pink sugar crystal; the quest note that gave them was removed, Artem decides what gives them now).
-- **The hero:** only the cherry for now (Artem: "we are not using them now" about the other fruits).
-- **Enemies:** small ant, fast ant, butterfly. Dropped: the strong ant, the queen and the mouse (Artem, Nov 29: "i would
-  remove the mouse from the game completly"); their files are in `squished_assets/unused/` (same folders), so they
-  can come back. New (approved Nov 29, in the play test): the ladybug (the tank), firebug (groups of 3), wasp (flies,
-  stings hard), squirrel (the fast runner) and hedgehog (tough and slow); they first show up on floor 1 waves 2-6.
-  Every kind that is in is equally likely in a wave (Artem asked why half the enemies were ants), so the ants are about
-  a quarter. Roles and numbers are first guesses in the play test's CONFIG (Artem's call). Art:
-  `squished_assets/enemies/<name>/` (sizes approved: "perfect sizing"; together: `enemies/new_enemies_nov29_lineup.png`),
-  animations: `anim_export/new_enemies/`.
-- **Kills:** every shot enemy pops apart (`anim_export/ant_death/`, README in anim_export) and leaves a juice splash
+  money (icon: a pink sugar crystal). Bosses give them (3, +1 per floor); nothing spends them yet (Artem decides).
+- **The hero:** the cherry, with a stronger gun every 5 floors (AK-47, M4A1 from floor 6, shotgun 11, sniper 16).
+  Fruit friends: one more for every boss beaten (grape M4A1, malina shotgun, tomato Uzi, potato RPG, avocado sniper),
+  standing on the back of the counter and shooting by themselves.
+- **Enemies (Nov 30: every enemy is an ant, Artem: "Yes, all ants", clean style like our ants):** small ant, fast ant,
+  fire ant (groups of 3), wasp ant (flies 200 px up, hovers in front of the cherry, stings hard) and butterfly ant
+  (flies higher, tougher), plus the bosses. Every kind that is in is equally likely in a wave. Roles and numbers are
+  first guesses in the play test's CONFIG (Artem's call). Art: `squished_assets/enemies/<name>/` (README in
+  `enemies/ant_mix/`), animations: `anim_export/ant_enemies/`. Dropped: the strong ant, the queen, the mouse (Nov 29),
+  the butterfly and the Nov 29 animals (ladybug, firebug, wasp, squirrel, hedgehog: "no ladybug no hedgehot no
+  squarel"); their files are in `squished_assets/unused/` (same folders), so they can come back.
+- **Kills:** every shot enemy pops apart (`anim_export/ant_death/` for the small and fast ants, the death strips in
+  `anim_export/ant_enemies/` and `anim_export/bosses/` for the others) and leaves a juice splash
   lying flat on the counter (turn it to a random angle, then squash it to 50% height). Every new wave the splashes fade
   away (Artem: a clean floor every wave).
 
@@ -72,25 +85,21 @@ smaller (Artem).
 | Cherry with AK-47 | The hero: stands still and shoots (strips in `anim_export/shoot/`, cherry_ak47_*) | 0.221 | 0.455 |
 | Small Ant | Basic swarm unit; bites when it reaches the cherry | 0.260 | 0.268 |
 | Fast Ant | Quick but weak | 0.220 | 0.227 |
-| Butterfly | White and grey; flies and zig-zags over everything; lands and drinks juice (strips fly, drink; butterfly.json) | 0.181 | 0.373 |
-| Ladybug | The tank: slow, tough shell (strips in `anim_export/new_enemies/`, its own art scale) | - | 0.275 |
-| Firebug | Weak, comes in groups of 3 | - | 0.256 |
-| Wasp | Flies 200 px up, hovers in front of the cherry and stings hard (wasp_fly, wasp_sting) | - | 0.316 |
-| Squirrel | The fast runner | - | 0.588 |
-| Hedgehog | Tough and slow | - | 0.660 |
-
-The butterfly's drink strip was made for drinking from other fruits; with only the cherry on screen it can be its
-attack (ask Artem).
+| Fire Ant | Weak, comes in groups of 3 (strips in `anim_export/ant_enemies/`, its own art scale) | - | 0.3085 |
+| Wasp Ant | Flies 200 px up, hovers in front of the cherry and stings hard (fly, sting) | - | 0.3117 |
+| Butterfly Ant | Flies higher (235 px), tougher (fly, sting) | - | 0.3509 |
+| The 6 bosses | Wave 10: walk with heavy steps, roar, strike and head attack (strips in `anim_export/bosses/`) | - | 0.59-0.62 (bosses.json) |
+| Fruit friends | Grape M4A1, malina shotgun, tomato Uzi, potato RPG, avocado sniper, on the back of the counter (`anim_export/shoot/`) | 0.200, 0.238, 0.221, 0.202, 0.217 | scale x 2.060 |
 
 ## Look
 
 - Minimal, chunky and cute: thick black hand-drawn outlines (#1A1A1A), flat colours, a few shading strokes.
 - Characters are seen straight-on from the side. Fruits have 2 dot eyes and thin stick legs; they get a scared
   face while being eaten. Ants are black with white dot eyes. Enemies are drawn facing right: flip them to go left.
-- The ants and the butterfly are black, grey and white. Newer enemies can be colourful with Artem's 3-colour law:
-  one bright colour plus black and white (the ladybug: red, black, white). They must be cute and real: Artem
-  rejected realistic beetles ("disgusting") and made-up ones ("not even real"). Small real animals are fine
-  too (the hedgehog and the squirrel).
+- The small and fast ants are black, grey and white. Every enemy is an ant now (Nov 30); the mixed ants can be
+  colourful with Artem's 3-colour law: one bright colour plus black and white (the fire ant: red). They must be cute:
+  Artem rejected realistic beetles ("disgusting") and made-up ones ("not even real"). The bosses are mutant ants in a
+  sketchier style, which Artem kept; real or mixed animals as bosses were rejected ("this look lame").
 - Armed fruits hold their gun with stick arms drawn like their legs; the face stays visible.
 - UI: kitchen theme (warm wood, cream paper, green buttons), all from Gemini. The upgrade section is
   flat cartoon like its icons (thick dark outlines, flat colours, one shade and one small shine).
@@ -101,17 +110,22 @@ attack (ask Artem).
 ## Animations
 
 `squished_assets/anim_export/README.txt` has every file with its frame count, frame size and fps (sections for
-walking, biting, shooting, ant death and the new enemies). In short:
+walking, biting, shooting, ant death, the ants and the bosses). In short:
 
 - Each file is one horizontal strip of equal frames: frame width = image width / frames, play left to right.
 - **Shoot** (`anim_export/shoot/`): idle, walk and shoot strips per armed fruit, a JSON per frame (muzzle point,
   angle, shell eject point) and `fx/` (bullets, shells, smoke, muzzle flash, hit sparks).
-- **Walk** (loop): ants 8 frames at 12 fps (small) and 18 (fast); butterfly fly 8 at 18.
+- **Walk** (loop): ants 8 frames at 12 fps (small) and 18 (fast).
 - **Bite** (ants, loop while eating): 8 frames at 12 fps; the mandibles shut on the 5th frame.
 - **Pop apart** (`anim_export/ant_death/`, ant_death.json): 4 versions per enemy, 22 frames at 24 fps; start the
   juice splash on frame 1.
-- **New enemies** (`anim_export/new_enemies/`, new_enemies.json, README): walk 8 frames (loop), bite 8 at 12 fps (hit on
-  frame 4), death 22 at 24 fps (2 versions), made from the approved pictures by `scripts/new_enemy_anim.py`.
+- **The mixed ants** (`anim_export/ant_enemies/`, ant_enemies.json, README): walk or fly 8 frames (loop), bite or sting
+  8 at 12 fps (hit on frame 4), death 22 at 24 fps (2 versions), made from the approved pictures by
+  `scripts/new_enemy_anim.py ants`.
+- **Bosses** (`anim_export/bosses/`, bosses.json, README): walk (8, loop, stomp frames 2 and 6), attack and attack2
+  (8 at 10 fps, hit on frame 4, played in turn), roar (8, loop), death (22 at 24 fps, 2 versions); all strips of a boss
+  share one canvas and anchor. Made from Gemini's poses by `scripts/boss_pose_anim.py` (the radioactive boss from its
+  single picture until its poses are drawn).
 - Older fruit strips (walk, bitten, eaten) are there too, for the earlier arena.
 
 ## Death splashes
@@ -127,15 +141,17 @@ walking, biting, shooting, ant death and the new enemies). In short:
 ## Tech plan
 
 - Godot 4 with GDScript, written entirely by Claude Code, for Android and Google Play, portrait 1080 x 1920.
-- First version: the main screen (the fight, waves and floors, the stage line, the floor-up screen, the upgrades,
-  the seeds and sugar cubes), the skills locked.
-- Feel: screen shake, hit-stop and squishy, satisfying kills. Sounds come later.
+- First version: the main screen as the play test has it (the fight, waves and floors, bosses, the stage line, the
+  floor-up screen, the upgrades, the skills, the fruit friends and guns, the seeds and sugar cubes):
+  `prompts/main_screen_prompt.md`.
+- Feel: screen shake, hit-stop and squishy, satisfying kills, the boss fight's drama. Real sounds come later.
 
 ## What's missing
 
-- Other screens (guns, fruit friends, skills, areas, shop; there is no tab bar to reach them for now), the skills
-  themselves, and what gives sugar cubes.
-- Sounds.
+- Other screens (guns, fruit friends, skills, areas, shop; there is no tab bar to reach them for now) and what
+  sugar cubes buy.
+- The radioactive boss's 8 poses (Gemini's image limit ran out on Nov 30).
+- Real sounds and music (Artem said yes to Gemini music; every download needs his OK first).
 
 ## Earlier design: the top-down arena (on hold)
 
@@ -166,15 +182,17 @@ ask Artem before using any of it. In short:
 | `squished_assets/ui/stage_banner/` | The stage line (Gemini art in gemini/line), the font, README |
 | `squished_assets/ui/floor_up/` | The floor-up screen's timeline (README) |
 | `squished_assets/ui/mutations/` | Enemy mutation icons, the tile behind them, README with every rule |
+| `squished_assets/ui/drama/` | The boss bar, WARNING band and plate, sunburst, combo badge, winged banner; boss faces; README with how the boss fight and alerts play |
+| `squished_assets/ui/skills/`, `ui/effects/` | The 6 skill icons; the effect pieces (ribbon, burst, popup panel, sparkles, juice drop, ice, star, moon) |
 | `play_test/` | The web play test (index.html; its CONFIG has every number). `scripts/web_play_export.py` makes its assets/ |
 | `squished_assets/battle_area/kitchen/` | The kitchen: layers that move, layout.json, README, preview videos |
-| `squished_assets/anim_export/` | Game-ready strips (walk, bite, shoot, pop apart, butterfly) and death splashes, with README.txt |
-| `squished_assets/enemies/` | The butterfly (Gemini sheets, parts, death pieces); the new enemies' art (ladybug, firebug, hedgehog, squirrel, wasp; suggestions/ has the sheet three were picked from) |
+| `squished_assets/anim_export/` | Game-ready strips (walk, bite, shoot, pop apart; ant_enemies/, bosses/) and death splashes, with README.txt |
+| `squished_assets/enemies/` | The mixed ants (fire_ant, wasp_ant, butterfly_ant; ant_mix/ has their Gemini sheet) and the 6 bosses (boss/, with poses/) |
 | `squished_assets/weapons/`, `shoot/` | Gun parts, shooting effects, preview GIFs and videos |
 | `squished_assets/anim/`, `cutouts/`, `parts/`, `fullres/` | Work files, cut-out characters and parts, full-size Gemini sheets |
-| `squished_assets/unused/` | Things Artem dropped (strong ant, queen, the mouse (both versions), earlier UI tries, the first main screen's tab bar, quest note and icons, the glossy upgrade icons, the painted upgrade board, card and buttons, the painted coin and sugar cube, the other money icon options: coins and 25 seeds, the before-wave warning's ribbon and sign, the Shield and Giant mutations, the AUTO button), same folders |
+| `squished_assets/unused/` | Things Artem dropped (strong ant, queen, the mouse (both versions), earlier UI tries, the first main screen's tab bar, quest note and icons, the glossy upgrade icons, the painted upgrade board, card and buttons, the painted coin and sugar cube, the other money icon options: coins and 25 seeds, the before-wave warning's ribbon and sign, the Shield and Giant mutations, the AUTO button; Nov 30: the butterfly, the ladybug, firebug, hedgehog, squirrel and wasp with their strips and splashes, the rejected boss ideas, the cherry with an Uzi), same folders |
 | `squished_assets/map_layout8/`, `bush_set/`, `previews/` | The earlier arena (on hold) |
-| `scripts/` | Python tools that made everything: rigs, previews, main_screen_mockup.py, stage_hud.py, floor_up.py, enemies_kitchen.py |
+| `scripts/` | Python tools that made everything: rigs, previews, main_screen_mockup.py, stage_hud.py, floor_up.py, enemies_kitchen.py; Nov 30: new_enemy_anim.py (ants, bosses), boss_pose_anim.py, drama_pieces.py, cut_sheet.py, cut_grid.py |
 
 The scripts were written for a working folder at `/home/claude/` (assets in `/home/claude/squished_assets`), so
 a few paths may need changing. Artem's full design doc (Game Guide) is at

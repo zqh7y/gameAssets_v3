@@ -31,6 +31,7 @@ THE MUTATIONS (first numbers, Artem can change them)
              cherry's health; shot first, it blows up its neighbours instead (60% of its health as damage)
   How many: exactly 1 every wave, picked at random from the tiers that are open, never the same one two waves in a row.
   Bomb and Split go to part of the wave (at least 1 enemy); every other mutation goes to every enemy.
+  The boss (wave 10, Nov 30) gets the wave's mutation too, except Swarm, Bomb and Split (it never splits or blows up).
 
 ON SCREEN: THE SIDE ICONS (nothing covers the fight)
   This wave's mutation is a small icon on the right edge of the fight, under the gems: a 64 px tile (mutation_tile)

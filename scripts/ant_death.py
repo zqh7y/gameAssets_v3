@@ -7,6 +7,7 @@ pieces  it pops apart: head, body parts and legs fly out spinning with juice dro
 
 All of them leave the ant's juice splash on the floor (the approved splash), starting at SPLASH_AT[style].
 Frames are at 24 fps. The ant is drawn facing left (walking toward the fruits); mirror for the other side."""
+import os
 import numpy as np
 from PIL import Image
 from scipy import ndimage as ndi
@@ -37,8 +38,18 @@ GRAVITY = {'mouse': 1.7}     # the mouse is tall: its pieces fall harder so they
 NEW_DIR = '/home/claude/squished_assets/enemies/{}/death/'
 
 
+def in_use_or_unused(path):
+    """the mouse (Nov 29) and the butterfly (Nov 30) were dropped: their files moved to squished_assets/unused/"""
+    if not os.path.exists(path):
+        alt = path.replace('/squished_assets/', '/squished_assets/unused/')
+        if os.path.exists(alt):
+            return alt
+    return path
+
+
 def walk_frame(kind, i=0):
     path = WALK.format(kind) if kind not in NEW_KINDS else '/home/claude/squished_assets/anim_export/' + NEW_KINDS[kind]
+    path = in_use_or_unused(path)
     w = Image.open(path).convert('RGBA')
     fw = w.width // 8
     return w.crop((i * fw, 0, (i + 1) * fw, w.height))
@@ -50,7 +61,7 @@ def kind_info(kind):
         if kind == 'small':
             k, folder = ART_TO_WALK, D
         elif kind in NEW_KINDS:
-            k, folder = 1.0, NEW_DIR.format(kind)                   # their strips are at the parts' own size
+            k, folder = 1.0, in_use_or_unused(NEW_DIR.format(kind))  # their strips are at the parts' own size
         else:
             folder = D[:-1] + '_' + kind + '/'
             k = walk / body_len(Image.open(folder + 'whole_x.png'))

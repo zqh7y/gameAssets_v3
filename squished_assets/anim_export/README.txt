@@ -1,7 +1,10 @@
 Squished Battler - animations
 
-Dropped (Nov 2026): the strong ant, the queen and the mouse. Their files are in squished_assets/unused/ (same folders;
-the mouse's notes below are kept for if it comes back). The enemies now: small ant, fast ant, butterfly.
+Dropped (Nov 2026): the strong ant, the queen and the mouse; on Nov 30 the butterfly and the Nov 29 animals (ladybug,
+firebug, hedgehog, squirrel, wasp): Artem made every enemy an ant. Their files are in squished_assets/unused/ (same
+folders; their notes below are kept for if they come back).
+The enemies now (Nov 30): small ant, fast ant, fire ant, wasp ant, butterfly ant (ant_enemies/, README there) and the
+6 mutant ant bosses on wave 10 (bosses/, README there).
 
 Each file is one horizontal strip of equal-size frames on a transparent background.
 Frame width = image width / frames. Play the frames left to right.
@@ -160,7 +163,8 @@ file | frames | frame size (px) | fps | where the ant stood
 ant_small_death_0..3.png | 22 | 698 x 293 | 24 | ground 224, ant centre x 349
 ant_fast_death_0..3.png | 22 | 866 x 354 | 24 | ground 265, ant centre x 433
 
-NEW ENEMIES: MOUSE (DROPPED Nov 29, files in squished_assets/unused/) AND BUTTERFLY (made from their Gemini parts).
+NEW ENEMIES: MOUSE (DROPPED Nov 29) AND BUTTERFLY (DROPPED Nov 30), made from their Gemini parts. Their files are in
+squished_assets/unused/ (same folders; the butterfly's pop-apart numbers in unused/anim_export/ant_death/).
 Both face right like the ants: flip the frames to go left (points become x' = frame width - x).
 Suggested rules, not tested yet: the mouse grabs a fruit in its mouth and runs back with it; shooting it makes it
 drop the fruit. The butterfly flies over boxes, bushes and water, zig-zags, lands on a fruit and drinks its juice.
@@ -191,5 +195,17 @@ butterfly_death_0..3.png | 22 | 620 x 775 | 24 | shot in the air: it was at y 37
 the two wing pairs float down slowly like leaves. Start its splash when the pieces land (about frame 7).
 Splashes (folder death_splashes): mouse_splash_0..7 (grey-mauve) and butterfly_splash_0..7 (grey), with _anim strips.
 
-NEW ENEMIES (Nov 29): ladybug, firebug, hedgehog, squirrel, wasp. Their walk, bite and death strips are in new_enemies/
-(README.txt and new_enemies.json there); their splashes are in death_splashes like the others.
+NEW ENEMIES (Nov 29): ladybug, firebug, hedgehog, squirrel, wasp. DROPPED Nov 30 ("no ladybug no hedgehot no squarel";
+all enemies are ants now): their strips, json and splashes are in squished_assets/unused/anim_export/.
+
+ANTS (Nov 30): the fire ant, wasp ant and butterfly ant: walk or fly, bite or sting, 2 deaths each, in ant_enemies/
+(README.txt and ant_enemies.json there), made by scripts/new_enemy_anim.py ants. Splashes in death_splashes.
+
+BOSSES (Nov 30): the 6 mutant ant bosses: walk, attack, attack2, roar and 2 deaths each, in bosses/ (README.txt and
+bosses.json there), made from Gemini's 8 poses per boss by scripts/boss_pose_anim.py (the radioactive boss: from its
+single picture by new_enemy_anim.py bosses, until its poses are drawn). Splashes in death_splashes.
+
+THE CHERRY'S GUNS (Nov 30): a stronger gun every 5 floors: AK-47 (floor 1), M4A1 (6), shotgun (11), sniper (16).
+shoot/cherry_m4a1_*, cherry_shotgun_*, cherry_sniper_* are made like the strips above, by
+python3 -c "import rig_fruit_shoot as R; R.export('cherry', 'm4a1')" (and 'shotgun', 'sniper'), with the gun's own fx.
+The cherry with an Uzi looked broken, so it is not used (squished_assets/unused/anim_export/shoot/).

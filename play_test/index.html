@@ -23,27 +23,44 @@
 // ALL GAME NUMBERS LIVE HERE (one place to tune them). Prices, stats and waves are first guesses for play-testing.
 // ============================================================================================================
 const CONFIG = {
-  upgrades: [   // value(level) and price(level); "per" is added each level unless "mul" is set (then multiplied)
-    { key: 'damage', name: 'Damage',       icon: 'stat_damage',      base: 10,  mul: 1.10, cost: 6,  grow: 1.16, show: v => fmt(v) },
-    { key: 'health', name: 'Health',       icon: 'stat_hp',          base: 100, mul: 1.10, cost: 6,  grow: 1.16, show: v => fmt(v) },
-    { key: 'regen',  name: 'Health Regen', icon: 'stat_hp_regen',    base: 0.5, per: 0.1, max: 5,   cost: 10, grow: 1.20, show: v => v.toFixed(1) + '%/s' },
-    { key: 'rate',   name: 'Fire Rate',    icon: 'stat_fire_rate',   base: 3.0, per: 0.25, max: 8,  cost: 15, grow: 1.22, show: v => v.toFixed(1) + '/s' },
-    { key: 'critc',  name: 'Crit Chance',  icon: 'stat_crit_chance', base: 5,   per: 1,   max: 75,  cost: 20, grow: 1.22, show: v => Math.round(v) + '%' },
-    { key: 'critd',  name: 'Crit Damage',  icon: 'stat_crit_damage', base: 150, per: 10,             cost: 20, grow: 1.20, show: v => Math.round(v) + '%' },
+  upgrades: [   // value(level) and price(level); "per" is added each level unless "mul" is set (then multiplied).
+                // ms: the milestone every 10 levels (CONFIG.milestone), on top: "mul" multiplies, "add" adds
+    { key: 'damage', name: 'Damage',       icon: 'stat_damage',      base: 10,  mul: 1.055, ms: { mul: 1.5 }, cost: 6,  grow: 1.16, show: v => fmt(v) },
+    { key: 'health', name: 'Health',       icon: 'stat_hp',          base: 100, mul: 1.055, ms: { mul: 1.5 }, cost: 6,  grow: 1.16, show: v => fmt(v) },
+    { key: 'regen',  name: 'Health Regen', icon: 'stat_hp_regen',    base: 0.5, per: 0.05, ms: { add: 0.5 }, max: 5,  cost: 10, grow: 1.20, show: v => v.toFixed(1) + '%/s' },
+    { key: 'rate',   name: 'Fire Rate',    icon: 'stat_fire_rate',   base: 3.0, per: 0.2,  ms: { add: 0.5 }, max: 8,  cost: 15, grow: 1.22, show: v => v.toFixed(1) + '/s' },
+    { key: 'critc',  name: 'Crit Chance',  icon: 'stat_crit_chance', base: 5,   per: 0.5,  ms: { add: 5 },   max: 75, cost: 20, grow: 1.22, show: v => Math.round(v) + '%' },
+    { key: 'critd',  name: 'Crit Damage',  icon: 'stat_crit_damage', base: 150, per: 7,    ms: { add: 30 },           cost: 20, grow: 1.20, show: v => Math.round(v) + '%' },
   ],
+  // every 10 levels an upgrade gets its "ms" bonus, with a flash (Nov 30); the per-level steps were made smaller so
+  // 10 levels give about what they gave before the milestones
+  milestone: { every: 10 },
   enemies: {    // floor 1 numbers; px/s on the 1080-wide screen (about 880 px from the right edge to the cherry,
                 // so 175 px/s = 5 s to reach it); bite = damage per bite; walk_fps keeps the legs in step with the speed
-    // "from" = the wave a kind first shows up (counted over floors: floor 2 wave 1 = 11). After that every kind that is
-    // in is equally likely in a wave ("weight"; the firebug comes in 3s, so its groups come a third as often)
-    ant_small: { hp: 30, speed: 175, walk_fps: 26, bite: 5,  seeds: 1, reach: 70, from: 1 },
-    ant_fast:  { hp: 18, speed: 260, walk_fps: 34, bite: 4,  seeds: 2, reach: 72, from: 3 },
-    butterfly: { hp: 30, speed: 170, walk_fps: 26, bite: 4,  seeds: 2, reach: 30, from: 5, fly_h: 210, fly: true },
-    // the enemies approved Nov 29
-    ladybug:   { hp: 80,  speed: 110, walk_fps: 18, bite: 6,  seeds: 3, reach: 84,  from: 2, heavy: true },   // the tank: slow, tough shell
-    firebug:   { hp: 16,  speed: 190, walk_fps: 26, bite: 4,  seeds: 1, reach: 86,  from: 3, group: 3, weight: 1 / 3 },   // comes in groups of 3
-    wasp:      { hp: 26,  speed: 210, walk_fps: 24, bite: 9,  seeds: 3, reach: 92,  from: 4, fly_h: 200, fly: true },  // flies in, stings hard
-    squirrel:  { hp: 55,  speed: 320, walk_fps: 22, bite: 8,  seeds: 5, reach: 100, from: 5 },                // the fast runner
-    hedgehog:  { hp: 140, speed: 100, walk_fps: 14, bite: 12, seeds: 7, reach: 104, from: 6, heavy: true },   // tough and slow
+    // Every enemy is an ant (Artem, Nov 30). "from" = the wave a kind first shows up (counted over floors: floor 2
+    // wave 1 = 11). After that every kind that is in is equally likely in a wave ("weight"; the fire ants come in 3s,
+    // so their groups come a third as often)
+    ant_small:     { hp: 30, speed: 175, walk_fps: 26, bite: 5, seeds: 1, reach: 70, from: 1 },
+    ant_fast:      { hp: 18, speed: 260, walk_fps: 34, bite: 4, seeds: 2, reach: 72, from: 3 },
+    fire_ant:      { hp: 16, speed: 190, walk_fps: 26, bite: 4, seeds: 1, reach: 74, from: 2, group: 3, weight: 1 / 3 },  // in groups of 3
+    wasp_ant:      { hp: 26, speed: 210, walk_fps: 24, bite: 9, seeds: 3, reach: 92, from: 4, fly_h: 200, fly: true },     // flies, stings hard
+    butterfly_ant: { hp: 34, speed: 165, walk_fps: 18, bite: 5, seeds: 3, reach: 84, from: 5, fly_h: 235, fly: true },     // flies high
+    // the bosses: one on wave 10 of every floor (CONFIG.bosses has the order), the mutant ants Artem picked
+    boss_brute:       { hp: 900, speed: 60, walk_fps: 10, bite: 25, seeds: 40, reach: 118, boss: true, heavy: true, name: 'Brute Ant' },
+    boss_warrior:     { hp: 800, speed: 80, walk_fps: 12, bite: 22, seeds: 40, reach: 124, boss: true, heavy: true, name: 'Warrior Ant' },     // faster
+    boss_mandible:    { hp: 850, speed: 60, walk_fps: 12, bite: 40, seeds: 40, reach: 124, boss: true, heavy: true, name: 'Mandible Lord' },   // bites hardest
+    boss_king:        { hp: 800, speed: 55, walk_fps: 12, bite: 22, seeds: 40, reach: 120, boss: true, heavy: true, name: 'Ant King',
+                        summon: { kind: 'ant_small', n: 3, every: 4 } },     // calls 3 small ants every 4 s while it walks
+    boss_quad:        { hp: 850, speed: 60, walk_fps: 10, bite: 15, seeds: 40, reach: 110, boss: true, heavy: true, name: 'Quad-Arm Mutant',
+                        attackSpeed: 2 },                                     // 4 arms: bites twice as fast
+    boss_radioactive: { hp: 800, speed: 55, walk_fps: 11, bite: 25, seeds: 40, reach: 124, boss: true, heavy: true, name: 'Radioactive Ant',
+                        regen: 0.03 },                                        // heals 3% of its health a second
+  },
+  bosses: {
+    order: ['boss_brute', 'boss_warrior', 'boss_mandible', 'boss_king', 'boss_quad', 'boss_radioactive'],   // floor 1, 2, 3...
+    minions: 0.5,                  // wave 10 also has half a normal wave around the boss
+    wait: 1.2,                     // seconds after the second enemy before the boss walks in
+    gems: { base: 3, perFloor: 1 },   // sugar cubes for beating it: 3, +1 each floor
   },
   perFloor: { hp: 1.40, bite: 1.18, seeds: 1.30 },   // multiplied once per floor above 1
   perWave:  { hp: 0.06 },                              // +6% hp per wave inside a floor
@@ -68,6 +85,47 @@ const CONFIG = {
   // cherry over the hardest stretch of the wave, times "safety". Tested in a simulation: at exactly this DPS about 8 waves
   // in 10 end with no enemy reaching the cherry; at 80% of it, 1 in 10. rate: the fire rate it counts whole shots with
   dps: { safety: 1.1, rate: 5 },
+  // the cherry's guns: a stronger one every 5 floors (Artem). dps: how much more DPS than the AK-47; rate: its fire rate
+  // factor (slow guns hit harder per shot); a shotgun shot is 5 pellets; a sniper bullet goes through every enemy
+  guns: [
+    { key: 'ak47',    unit: 'cherry',         name: 'AK-47',   from: 1,  dps: 1,   rate: 1 },
+    { key: 'm4a1',    unit: 'cherry_m4a1',    name: 'M4A1',    from: 6,  dps: 1.5, rate: 1.1 },
+    { key: 'shotgun', unit: 'cherry_shotgun', name: 'Shotgun', from: 11, dps: 2.2, rate: 0.5, pellets: 5, spread: 7 },
+    { key: 'sniper',  unit: 'cherry_sniper',  name: 'Sniper',  from: 16, dps: 3.2, rate: 0.4, pierce: true },
+  ],
+  // fruit friends: one more for every boss beaten (floor 1's boss gives the grape, then the malina, tomato, potato and
+  // avocado). They stand on the back of the counter and shoot by themselves. dmg: a share of the cherry's damage per
+  // shot (all pellets together), so the upgrades make them stronger too
+  friends: [
+    { key: 'grape_m4a1',     name: 'Grape',   gun: 'M4A1',    x: 292, y: 426, rate: 3,   dmg: 0.18 },
+    { key: 'malina_shotgun', name: 'Malina',  gun: 'Shotgun', x: 372, y: 407, rate: 1,   dmg: 0.75, pellets: 5, spread: 8 },
+    { key: 'tomato_uzi',     name: 'Tomato',  gun: 'Uzi',     x: 457, y: 426, rate: 6,   dmg: 0.1 },
+    { key: 'potato_rpg',     name: 'Potato',  gun: 'RPG',     x: 545, y: 407, rate: 0.5, dmg: 1.2, splash: 140 },
+    { key: 'avocado_sniper', name: 'Avocado', gun: 'Sniper',  x: 645, y: 426, rate: 0.6, dmg: 1.5, pierce: true },
+  ],
+  // the 6 skills in the skill band: tap one to use it, then it recharges. at: the wave count when it unlocks
+  // ((floor - 1) * 10 + wave: 5 = floor 1 wave 5, 11 = floor 2 wave 1). dmg: times the cherry's damage per shot
+  skills: [
+    { key: 'grenade', name: 'Grenade',    icon: 'skill_grenade',    at: 5,  cooldown: 12, dmg: 10, radius: 170,
+      desc: 'Blows up the front enemies' },
+    { key: 'rapid',   name: 'Rapid Fire', icon: 'skill_rapid_fire', at: 11, cooldown: 20, time: 6, rate: 2, desc: 'Shoots twice as fast' },
+    { key: 'freeze',  name: 'Freeze',     icon: 'skill_freeze',     at: 21, cooldown: 18, time: 4, slow: 0.25, desc: 'Enemies freeze for 4 s' },
+    { key: 'rain',    name: 'Juice Rain', icon: 'skill_juice_rain', at: 31, cooldown: 25, time: 3, dmg: 0.8, every: 0.2,
+      desc: 'Juice hits every enemy' },
+    { key: 'heal',    name: 'Heal',       icon: 'skill_heal',       at: 41, cooldown: 30, heal: 0.35, desc: 'Heals 35% health' },
+    { key: 'rush',    name: 'Seed Rush',  icon: 'skill_seed_rush',  at: 51, cooldown: 45, time: 10, seeds: 2, desc: 'Double seeds for 10 s' },
+  ],
+  // ---- the feel (Nov 30)
+  combo: { window: 1.6, multiWindow: 0.3, showFrom: 3 },   // kills under 1.6 s apart keep a streak (shown from 3);
+                                                           // kills within 0.3 s of each other: DOUBLE!, TRIPLE!...
+  slowmo: { scale: 0.3, time: 0.7, boss: 1.3 },            // the last enemy of a wave dies in slow motion (a boss longer)
+  // the boss fight's drama (Nov 30): a WARNING for 2.4 s before a boss comes in; it stops 170 px in from the right edge
+  // and roars for 1.4 s, then fights; under 35% health it looks furious (only a look: it fights the same); each heavy
+  // step shakes the fight; the kitchen gets 32% darker while a boss is in it
+  bossFx: { warn: 2.4, roarAt: 170, roar: 1.4, furyAt: 0.35, stompShake: 0.09, dim: 0.32 },
+  waveClear: { bonus: 0.15, perfect: 2 },                  // bonus seeds: 15% of the wave's seeds, x2 if nothing touched the cherry
+  offline: { maxHours: 8, share: 0.5, minMinutes: 1 },     // away: half the seeds/sec you had, for up to 8 hours
+  sound: { volume: 0.5 },
   mutations: {
     // every wave gets exactly 1 (Artem), never the same one two waves in a row.
     // Shield and Giant were removed (Artem); their art is in squished_assets/unused/ui/mutations
@@ -135,14 +193,22 @@ async function load() {
   for (let v = 0; v < 4; v++) jobs.push(loadImg('spark' + v, `hit_spark_${v}.png`));
   for (const k of Object.keys(CONFIG.enemies)) {
     jobs.push(loadImg(k + '_walk', `${k}_walk.png`), loadImg(k + '_attack', `${k}_attack.png`));
+    for (const r of ['attack2', 'roar']) if (MAN[k][r]) jobs.push(loadImg(`${k}_${r}`, `${k}_${r}.png`));   // a boss's poses
+    if (CONFIG.enemies[k].boss) jobs.push(loadImg('face_' + k, `face_${k}.png`));
     MAN[k].deaths.forEach((d, i) => jobs.push(loadImg(`${k}_death_${i}`, d.file)));
     MAN[k].splashes.forEach((s, i) => jobs.push(loadImg(`${k}_splash_${i}`, s.file)));
   }
   for (const n of ['pill_dark', 'bottom_panel_board', 'upgrade_card', 'button_green', 'button_grey', 'skill_slot_add',
-    'skill_slot_locked', 'seed', 'sugar_cube', 'stat_damage', 'stat_hp', 'stat_hp_regen', 'stat_fire_rate',
-    'stat_crit_chance', 'stat_crit_damage', 'mutation_tile'])
+    'skill_slot_locked', 'skill_slot_empty', 'seed', 'sugar_cube', 'stat_damage', 'stat_hp', 'stat_hp_regen', 'stat_fire_rate',
+    'stat_crit_chance', 'stat_crit_damage', 'mutation_tile', 'fx_ribbon', 'fx_burst', 'fx_popup_panel', 'fx_sparkle',
+    'fx_juice_drop', 'fx_ice', 'fx_star', 'fx_moon', 'fx_boss_bar_frame', 'fx_warning_band', 'fx_warning_plate',
+    'fx_sunburst', 'fx_combo_badge', 'fx_winged_banner', 'fx_dust_0', 'fx_dust_1', 'fx_dust_2'])
     jobs.push(loadImg(n, n + '.png'));
   for (const n of MAN.mutations.names) jobs.push(loadImg('mut_' + n, `mut_${n}.png`));
+  for (const u of [...CONFIG.guns.map(g => g.unit).filter(u => u !== 'cherry'), ...CONFIG.friends.map(f => f.key)]) {
+    jobs.push(loadImg(u + '_idle', u + '_idle.png'), loadImg(u + '_shoot', u + '_shoot.png'), loadImg(u + '_bullet', MAN[u].fx.bullet.file));
+  }
+  for (const k of CONFIG.skills) jobs.push(loadImg(k.icon, k.icon + '.png'));
   for (const n of ['node_filled', 'node_current', 'node_empty', 'bar', 'bar_filled', 'flag'])
     jobs.push(loadImg('line_' + n, `line_${n}.png`));
   jobs.push(document.fonts.load('40px Lilita'));
@@ -150,25 +216,34 @@ async function load() {
 }
 
 // ---------------------------------------------------------------- state
-const S = { seeds: CONFIG.startSeeds, gems: CONFIG.startGems, lv: {}, floor: 1, wave: 1 };
+const S = { seeds: CONFIG.startSeeds, gems: CONFIG.startGems, lv: {}, floor: 1, wave: 1, earnRate: 0, lastSeen: 0, friends: 0, maxG: 0 };
 CONFIG.upgrades.forEach(u => S.lv[u.key] = 0);
-function save() { try { localStorage.setItem('squished_battler_play_v1', JSON.stringify(S)); } catch (e) {} }
+function save() { S.lastSeen = Date.now(); try { localStorage.setItem('squished_battler_play_v1', JSON.stringify(S)); } catch (e) {} }
 function restore() {
   try {
     const d = JSON.parse(localStorage.getItem('squished_battler_play_v1') || 'null');
     if (d && d.lv) { Object.assign(S, d); CONFIG.upgrades.forEach(u => { if (typeof S.lv[u.key] !== 'number') S.lv[u.key] = 0; }); }
     delete S.auto;                                     // the AUTO button is gone (Artem)
+    if (d && d.lv && d.friends === undefined) S.friends = Math.min(CONFIG.friends.length, S.floor - 1);  // saves from before
+    if (d && d.lv && d.maxG === undefined) S.maxG = (S.floor - 1) * CONFIG.wavesPerFloor + S.wave;      // friends and skills
   } catch (e) {}
 }
 function stat(key, lv = S.lv[key]) {
-  const u = CONFIG.upgrades.find(x => x.key === key);
-  let v = u.mul ? u.base * Math.pow(u.mul, lv) : u.base + u.per * lv;
+  const u = CONFIG.upgrades.find(x => x.key === key), ms = Math.floor(lv / CONFIG.milestone.every);
+  let v = u.mul ? u.base * Math.pow(u.mul, lv) * Math.pow(u.ms.mul || 1, ms) : u.base + u.per * lv + (u.ms.add || 0) * ms;
   return u.max ? Math.min(u.max, v) : v;
 }
+const msText = u => u.ms.mul ? `x${u.ms.mul}!` : `+${u.show(u.ms.add)}!`;    // what a milestone gives, on the card
 function price(u, lv = S.lv[u.key]) { return Math.ceil(u.cost * Math.pow(u.grow, lv)); }
 function maxed(u) { return u.max !== undefined && stat(u.key) >= u.max; }
-// the cherry's DPS: damage x shots a second, with crits counted in on average
-function playerDps() { return stat('damage') * stat('rate') * (1 + Math.min(100, stat('critc')) / 100 * (stat('critd') / 100 - 1)); }
+const gun = () => CONFIG.guns.filter(g => g.from <= S.floor).pop();      // the cherry's gun on this floor
+const friendsNow = () => CONFIG.friends.slice(0, S.friends);
+const skillOpen = k => S.maxG >= k.at;
+// the team's DPS: the cherry's damage x shots a second x its gun, plus the friends, with crits counted in on average
+function playerDps() {
+  const crit = 1 + Math.min(100, stat('critc')) / 100 * (stat('critd') / 100 - 1);
+  return stat('damage') * crit * (stat('rate') * gun().dps + friendsNow().reduce((t, f) => t + f.rate * f.dmg, 0));
+}
 
 let enemies = [], bullets = [], shells = [], smokes = [], sparks = [], deaths = [], splashes = [], flyers = [], floaters = [];
 let explosions = [], hearts = [];
@@ -176,7 +251,19 @@ let queue = [], spawnT = 0, waveClearT = -1, hp = 100, fireT = 0, shotT = 99, sh
 let shake = 0, hitStop = 0, cherryHurt = 0, income = [], seedPulse = 0;
 let floorUp = null, defeat = null, toast = null, stageEv = null, numPop = 0, sideInfo = null, laneBag = [];
 let lowGlow = 0, dpsSeen = 0, dpsPopAt = -9;
-const WAVE = { muts: [], swarm: false, shownAt: 0, rec: 0, last: null };
+const WAVE = { muts: [], swarm: false, shownAt: 0, rec: 0, last: null, seeds: 0, hurt: 0, boss: null };
+// the feel (Nov 30): streaks, stamps over the fight, slow motion, sparkles; rtime is real time (UI moves at normal
+// speed in slow motion); offline: the "while you were away" popup
+const COMBO = { n: 0, last: -9, popAt: -9 }, MULTI = { n: 0, last: -9 };
+let slowmo = null, stamps = [], sparkles = [], rtime = 0, gemPulse = 0, offline = null, earnT = 0;
+const cardPop = [], cardMs = [];
+// skills: cooldowns and effects that are on (seconds left); friends' guns; thrown grenades; juice drops; unlock popups
+const SK = { cd: {}, on: {}, rainT: 0, popAt: {} };
+let FR = [], grenades = [], drops = [], notices = [];
+// the boss fight's drama and the alerts (Nov 30): the WARNING, shockwave rings, stomp dust, a screen flash, the punch-in
+// zoom, how dark the kitchen is, a new wave's sweep, the boss bar falling away, the combo badge's embers
+let bossWarn = null, rings = [], dusts = [], flashFx = null, punch = 0, bossDim = 0, waveIntro = null, bossBarOut = null;
+let embers = [], later = [];                       // later: popups that wait a moment ({ at: rtime, n: notice })
 
 // ---------------------------------------------------------------- waves and mutations
 function pickW(a, wt) {                                         // a random one, by weight
@@ -207,7 +294,15 @@ function rollMutations(f, w) {
 function startWave() {
   WAVE.muts = rollMutations(S.floor, S.wave);
   WAVE.swarm = WAVE.muts.includes('swarm');
+  WAVE.seeds = 0; WAVE.hurt = 0;
+  const g = (S.floor - 1) * CONFIG.wavesPerFloor + S.wave;
+  for (const k of CONFIG.skills) if (k.at > S.maxG && k.at <= g)                   // a new skill: a popup
+    notices.push({ title: 'NEW SKILL!', name: k.name, desc: k.desc, img: k.icon });
+  S.maxG = Math.max(S.maxG, g);
+  const B = CONFIG.bosses;
+  WAVE.boss = S.wave === CONFIG.wavesPerFloor ? B.order[(S.floor - 1) % B.order.length] : null;
   let kinds = buildWave(S.floor, S.wave);
+  if (WAVE.boss) kinds = kinds.slice(0, Math.max(2, Math.round(kinds.length * B.minions)));
   if (WAVE.swarm) {
     const extra = Math.round(kinds.length * (ML.swarm.count - 1)), small = kinds.slice();
     for (let i = 0; i < extra; i++) kinds.splice(Math.floor(rnd(0, kinds.length)), 0, pick(small));
@@ -219,6 +314,8 @@ function startWave() {
     const n = Math.max(1, Math.round(queue.length * ML[k].share));
     shuffle(queue.map((_, i) => i)).slice(0, n).forEach(i => queue[i].muts.add(k));
   }
+  if (WAVE.boss) queue.splice(Math.min(2, queue.length), 0, { kind: WAVE.boss, wait: B.wait,       // the boss walks in third
+    muts: new Set(all.filter(k => k !== 'swarm')) });
   WAVE.rec = recommendedDps(queue, S.floor, S.wave);
   splashes.forEach(sp => { if (sp.fade === undefined) sp.fade = 0; });  // last wave's juice fades: a clean floor
   laneBag = [];
@@ -235,16 +332,19 @@ function recommendedDps(q, f, w) {
   for (const it of q) {
     const c = E[it.kind], m = it.muts;
     t += it.wait;
-    let life = c.hp * Math.pow(CONFIG.perFloor.hp, f - 1) * (1 + CONFIG.perWave.hp * (w - 1));
+    let life = c.hp * Math.pow(CONFIG.perFloor.hp, f - 1) * (c.boss ? 1 : 1 + CONFIG.perWave.hp * (w - 1));
     if (m.has('swarm')) life *= ML.swarm.hp;
     if (m.has('armor')) life /= ML.armor.damageTaken;
     if (m.has('dodge')) life /= 1 - ML.dodge.chance;
     if (m.has('ghost')) life /= seen;                                 // it can't be shot while faded
     if (m.has('regen')) life *= 1.1;
+    if (c.regen) life *= 1 + c.regen * 6;                             // a boss that heals itself
+    if (c.summon) life += c.summon.n * E[c.summon.kind].hp * Math.pow(CONFIG.perFloor.hp, f - 1) * 2;
     let v = c.speed * (m.has('speedy') ? ML.speedy.speed : 1) * (m.has('rage') ? (1 + ML.rage.speed) / 2 : 1);
     if (m.has('jump')) v += hop;
     const x0 = W + MAN[it.kind].walk.fw * 0.6 + 15, stop = it.kind === 'butterfly' ? CHERRY_X + 70 : CHERRY_X + c.reach + 13;
-    jobs.push({ a: t + Math.max(0, x0 - edge) / v, d: t + (x0 - stop) / v, life,
+    const pause = c.boss ? CONFIG.bossFx.roar : 0;                     // a boss stops to roar before it fights
+    jobs.push({ a: t + pause + Math.max(0, x0 - edge) / v, d: t + pause + (x0 - stop) / v, life,
       minis: m.has('split') ? ML.split.minis : 0, miniLife: life * ML.split.hp });   // its 3 weak ones die in its time too
   }
   const solve = shot => {                                             // shot: the damage of one shot (0: no waste)
@@ -267,9 +367,9 @@ function nextLane() { if (!laneBag.length) laneBag = shuffle([0, 1, 2]); return 
 function spawn(kind, o = {}) {
   const c = CONFIG.enemies[kind], m = MAN[kind], f = S.floor - 1;
   const muts = o.muts || new Set(), mini = !!o.mini;
-  const lane = o.lane !== undefined ? o.lane : nextLane(), L = CONFIG.lanes[lane];
+  const lane = o.lane !== undefined ? o.lane : c.boss ? 1 : nextLane(), L = CONFIG.lanes[lane];   // a boss takes the middle road
   const sc = 1;                                       // the same size on every road, with any mutation (Artem)
-  let hpMax = c.hp * Math.pow(CONFIG.perFloor.hp, f) * (1 + CONFIG.perWave.hp * (S.wave - 1));
+  let hpMax = c.hp * Math.pow(CONFIG.perFloor.hp, f) * (c.boss ? 1 : 1 + CONFIG.perWave.hp * (S.wave - 1));
   if (muts.has('swarm')) hpMax *= ML.swarm.hp;
   if (o.hp) hpMax = o.hp;
   const e = {
@@ -283,12 +383,17 @@ function spawn(kind, o = {}) {
     seeds: o.seeds !== undefined ? o.seeds : Math.round(c.seeds * Math.pow(CONFIG.perFloor.seeds, f)),
   };
   if (c.fly) e.y = flyY(e);
+  if (c.boss) {                                       // a boss walks in after its WARNING, stomping; it stops to roar
+    e.summonT = c.summon ? c.summon.every * 0.6 : 0;
+    e.roared = false; e.roarT = 0; e.lastFr = -1; e.barT = -1; e.fury = false;
+  }
   enemies.push(e);
   return e;
 }
 const enraged = e => e.muts.has('rage') && e.hp < e.hpMax * ML.rage.below;
 function speedK(e) {
-  return (e.muts.has('speedy') ? ML.speedy.speed : 1) * (e.mini ? ML.split.speed : 1) * (enraged(e) ? ML.rage.speed : 1);
+  return (e.muts.has('speedy') ? ML.speedy.speed : 1) * (e.mini ? ML.split.speed : 1) * (enraged(e) ? ML.rage.speed : 1) *
+    (SK.on.freeze > 0 ? skill('freeze').slow : 1);
 }
 function ghostVis(e) {
   if (!e.muts.has('ghost')) return 1;
@@ -312,26 +417,50 @@ function box(e) {
 }
 
 // ---------------------------------------------------------------- cherry
-const C = () => MAN.cherry;
+const C = () => MAN[gun().unit];                                 // the cherry's strips and points for its gun
 function cherryOrigin() { return [CHERRY_X - C().ax, GROUND - C().ay]; }
-function target() {
+function target(x0 = CHERRY_X) {
   let best = null;
-  for (const e of enemies) if (e.x <= CHERRY_X + CONFIG.range && !hidden(e) && (!best || e.x < best.x)) best = e;
+  for (const e of enemies) if (e.x <= x0 + CONFIG.range && !hidden(e) && (!best || e.x < best.x)) best = e;
   return best;
 }
-function shoot(tg) {
-  const half = (shotN++ % 2) * 3, p = C().shoot_pts[half], [ox, oy] = cherryOrigin();
-  const mx = ox + p.muzzle[0], my = oy + p.muzzle[1], tb = box(tg);
-  if (tg.x - tb.hw < mx + 40) {
+// one shot from a gun's muzzle (mx, my) at an enemy: o.mul = damage x the cherry's damage per shot; pellets spread;
+// pierce goes through every enemy; splash blows up around the hit. img: the bullet picture
+function fireAt(tg, mx, my, o) {
+  const tb = box(tg), n = o.pellets || 1, a0 = Math.atan2(tb.cy - my, tg.x - mx);
+  if (n === 1 && !o.splash && tg.x - tb.hw < mx + 40) {               // right at the gun: it hits at once
     if (tg.muts.has('dodge') && Math.random() < ML.dodge.chance) floaters.push({ x: tg.x, y: tb.top - 6, t: 0, s: 'MISS', col: '#CFE8FF' });
-    else hitEnemy(tg, Math.max(mx + 10, tg.x - tb.hw * 0.4), tb.cy);
-  } else bullets.push({ x: mx, y: my, a: Math.atan2(tb.cy - my, tg.x - mx), v: C().bullet_speed, life: 0.8, passed: null });
-  const sh = C().shell, ex = ox + p.eject[0], ey = oy + p.eject[1];
+    else hitEnemy(tg, Math.max(mx + 10, tg.x - tb.hw * 0.4), tb.cy, o.mul);
+    return;
+  }
+  for (let i = 0; i < n; i++) {
+    const a = a0 + (n > 1 ? (i / (n - 1) - 0.5) * 2 * (o.spread || 7) * Math.PI / 180 : 0);
+    bullets.push({ x: mx, y: my, a, v: o.v, life: 0.9, passed: null, img: o.img, mul: o.mul / n, pierce: !!o.pierce,
+      splash: o.splash || 0, frames: o.frames || 1, t: 0 });
+  }
+}
+function shoot(tg) {
+  const g = gun(), c = C(), long = c.shoot.frames > 6, half = long ? 0 : (shotN++ % 2) * 3, p = c.shoot_pts[half], [ox, oy] = cherryOrigin();
+  const mx = ox + p.muzzle[0], my = oy + p.muzzle[1];
+  fireAt(tg, mx, my, { mul: g.dps / g.rate, v: c.bullet_speed, img: g.unit === 'cherry' ? 'bullet' : g.unit + '_bullet',
+    pellets: g.pellets, spread: g.spread, pierce: g.pierce });
+  const sh = MAN.cherry.shell, e0 = MAN.cherry.shoot_pts[0].eject, ex = ox + (p.eject || e0)[0], ey = oy + (p.eject || e0)[1];
   shells.push({ x: ex, y: ey, vx: sh.start_velocity_px_per_s[0] + rnd(-1, 1) * sh.random_px_per_s[0],
     vy: sh.start_velocity_px_per_s[1] + rnd(-1, 1) * sh.random_px_per_s[1], r: rnd(0, 6.28), spin: rnd(10, 17) * (Math.random() < .5 ? -1 : 1),
     floor: GROUND + rnd(-12, 12), bounced: false, rest: -1 });
   smokes.push({ x: mx, y: my, t: 0 });
-  shotT = 0;
+  shotT = 0; sfx('shot');
+}
+function friendShoot(f, tg) {                                      // a fruit friend shoots from its own muzzle
+  const m = MAN[f.key], p = m.shoot_pts[0], mx = f.x - m.ax + p.muzzle[0], my = f.y - m.ay + p.muzzle[1];
+  fireAt(tg, mx, my, { mul: f.dmg, v: m.bullet_speed, img: f.key + '_bullet', pellets: f.pellets, spread: f.spread,
+    pierce: f.pierce, splash: f.splash, frames: m.fx.bullet.frames });
+  f.shotT = 0; sfx('shot');
+}
+function splashHit(x, y, r, mul) {                                 // an RPG rocket (or a grenade) blows up here
+  explosions.push({ x, y, sc: Math.max(0.9, r / 120), t: 0 });
+  shake = Math.max(shake, 0.2); sfx('boom');
+  for (const o of enemies.slice()) if (Math.hypot(o.x - x, box(o).cy - y) < r + MAN[o.kind].body[0] * 0.3) hitEnemy(o, o.x, box(o).cy, mul);
 }
 function segHit(x0, y0, x1, y1, L, R, T, B) {      // where a bullet's path this frame enters a box (0..1), or -1
   let t0 = 0, t1 = 1;
@@ -343,16 +472,17 @@ function segHit(x0, y0, x1, y1, L, R, T, B) {      // where a bullet's path this
   }
   return t0;
 }
-function hitEnemy(e, x, y) {
+function hitEnemy(e, x, y, mul = 1) {
+  if (!enemies.includes(e)) return;
   const crit = Math.random() * 100 < stat('critc');
-  let dmg = stat('damage') * (crit ? stat('critd') / 100 : 1);
+  let dmg = stat('damage') * mul * (crit ? stat('critd') / 100 : 1);
   if (e.muts.has('armor')) dmg *= ML.armor.damageTaken;
   e.lastHit = time; e.flash = CONFIG.hitFlash;
-  e.x += CONFIG.knockback * (CONFIG.enemies[e.kind].heavy ? 0.5 : 1);
+  e.x += CONFIG.knockback * (CONFIG.enemies[e.kind].boss ? 0.15 : CONFIG.enemies[e.kind].heavy ? 0.5 : 1);
   sparks.push({ x, y, v: Math.floor(Math.random() * 4), t: 0 });
   e.hp -= dmg;
   floaters.push({ x: x + rnd(-10, 10), y: y - 20, t: 0, s: fmt(Math.max(1, dmg)), crit, col: crit ? '#FFD45E' : e.muts.has('armor') ? '#D8D8D8' : '#FFFFFF' });
-  if (crit) shake = Math.max(shake, 0.12);
+  if (crit) { shake = Math.max(shake, 0.16); sfx('crit'); } else sfx('hit');
   if (e.hp <= 0) kill(e);
 }
 function kill(e, o = {}) {
@@ -362,7 +492,9 @@ function kill(e, o = {}) {
   const m = MAN[e.kind], v = Math.floor(Math.random() * m.deaths.length);
   if (!o.noBody) deaths.push({ kind: e.kind, v, x: e.x, y: e.y + offY(e), sc: e.sc, floorY: e.baseY, t: 0, mirror: Math.random() < 0.5, splashed: false });
   if (!o.noSeeds) {
-    S.seeds += e.seeds; income.push([time, e.seeds]); hitStop = CONFIG.hitStop;
+    const seeds = e.seeds * (SK.on.rush > 0 ? skill('rush').seeds : 1);   // Seed Rush: double seeds
+    S.seeds += seeds; income.push([time, seeds]); hitStop = CONFIG.hitStop; WAVE.seeds += seeds;
+    onKill(e);
     const n = Math.min(4, 1 + Math.floor(e.seeds / 3));
     for (let k = 0; k < n; k++) flyers.push({ x0: e.x + rnd(-14, 14), y0: e.y - 40 + rnd(-10, 10), t: -k * 0.06, d: rnd(0.55, 0.75), arc: rnd(120, 220) });
   }
@@ -373,13 +505,34 @@ function kill(e, o = {}) {
       spawn(e.kind, { mini: true, lane: k % 3, x: e.x + (k - 1) * 22 + 8, muts: new Set(keep), hp: e.hpMax * ML.split.hp,
         seeds: Math.max(1, Math.round(e.seeds * 0.25)), yFrom: isFly(e) ? undefined : e.y + offY(e) });
   }
+  const c = CONFIG.enemies[e.kind];
+  if (c.boss && !o.noSeeds) {                                         // a boss is down: sugar cubes, a big moment
+    const B = CONFIG.bosses, g = B.gems.base + B.gems.perFloor * (S.floor - 1);
+    S.gems += g;
+    for (let k = 0; k < Math.min(12, g); k++)
+      flyers.push({ x0: e.x + rnd(-40, 40), y0: e.y - 90 + rnd(-30, 30), t: -0.3 - k * 0.07, d: rnd(0.7, 0.95), arc: rnd(160, 260), gem: true });
+    const bb = box(e);
+    explosions.push({ x: e.x, y: bb.cy, sc: 1.6, t: 0 });
+    for (let k = 0; k < 3; k++) rings.push({ x: e.x, y: bb.cy, t: -k * 0.12, d: 0.75, r: 440, col: '255,226,160' });
+    burstSparkles(e.x, bb.cy, 26, 140, 50);
+    flashFx = { t: 0, d: 0.5, col: '255,255,255', a: 0.8 }; punch = 1;
+    bossBarOut = { t: 0, kind: e.kind, name: c.name };
+    stamp('banner', 'BOSS DOWN!', { y: 300, dur: 1.9, big: true });
+    shake = Math.max(shake, 0.4); sfx('boom');
+    slowmo = { t: 0, dur: CONFIG.slowmo.boss };
+    if (S.friends < Math.min(CONFIG.friends.length, S.floor)) {      // a new fruit friend for every boss beaten
+      const f = CONFIG.friends[S.friends];
+      S.friends++;
+      later.push({ at: rtime + 1.9, n: { title: 'NEW FRIEND!', name: f.name, desc: `Shoots with the ${f.gun}`, unit: f.key } });
+    }
+  } else if (!o.noSeeds && !queue.length && !enemies.length && !slowmo) slowmo = { t: 0, dur: CONFIG.slowmo.time };   // the last one
 }
 function blast(e, onCherry) {
   const b = box(e);
   explosions.push({ x: e.x, y: b.cy, sc: Math.max(0.7, e.sc), t: 0 });
-  shake = Math.max(shake, onCherry ? 0.25 : 0.16);
+  shake = Math.max(shake, onCherry ? 0.25 : 0.16); sfx('boom');
   if (onCherry) {
-    hp -= stat('health') * ML.bomb.damagePct; cherryHurt = 0.25;
+    hp -= stat('health') * ML.bomb.damagePct; cherryHurt = 0.25; WAVE.hurt += stat('health') * ML.bomb.damagePct;
     kill(e, { noSeeds: true, noBody: true, exploded: true });
     return;
   }
@@ -397,6 +550,162 @@ function addSplash(kind, x, y, sc) {
   if (splashes.length > 160) splashes.shift();
 }
 
+// ---------------------------------------------------------------- sounds (made in code: Gemini makes pictures and music,
+// not game sound effects). The browser lets sound start only after the first tap.
+const SND = { ctx: null, out: null, noise: null, last: {} };
+function audioOn() {
+  try {
+    if (!SND.ctx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      SND.ctx = new AC(); SND.out = SND.ctx.createGain(); SND.out.gain.value = CONFIG.sound.volume; SND.out.connect(SND.ctx.destination);
+      const n = SND.ctx.sampleRate, b = SND.ctx.createBuffer(1, n, n), d = b.getChannelData(0);
+      for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1;
+      SND.noise = b;
+    }
+    if (SND.ctx.state === 'suspended') SND.ctx.resume();
+  } catch (e) {}
+}
+function env(g, t0, vol, dur) { g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(vol, t0 + 0.005);
+  g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur); }
+function tone(f0, f1, dur, vol, type = 'sine', delay = 0) {
+  const c = SND.ctx, t0 = c.currentTime + delay, o = c.createOscillator(), g = c.createGain();
+  o.type = type; o.frequency.setValueAtTime(f0, t0); if (f1 !== f0) o.frequency.exponentialRampToValueAtTime(f1, t0 + dur);
+  env(g, t0, vol, dur); o.connect(g); g.connect(SND.out); o.start(t0); o.stop(t0 + dur + 0.03);
+}
+function hiss(dur, vol, type, freq, q = 1, delay = 0, f1 = 0) {
+  const c = SND.ctx, t0 = c.currentTime + delay, src = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain();
+  src.buffer = SND.noise; f.type = type; f.frequency.setValueAtTime(freq, t0); f.Q.value = q;
+  if (f1) f.frequency.exponentialRampToValueAtTime(f1, t0 + dur);
+  env(g, t0, vol, dur); src.connect(f); f.connect(g); g.connect(SND.out); src.start(t0, Math.random() * 0.5); src.stop(t0 + dur + 0.03);
+}
+const SFX = {   // name: [the shortest gap between two of them in seconds, how it is made]
+  shot:  [0.05, () => { const k = rnd(0.9, 1.1); hiss(0.07, 0.12, 'bandpass', 1900 * k, 0.9); tone(170 * k, 55, 0.08, 0.2); }],
+  hit:   [0.03, () => hiss(0.03, 0.05, 'highpass', 3200)],
+  crit:  [0.05, () => { tone(1500, 900, 0.09, 0.1, 'triangle'); hiss(0.05, 0.07, 'highpass', 4000); }],
+  pop:   [0.02, (n = 1) => { const k = Math.pow(2, Math.min(12, n - 1) / 12) * rnd(0.94, 1.06);    // higher with the streak
+           tone(560 * k, 150 * k, 0.13, 0.3); hiss(0.09, 0.1, 'bandpass', 900 * k, 1.5); }],
+  combo: [0.05, (n = 5) => { const f = 660 * Math.pow(2, Math.min(18, n / 5) / 12); tone(f, f * 1.5, 0.1, 0.08, 'square'); }],
+  seed:  [0.07, () => { const k = rnd(0.95, 1.08); tone(1800 * k, 1800 * k, 0.07, 0.05); tone(2700 * k, 2700 * k, 0.05, 0.03); }],
+  gem:   [0.06, () => { tone(1568, 1568, 0.12, 0.08); tone(2093, 2093, 0.16, 0.06, 'sine', 0.05); }],
+  bite:  [0.08, () => { hiss(0.08, 0.15, 'lowpass', 500); tone(95, 70, 0.07, 0.13); }],
+  boom:  [0.1, () => { hiss(0.55, 0.3, 'lowpass', 900, 0.7, 0, 120); tone(90, 38, 0.45, 0.28); }],
+  buy:   [0.04, () => { tone(880, 880, 0.06, 0.11, 'triangle'); tone(1320, 1320, 0.09, 0.11, 'triangle', 0.05); }],
+  milestone: [0.2, () => { [784, 988, 1175, 1568].forEach((f, i) => tone(f, f, 0.14, 0.14, 'triangle', i * 0.07));
+           hiss(0.4, 0.035, 'highpass', 6000, 1, 0.1); }],
+  clear: [0.3, () => [659, 784, 1046].forEach((f, i) => tone(f, f, 0.16, 0.13, 'triangle', i * 0.09))],
+  perfect: [0.3, () => { [659, 784, 1046, 1318].forEach((f, i) => tone(f, f, 0.18, 0.13, 'triangle', i * 0.08));
+           tone(1568, 1568, 0.4, 0.07, 'sine', 0.34); }],
+  roar:  [0.5, () => { tone(120, 70, 0.9, 0.15, 'sawtooth'); hiss(0.9, 0.1, 'lowpass', 700, 0.8); tone(60, 45, 0.9, 0.2); }],
+  collect: [0.2, () => { for (let i = 0; i < 6; i++) tone(1400 + i * 120, 1400 + i * 120, 0.06, 0.05, 'sine', i * 0.04); }],
+  whoosh: [0.1, () => hiss(0.35, 0.16, 'bandpass', 500, 1.2, 0, 2600)],
+  ice:   [0.2, () => { [2093, 2637, 3136, 2349].forEach((f, i) => tone(f, f * 0.98, 0.25, 0.05, 'sine', i * 0.05)); hiss(0.5, 0.05, 'highpass', 5000); }],
+  rain:  [0.2, () => hiss(1.4, 0.08, 'bandpass', 2400, 0.6)],
+  heal:  [0.2, () => [523, 659, 784, 1046].forEach((f, i) => tone(f, f * 1.01, 0.22, 0.1, 'sine', i * 0.06))],
+  stomp: [0.12, () => { tone(82, 36, 0.32, 0.34); hiss(0.24, 0.13, 'lowpass', 360); }],
+  siren: [0.6, () => { for (let i = 0; i < 4; i++) tone(i % 2 ? 880 : 620, i % 2 ? 860 : 600, 0.24, 0.06, 'square', i * 0.26); }],
+};
+function sfx(name, ...a) {
+  if (!SND.ctx || window.__simulating || SND.ctx.state !== 'running') return;
+  const [gap, fn] = SFX[name], now = SND.ctx.currentTime;
+  if (now - (SND.last[name] || -9) < gap) return;
+  SND.last[name] = now;
+  try { fn(...a); } catch (e) {}
+}
+
+
+// ---------------------------------------------------------------- skills (the 6 slots of the skill band)
+const skill = key => CONFIG.skills.find(k => k.key === key);
+function updateSkills(dt) {
+  for (const k of CONFIG.skills) {
+    SK.cd[k.key] = Math.max(0, (SK.cd[k.key] || 0) - dt);
+    SK.on[k.key] = Math.max(0, (SK.on[k.key] || 0) - dt);
+  }
+  if (SK.on.rain > 0) {                                              // Juice Rain: every enemy gets hit again and again
+    SK.rainT -= dt;
+    if (SK.rainT <= 0) {
+      const k = skill('rain'); SK.rainT = k.every;
+      for (const e of enemies.slice()) if (e.x < W + 20) hitEnemy(e, e.x + rnd(-10, 10), box(e).cy + rnd(-12, 12), k.dmg);
+      for (let i = 0; i < 7; i++) drops.push({ x: rnd(270, W - 20), y: rnd(-60, 0), v: rnd(900, 1300), t: 0 });
+    }
+  }
+  for (const d of drops) { d.t += dt; d.y += d.v * dt; }
+  drops = drops.filter(d => d.y < GROUND + 10);
+  for (const g of grenades) {                                         // a thrown grenade lands and blows up
+    g.t += dt;
+    if (!g.done && g.t >= g.d) { g.done = true; splashHit(g.x1, g.y1, skill('grenade').radius, skill('grenade').dmg); shake = 0.35; }
+  }
+  grenades = grenades.filter(g => !g.done);
+}
+function useSkill(i) {
+  const k = CONFIG.skills[i];
+  if (!k || !skillOpen(k)) return;
+  if (SK.cd[k.key] > 0) { toast = { s: `${k.name}: ${Math.ceil(SK.cd[k.key])} s`, t: 0 }; return; }
+  if (k.key === 'grenade') {
+    const tg = target();
+    if (!tg) { toast = { s: 'No enemies to hit', t: 0 }; return; }
+    const [ox, oy] = cherryOrigin(), p = C().shoot_pts[0];
+    grenades.push({ x0: ox + p.muzzle[0], y0: oy + p.muzzle[1] - 20, x1: tg.x, y1: box(tg).cy, t: 0, d: 0.45, r: 0 });
+    sfx('whoosh');
+  } else if (k.key === 'heal') {
+    hp = Math.min(stat('health'), hp + stat('health') * k.heal);
+    for (let j = 0; j < 7; j++) hearts.push({ x: CHERRY_X + rnd(-50, 50), y: GROUND - 60 - rnd(0, 80), t: -j * 0.05 });
+    sfx('heal');
+  } else {
+    SK.on[k.key] = k.time; SK.rainT = 0;
+    sfx(k.key === 'freeze' ? 'ice' : k.key === 'rain' ? 'rain' : k.key === 'rush' ? 'collect' : 'whoosh');
+    if (k.key === 'freeze') stamp('burst', 'FREEZE!', { x: W / 2 + 120, y: 300, dur: 0.9 });
+  }
+  SK.cd[k.key] = k.cooldown; SK.popAt[k.key] = rtime;
+}
+
+// ---------------------------------------------------------------- the feel: streaks, stamps, wave clear, offline seeds
+function stamp(kind, s, o = {}) { stamps.push(Object.assign({ kind, s, t: 0, x: W / 2, y: 250, dur: 1.3, delay: 0 }, o)); }
+function burstSparkles(x, y, n, spread = 60, size = 36) {
+  for (let i = 0; i < n; i++) {
+    const a = rnd(0, Math.PI * 2), v = rnd(0.4, 1) * spread * 3;
+    sparkles.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 60, t: 0, d: rnd(0.45, 0.8), s: size * rnd(0.6, 1.1), r: rnd(0, 6.28) });
+  }
+}
+function onKill(e) {   // a streak: kills under CONFIG.combo.window apart; kills within multiWindow: DOUBLE!, TRIPLE!...
+  const c = CONFIG.combo;
+  COMBO.n = rtime - COMBO.last < c.window ? COMBO.n + 1 : 1; COMBO.last = rtime;
+  if (COMBO.n >= c.showFrom) COMBO.popAt = rtime;
+  MULTI.n = rtime - MULTI.last < c.multiWindow ? MULTI.n + 1 : 1; MULTI.last = rtime;
+  if (MULTI.n >= 2) {
+    const words = ['', '', 'DOUBLE!', 'TRIPLE!', 'QUAD!'];
+    floaters.push({ x: clamp(e.x, 170, W - 170), y: box(e).top - 34, t: 0, s: words[MULTI.n] || `MULTI x${MULTI.n}!`, big: true, col: '#FFD45E' });
+  }
+  sfx('pop', COMBO.n);
+  if (COMBO.n >= 5 && COMBO.n % 5 === 0) sfx('combo', COMBO.n);
+}
+function waveCleared() {   // WAVE CLEAR! and bonus seeds; PERFECT! (x2) when nothing touched the cherry this wave
+  const c = CONFIG.waveClear, perfect = WAVE.hurt <= 0 && WAVE.seeds > 0;
+  const bonus = Math.max(1, Math.round(WAVE.seeds * c.bonus * (perfect ? c.perfect : 1)));
+  S.seeds += bonus;
+  const down = stamps.find(st => st.s === 'BOSS DOWN!');
+  if (down) down.bonus = bonus;
+  else stamp('banner', WAVE.boss ? 'FLOOR CLEAR!' : 'WAVE CLEAR!', { y: 300, dur: 1.6, bonus });
+  if (perfect) stamp('burst', 'PERFECT!', { x: W - 190, y: 420, dur: 1.4, delay: 0.25 });
+  for (let k = 0; k < Math.min(10, 3 + Math.floor(bonus / 4)); k++)
+    flyers.push({ x0: W / 2 + rnd(-140, 140), y0: 300 + rnd(-20, 20), t: -0.4 - k * 0.05, d: rnd(0.55, 0.75), arc: rnd(120, 220) });
+  sfx(perfect ? 'perfect' : 'clear');
+}
+function checkOffline() {   // seeds earned while away: half the seeds/sec you had (CONFIG.offline), for up to 8 hours
+  const c = CONFIG.offline, now = Date.now(), last = S.lastSeen || now;
+  S.lastSeen = now;
+  const secs = Math.min(c.maxHours * 3600, Math.max(0, (now - last) / 1000));
+  if (offline || secs < c.minMinutes * 60 || !(S.earnRate > 0)) return;
+  const seeds = Math.floor(S.earnRate * secs * c.share);
+  if (seeds >= 1) offline = { seeds, secs, t: 0 };
+}
+function collectOffline() {
+  S.seeds += offline.seeds;
+  for (let k = 0; k < 14; k++)
+    flyers.push({ x0: W / 2 + rnd(-90, 90), y0: H * 0.42 + rnd(-30, 30), t: -k * 0.04, d: rnd(0.6, 0.85), arc: rnd(100, 200) });
+  sfx('collect'); offline = null; save();
+}
+
 // ---------------------------------------------------------------- update
 function update(dt) {
   time += dt;
@@ -411,6 +720,7 @@ function update(dt) {
   hp = Math.min(maxHp, hp + maxHp * stat('regen') / 100 * dt);
   // spawning and waves
   if (queue.length) {
+    if (CONFIG.enemies[queue[0].kind].boss && !queue[0].warned) { queue[0].warned = true; startBossWarn(queue[0].kind); }
     spawnT -= dt;
     if (spawnT <= 0) {
       const q = queue.shift();
@@ -418,21 +728,41 @@ function update(dt) {
       spawnT = queue.length ? queue[0].wait : 0;
     }
   } else if (!enemies.length) {
-    if (waveClearT < 0) waveClearT = CONFIG.wavePause;
+    if (waveClearT < 0) { waveClearT = CONFIG.wavePause * (WAVE.boss ? 2.6 : 1); waveCleared(); }
     waveClearT -= dt;
     if (waveClearT <= 0) nextWave();
   }
   // shooting
   fireT += dt; shotT += dt;
   const tg = target();
-  if (tg && fireT >= 1 / stat('rate')) { fireT = 0; shoot(tg); }
-  if (!tg) fireT = Math.min(fireT, 1 / stat('rate'));
+  const rate = stat('rate') * gun().rate * (SK.on.rapid > 0 ? skill('rapid').rate : 1);
+  if (tg && fireT >= 1 / rate) { fireT = 0; shoot(tg); }
+  if (!tg) fireT = Math.min(fireT, 1 / rate);
+  if (FR.length !== S.friends) FR = friendsNow().map(f => Object.assign({ fireT: rnd(0, 1), shotT: 99 }, f));
+  for (const f of FR) {                                              // the fruit friends shoot by themselves
+    f.fireT += dt; f.shotT += dt;
+    const r = f.rate * (SK.on.rapid > 0 ? skill('rapid').rate : 1), t2 = target(f.x);
+    if (t2 && f.fireT >= 1 / r) { f.fireT = 0; friendShoot(f, t2); }
+    if (!t2) f.fireT = Math.min(f.fireT, 1 / r);
+  }
+  updateSkills(dt);
   // enemies
   for (const e of enemies.slice()) {
     if (!enemies.includes(e)) continue;                       // blown up by a bomb earlier in this frame
     const c = CONFIG.enemies[e.kind];
-    e.t += dt; e.age += dt; e.flash = Math.max(0, e.flash - dt);
+    e.t += SK.on.freeze > 0 ? 0 : dt; e.age += dt; e.flash = Math.max(0, e.flash - dt);   // frozen: they stop moving their legs
+    if (e.cmdT > 0) e.cmdT -= dt;
     if (e.pop) { e.pop.t += dt; if (e.pop.t > 0.32) e.pop = null; }
+    if (c.regen) e.hp = Math.min(e.hpMax, e.hp + e.hpMax * c.regen * dt);   // the radioactive boss heals all the time
+    if (c.boss && !e.fury && e.hp < e.hpMax * CONFIG.bossFx.furyAt) bossFury(e);
+    if (c.summon && e.state === 'walk' && e.x < W - 40) {                   // the king calls small ants
+      e.summonT -= dt;
+      if (e.summonT <= 0) {
+        e.summonT = c.summon.every; e.cmdT = 0.7;                       // it points up: its army comes
+        for (let k = 0; k < c.summon.n; k++)
+          spawn(c.summon.kind, { lane: k % 3, x: e.x + 30 + k * 24, muts: new Set(), yFrom: e.y - 70 });
+      }
+    }
     if (e.muts.has('regen') && e.hp < e.hpMax && time - e.lastHit > ML.regen.after) {
       e.hp = Math.min(e.hpMax, e.hp + e.hpMax * ML.regen.perSec * dt);
       e.regenFx -= dt;
@@ -465,6 +795,11 @@ function update(dt) {
         attackTick(e, MAN[e.kind].attack.frames, MAN[e.kind].attack.hit_frame || 4);
       }
     } else if (e.state === 'walk') {
+      if (c.boss) {                                    // a boss: heavy steps; it stops once to roar before it fights
+        if (!e.roared && e.x <= W - CONFIG.bossFx.roarAt) bossRoar(e);
+        if (e.roarT > 0) { e.roarT -= dt; continue; }
+        bossStep(e);
+      }
       let dx = sp * dt;
       if (e.muts.has('jump')) {
         if (!e.hop) {
@@ -499,6 +834,7 @@ function update(dt) {
       const bx = box(e), t = segHit(x0, y0, b.x, b.y, e.x - bx.hw, e.x + bx.hw, bx.top, bx.bot);
       if (t >= 0 && t < hitT) { hit = e; hitT = t; }
     }
+    b.t += dt;
     if (hit) {
       b.x = x0 + (b.x - x0) * hitT; b.y = y0 + (b.y - y0) * hitT;
       if (hit.muts.has('dodge') && Math.random() < ML.dodge.chance) {
@@ -506,11 +842,13 @@ function update(dt) {
         floaters.push({ x: hit.x, y: box(hit).top - 6, t: 0, s: 'MISS', col: '#CFE8FF' });
         continue;
       }
-      hitEnemy(hit, b.x, b.y); bullets.splice(bullets.indexOf(b), 1);
+      if (b.splash) { splashHit(b.x, b.y, b.splash, b.mul); bullets.splice(bullets.indexOf(b), 1); }
+      else if (b.pierce) { (b.passed = b.passed || new Set()).add(hit); hitEnemy(hit, b.x, b.y, b.mul); }   // on through
+      else { hitEnemy(hit, b.x, b.y, b.mul); bullets.splice(bullets.indexOf(b), 1); }
     } else if (b.life <= 0 || b.x > W + 60) bullets.splice(bullets.indexOf(b), 1);
   }
   // effects
-  const sh = C().shell;
+  const sh = MAN.cherry.shell;                                       // shells fly the same from every gun
   for (const s of shells.slice()) {
     if (s.rest < 0) {
       s.vy += sh.gravity_px_per_s2 * dt; s.x += s.vx * dt; s.y += s.vy * dt; s.r += s.spin * dt;
@@ -523,9 +861,11 @@ function update(dt) {
   }
   smokes.forEach(s => s.t += dt); smokes = smokes.filter(s => s.t < C().smoke.life_s);
   sparks.forEach(s => s.t += dt); sparks = sparks.filter(s => s.t < 5 / 24);
-  floaters.forEach(f => f.t += dt); floaters = floaters.filter(f => f.t < 0.7);
+  floaters.forEach(f => f.t += dt); floaters = floaters.filter(f => f.t < (f.big ? 0.95 : 0.7));
   explosions.forEach(x => x.t += dt); explosions = explosions.filter(x => x.t < 14 / 24);
   hearts.forEach(h => h.t += dt); hearts = hearts.filter(h => h.t < 0.8);
+  dusts.forEach(d => d.t += dt); dusts = dusts.filter(d => d.t < d.d);
+  rings.forEach(r => r.t += dt); rings = rings.filter(r => r.t < r.d);
   splashes.forEach(s => { s.t += dt; if (s.fade !== undefined) s.fade += dt; });
   splashes = splashes.filter(s => !(s.fade >= CONFIG.splashFade));
   for (const d of deaths) {
@@ -539,19 +879,30 @@ function update(dt) {
   if (hp <= 0) { hp = 0; defeat = { t: 0 }; }
 }
 function attackTick(e, frames, biteFrame) {
-  const s = MAN[e.kind].attack, fr = Math.floor(e.t * s.fps * (enraged(e) ? 1.3 : 1));
+  if (SK.on.freeze > 0) return;                                     // frozen: no bites
+  const s = MAN[e.kind].attack, fr = Math.floor(e.t * s.fps * (enraged(e) ? 1.3 : 1) * (CONFIG.enemies[e.kind].attackSpeed || 1));
   if (fr >= e.bitT * frames + biteFrame) {
     e.bitT++;
-    hp -= e.bite * (enraged(e) ? ML.rage.bite : 1); cherryHurt = 0.12; shake = Math.max(shake, 0.06);
+    const d = e.bite * (enraged(e) ? ML.rage.bite : 1);
+    hp -= d; WAVE.hurt += d; cherryHurt = 0.12; shake = Math.max(shake, CONFIG.enemies[e.kind].boss ? 0.18 : 0.06); sfx('bite');
+    if (CONFIG.enemies[e.kind].boss) {                               // its fists, jaws or spear hit: dust flies
+      const b = box(e);
+      for (const side of [-1, 1]) dusts.push({ x: e.x - b.hw * 0.7 + side * rnd(10, 30), y: e.baseY + 4, t: 0, d: 0.5,
+        v: Math.floor(rnd(0, 3)), s: rnd(0.45, 0.6), vx: side * rnd(30, 70), flip: side < 0 });
+      sfx('stomp');
+    }
   }
 }
 function nextWave() {
   if (S.wave >= CONFIG.wavesPerFloor) { floorUp = { t: 0, switched: false, n: S.floor + 1 }; return; }
   const old = S.wave;
   S.wave++; stageEv = { kind: 'wave', t: time, old }; numPop = time;
+  const busy = stamps.reduce((m, st) => Math.max(m, st.delay + st.dur - st.t), 0);   // after WAVE CLEAR! is gone
+  waveIntro = { t: -busy, n: S.wave, boss: S.wave === CONFIG.wavesPerFloor };
   startWave(); save();
 }
-function clearFight() { enemies = []; bullets = []; deaths = []; queue = []; explosions = []; hearts = []; }
+function clearFight() { enemies = []; bullets = []; deaths = []; queue = []; explosions = []; hearts = []; grenades = []; drops = [];
+  SK.on = {}; bossWarn = null; rings = []; dusts = []; }
 function restartFloor() { clearFight(); S.wave = 1; hp = stat('health'); numPop = time; stageEv = null; startWave(); save(); }
 function resetAll() {
   Object.assign(S, { seeds: CONFIG.startSeeds, gems: CONFIG.startGems, floor: 1, wave: 1 });
@@ -561,6 +912,11 @@ function resetAll() {
 function updateFloorUp(dt) {
   const f = floorUp;
   f.t += dt;
+  if (!f.slam && f.t > 0.55) { f.slam = true; sfx('boom'); }
+  if (!f.switched && f.t > 1.2) {                                   // a new gun every 5 floors: a popup after the black screen
+    const g = CONFIG.guns.find(x => x.from === f.n);
+    if (g) notices.push({ title: 'NEW GUN!', name: g.name, desc: 'The cherry hits harder', unit: g.unit });
+  }
   if (!f.switched && f.t > 1.2) {
     f.switched = true; S.floor = f.n; S.wave = 1; splashes = []; shells = []; hp = stat('health');
     clearFight(); stageEv = null; startWave(); save();
@@ -622,6 +978,10 @@ function drawFight() {
   ctx.save();
   ctx.beginPath(); ctx.rect(0, 0, W, FIGHT_H); ctx.clip();
   if (shake > 0) ctx.translate(rnd(-1, 1) * 9 * Math.min(1.6, shake / 0.12), rnd(-1, 1) * 6 * Math.min(1.6, shake / 0.12));
+  if (punch > 0) {                                           // a roar or a boss's death punches the view in a little
+    const z = 1 + 0.06 * punch * punch;
+    ctx.translate(W / 2, FIGHT_H * 0.72); ctx.scale(z, z); ctx.translate(-W / 2, -FIGHT_H * 0.72);
+  }
   ctx.drawImage(IMG.kitchen, 0, 0, W, FIGHT_H);
   // juice splashes lie flat on the counter
   for (const s of splashes) {                                // (they fade away when a new wave starts)
@@ -635,6 +995,13 @@ function drawFight() {
     ctx.globalAlpha = s.rest > 1.5 ? Math.max(0, 1 - (s.rest - 1.5) / 0.6) : 1;
     ctx.drawImage(IMG.shell, -IMG.shell.width / 2, -IMG.shell.height / 2); ctx.restore();
   }
+  if (bossDim > 0.005) {                                     // a boss is here: the kitchen goes dark, the fighters stay lit
+    ctx.fillStyle = `rgba(20,6,26,${bossDim})`; ctx.fillRect(-40, -40, W + 80, FIGHT_H + 80);
+    const v = ctx.createRadialGradient(W / 2, FIGHT_H * 0.62, FIGHT_H * 0.3, W / 2, FIGHT_H * 0.62, W * 0.72);
+    v.addColorStop(0, 'rgba(0,0,0,0)'); v.addColorStop(1, `rgba(0,0,0,${bossDim * 1.6})`);
+    ctx.fillStyle = v; ctx.fillRect(-40, -40, W + 80, FIGHT_H + 80);
+  }
+  for (const f of FR) drawFriend(f);                                  // the fruit friends, on the back of the counter
   // everyone on the counter, back road first, with the cherry between the roads; flyers on top
   const walkers = enemies.filter(e => !isFly(e) || (e.kind === 'butterfly' && e.state === 'attack')).map(e => [e.baseY + (e.kind === 'butterfly' ? 99 : 0), e]);
   walkers.push([GROUND + 0.5, null]);
@@ -642,10 +1009,16 @@ function drawFight() {
   for (const [, e] of walkers) e ? drawEnemy(e) : drawCherry();
   enemies.filter(e => isFly(e) && !(e.kind === 'butterfly' && e.state === 'attack')).sort((a, b) => a.baseY - b.baseY).forEach(drawEnemy);
   // bullets, smoke, deaths, explosions, sparks, numbers
-  for (const b of bullets) {
+  for (const b of bullets) {                                // every gun has its own bullet; the RPG's rocket has 4 frames
+    const img = IMG[b.img || 'bullet'], n = b.frames || 1, fw = img.width / n, fr = Math.floor((b.t || 0) * 24) % n;
     ctx.save(); ctx.translate(b.x, b.y); ctx.rotate(b.a);
-    ctx.drawImage(IMG.bullet, -IMG.bullet.width, -IMG.bullet.height / 2); ctx.restore();
+    ctx.drawImage(img, fr * fw, 0, fw, img.height, -fw, -img.height / 2, fw, img.height); ctx.restore();
   }
+  for (const g of grenades) {                               // the Grenade skill: it flies in an arc, spinning
+    const k = clamp(g.t / g.d, 0, 1), x = g.x0 + (g.x1 - g.x0) * k, y = g.y0 + (g.y1 - g.y0) * k - 160 * Math.sin(Math.PI * k);
+    ctx.save(); ctx.translate(x, y); ctx.rotate(k * 9); fitDraw(IMG.skill_grenade, 0, 0, 44, 44); ctx.restore();
+  }
+  for (const d of drops) fitDraw(IMG.fx_juice_drop, d.x, d.y, 22, 34);   // Juice Rain
   const sm = C().smoke;
   for (const s of smokes) {
     const k = s.t / sm.life_s, sc = sm.start_scale + (sm.end_scale - sm.start_scale) * k, img = IMG.smoke;
@@ -662,6 +1035,7 @@ function drawFight() {
     const fr = Math.min(ex.frames - 1, Math.floor(x.t * ex.fps)), w = ex.fw * x.sc, h = ex.fh * x.sc;
     ctx.drawImage(IMG.explosion, fr * ex.fw, 0, ex.fw, ex.fh, x.x - w / 2, x.y - h / 2, w, h);
   }
+  drawDrama();
   for (const s of sparks) {
     const st = MAN.fx.sparks[s.v], fr = Math.min(4, Math.floor(s.t * 24)), img = IMG['spark' + s.v];
     ctx.drawImage(img, fr * st.fw, 0, st.fw, st.fh, s.x - st.fw / 2, s.y - st.fh / 2, st.fw, st.fh);
@@ -670,11 +1044,11 @@ function drawFight() {
     const k = h.t / 0.8;
     ctx.globalAlpha = 1 - ease(k); fitDraw(IMG.mut_regen, h.x, h.y - 40 * k, 30, 30); ctx.globalAlpha = 1;
   }
-  for (const f of floaters) {
-    const k = f.t / 0.7, px = f.crit ? 46 : f.s === 'MISS' ? 28 : 32;
+  for (const f of floaters) {                                // damage numbers; DOUBLE! / TRIPLE! are the big ones
+    const k = f.t / (f.big ? 0.95 : 0.7), px = f.big ? 54 : f.crit ? 50 : f.s === 'MISS' ? 28 : 32;
     ctx.globalAlpha = k < 0.7 ? 1 : 1 - (k - 0.7) / 0.3;
-    const pop = f.crit ? 1 + 0.4 * (1 - ease(f.t / 0.12)) : 1;
-    text(f.s, f.x, f.y - 46 * ease(k), px * pop, f.col || '#FFFFFF', 4, 'center');
+    const pop = f.crit || f.big ? 1 + 0.45 * (1 - ease(f.t / 0.14)) : 1;
+    text(f.s, f.x, f.y - 46 * ease(k), px * pop, f.col || '#FFFFFF', f.big ? 6 : 4, 'center', f.big ? '#7A2A12' : INK);
     ctx.globalAlpha = 1;
   }
   drawHpBar();
@@ -682,6 +1056,9 @@ function drawFight() {
   ctx.save();                                               // over the fight, not shaking with it
   ctx.beginPath(); ctx.rect(0, 0, W, FIGHT_H); ctx.clip();
   drawLowHp();
+  if (flashFx) {                                            // a boss dies: everything flashes white (a fury: red)
+    ctx.fillStyle = `rgba(${flashFx.col},${flashFx.a * (1 - ease(flashFx.t / flashFx.d))})`; ctx.fillRect(0, 0, W, FIGHT_H);
+  }
   if (defeat) {
     ctx.fillStyle = `rgba(20,8,8,${Math.min(0.55, defeat.t * 1.2)})`; ctx.fillRect(0, 0, W, FIGHT_H);
     text('Ouch! Try again', W / 2, FIGHT_H / 2, 64 * (1 + 0.3 * (1 - ease(defeat.t / 0.25))), '#FFFFFF', 7, 'center');
@@ -704,9 +1081,16 @@ function drawLowHp() {
   band(0, 0, 0, 120, 0.7); band(0, FIGHT_H, 0, FIGHT_H - 120, 0.7);
 }
 function drawEnemy(e) {
-  const m = MAN[e.kind], role = e.state === 'attack' ? 'attack' : 'walk', s = m[role];
-  const fps = role === 'walk' ? (CONFIG.enemies[e.kind].walk_fps || s.fps) * speedK(e) : s.fps * (enraged(e) ? 1.3 : 1);
+  const m = MAN[e.kind];
+  let role = e.state === 'attack' ? 'attack' : 'walk';
+  if (e.roarT > 0 && m.roar) role = 'roar';
+  const s0 = m[role];
+  const fps = role === 'walk' ? (CONFIG.enemies[e.kind].walk_fps || s0.fps) * speedK(e) : role === 'roar' ? s0.fps
+    : s0.fps * (enraged(e) ? 1.3 : 1) * (CONFIG.enemies[e.kind].attackSpeed || 1);
   const fr = Math.floor(e.t * fps), y = e.y + offY(e), vis = ghostVis(e);
+  if (role === 'attack' && m.attack2 && Math.floor(fr / s0.frames) % 2) role = 'attack2';   // a boss: its strike, then its head
+  const pose = e.cmdT > 0 && m.attack2 ? 2 : -1;                     // the king calls its ants: its pointing-up pose
+  if (pose >= 0) role = 'attack';
   if (isFly(e) && !perched(e)) {                                   // a flyer's shadow on its road
     const k = clamp(1 - (e.baseY - e.y) / 400, 0.25, 1);
     ctx.fillStyle = `rgba(60,35,20,${0.22 * k * vis})`;
@@ -717,8 +1101,10 @@ function drawEnemy(e) {
   }
   let tint = null, tintA = 1;
   if (e.flash > 0) tint = '#ffffff';
-  else if (enraged(e)) { tint = '#ff3020'; tintA = 0.28 + 0.14 * Math.sin(time * 18); }
-  frameDraw(IMG[`${e.kind}_${role}`], s, fr, e.x, y, true, tint, tintA, e.sc, vis);
+  else if (SK.on.freeze > 0) { tint = '#9FD8FF'; tintA = 0.45; }
+  else if (enraged(e) || e.fury) { tint = '#ff3020'; tintA = (e.fury ? 0.16 : 0.28) + 0.14 * Math.sin(time * 18); }
+  frameDraw(IMG[`${e.kind}_${role}`], m[role], pose >= 0 ? pose : fr, e.x, y, true, tint, tintA, e.sc, vis);
+  if (SK.on.freeze > 0 && !isFly(e)) fitDraw(IMG.fx_ice, e.x, e.baseY - 14, 60, 50);
   const b = box(e);
   // little signs over the head: bomb, armor, rage (no health bars over enemies: Artem)
   const signs = [];
@@ -734,12 +1120,18 @@ function drawEnemy(e) {
   ctx.globalAlpha = 1;
 }
 function drawCherry() {
-  const [ox, oy] = cherryOrigin(), c = C();
-  const shooting = shotT < 3 / 24, half = ((shotN - 1) % 2) * 3;
-  const img = shooting ? IMG.cherry_shoot : IMG.cherry_idle, s = shooting ? c.shoot : c.idle;
-  const fr = shooting ? half + Math.min(2, Math.floor(shotT * 24)) : 0;
+  const [ox, oy] = cherryOrigin(), c = C(), u = gun().unit, long = c.shoot.frames > 6;   // long: a pump or bolt cycle
+  const shooting = shotT < (long ? c.shoot.frames : 3) / 24, half = long ? 0 : ((shotN - 1) % 2) * 3;
+  const img = shooting ? IMG[u + '_shoot'] : IMG[u + '_idle'], s = shooting ? c.shoot : c.idle;
+  const fr = shooting ? (long ? Math.min(c.shoot.frames - 1, Math.floor(shotT * 24)) : half + Math.min(2, Math.floor(shotT * 24))) : 0;
   frameDraw(img, { fw: s.fw, fh: s.fh, frames: s.frames, ax: 0, ay: 0 }, fr, ox, oy, false,
-    cherryHurt > 0 ? '#ff4040' : null, 0.45);
+    cherryHurt > 0 ? '#ff4040' : SK.on.rapid > 0 ? '#ffb020' : null, cherryHurt > 0 ? 0.45 : 0.18 + 0.1 * Math.sin(rtime * 20));
+}
+function drawFriend(f) {
+  const m = MAN[f.key], long = m.shoot.frames > 6, shooting = f.shotT < (long ? m.shoot.frames : 3) / 24;
+  const s = shooting ? m.shoot : m.idle, fr = shooting ? Math.min(s.frames - 1, Math.floor(f.shotT * 24)) : 0;
+  frameDraw(IMG[f.key + (shooting ? '_shoot' : '_idle')], { fw: s.fw, fh: s.fh, frames: s.frames, ax: 0, ay: 0 }, fr,
+    f.x - m.ax, f.y - m.ay, false, SK.on.rapid > 0 ? '#ffb020' : null, 0.18);
 }
 function drawHpBar() {
   const maxHp = stat('health'), w = 120, x = CHERRY_X - w / 2, y = GROUND - C().ay + C().top - 30;
@@ -772,6 +1164,303 @@ function drawSide() {
     text(desc, x + w / 2, y + 60, 24, '#FFE6A0', 4, 'center');
     ctx.globalAlpha = 1;
   }
+}
+
+
+// ---------------------------------------------------------------- the boss bar, the streak, stamps, sparkles, popups
+// ---------------------------------------------------------------- the boss fight's drama and the alerts (Nov 30)
+// Artem: "make the effects on the boss wave cooler and more effects like its dramatic", "make the alerts of new wave,
+// boss alerts etc better styles and cool", "make the hp bar of boss look better", "make the combo section look better".
+// Every piece is Gemini art from squished_assets/ui/drama; the numbers are in CONFIG.bossFx.
+function startBossWarn(kind) {   // WARNING: the fight goes dark, striped bands slide in, the red plate slams down, sirens
+  bossWarn = { t: 0, kind, name: CONFIG.enemies[kind].name, slam: false, siren2: false };
+  sfx('siren');
+}
+function bossRoar(e) {   // it stops (out of the cherry's reach) and roars: rings, a big shake, a punch-in; its bar drops in
+  const b = box(e);
+  e.roared = true; e.roarT = CONFIG.bossFx.roar; e.t = 0; e.barT = 0;
+  for (let k = 0; k < 3; k++)
+    rings.push({ x: e.x - b.hw * 0.45, y: b.top + b.h * 0.3, t: -k * 0.16, d: 0.7, r: 360, col: '255,236,200' });
+  shake = Math.max(shake, 0.45); punch = 1; sfx('roar');
+}
+function bossFury(e) {   // low on health it gets furious: red, a red ring and flash, a roar (only a look: it fights the same)
+  const b = box(e);
+  e.fury = true;
+  rings.push({ x: e.x, y: b.cy, t: 0, d: 0.6, r: 300, col: '255,80,60' });
+  flashFx = { t: 0, d: 0.4, col: '255,40,30', a: 0.3 };
+  shake = Math.max(shake, 0.25); sfx('roar');
+}
+function bossStep(e) {   // its heavy steps: on the walk's stomp frames the fight shakes and dust puffs up from its feet
+  const s = MAN[e.kind].walk;
+  if (!s.stomp) return;
+  const fr = Math.floor(e.t * (CONFIG.enemies[e.kind].walk_fps || s.fps) * speedK(e)) % s.frames;
+  if (fr !== e.lastFr && s.stomp.includes(fr) && e.x < W + 60) {
+    shake = Math.max(shake, CONFIG.bossFx.stompShake); sfx('stomp');
+    for (const side of [-1, 1])
+      dusts.push({ x: e.x + side * rnd(25, 55), y: e.baseY + 6, t: 0, d: rnd(0.45, 0.65), v: Math.floor(rnd(0, 3)),
+        s: rnd(0.5, 0.7), vx: side * rnd(25, 60), flip: side < 0 });
+  }
+  e.lastFr = fr;
+}
+function drawDrama() {   // in the fight (shaking with it): stomp dust and shockwave rings
+  for (const d of dusts) {
+    const k = d.t / d.d, img = IMG['fx_dust_' + d.v], sc = d.s * (0.7 + 0.5 * ease(k * 1.3));
+    ctx.save(); ctx.globalAlpha = k < 0.5 ? 1 : Math.max(0, 1 - (k - 0.5) / 0.5);
+    ctx.translate(d.x + d.vx * d.t, d.y - 10 * ease(k)); ctx.scale(d.flip ? -sc : sc, sc);
+    ctx.drawImage(img, -img.width / 2, -img.height); ctx.restore();
+  }
+  for (const r of rings) {
+    if (r.t < 0) continue;
+    const k = r.t / r.d, rad = r.r * (1 - Math.pow(1 - k, 3));
+    ctx.strokeStyle = `rgba(${r.col},${0.85 * (1 - k)})`; ctx.lineWidth = 16 * (1 - k) + 2;
+    ctx.beginPath(); ctx.ellipse(r.x, r.y, rad, rad * 0.62, 0, 0, 6.29); ctx.stroke();
+  }
+}
+function drawBossWarn(dt) {   // WARNING: dark, a red alarm pulse, two striped bands sliding in, the red plate slamming down
+  const w = bossWarn;
+  if (!w || floorUp) return;
+  w.t += dt;
+  const T = CONFIG.bossFx.warn, t = w.t;
+  if (t > T) { bossWarn = null; return; }
+  if (!w.slam && t > 0.18) { w.slam = true; sfx('boom'); shake = Math.max(shake, 0.2); }
+  if (!w.siren2 && t > 1.1) { w.siren2 = true; sfx('siren'); }
+  const env = Math.min(1, t / 0.2) * (t > T - 0.35 ? (T - t) / 0.35 : 1);
+  ctx.save(); ctx.beginPath(); ctx.rect(0, 0, W, FIGHT_H); ctx.clip();
+  ctx.fillStyle = `rgba(12,0,6,${0.42 * env})`; ctx.fillRect(0, 0, W, FIGHT_H);
+  const pulse = 0.5 + 0.5 * Math.sin(t * Math.PI * 4);
+  const g = ctx.createRadialGradient(W / 2, FIGHT_H / 2, FIGHT_H * 0.3, W / 2, FIGHT_H / 2, W * 0.72);
+  g.addColorStop(0, 'rgba(230,20,30,0)'); g.addColorStop(1, `rgba(230,20,30,${0.6 * pulse * env})`);
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, FIGHT_H);
+  // the striped bands: in from the sides, the stripes running, out the other way
+  const B = MAN.drama.warning_band, band = IMG.fx_warning_band;
+  const inK = ease(t / 0.3), outK = t > T - 0.4 ? ease((t - (T - 0.4)) / 0.4) : 0, run = (t * 150) % B.period;
+  const drawBand = (y, dir, tilt) => {       // dir 1: in from the left, out to the right
+    const span = B.w - 400;
+    let x = -400 + dir * run;
+    x += dir > 0 ? -(1 - inK) * span + outK * (W + 400) : (1 - inK) * (W + 400) - outK * span;
+    ctx.save(); ctx.translate(W / 2, y); ctx.rotate(tilt); ctx.translate(-W / 2, -y);
+    ctx.drawImage(band, x, y - B.h / 2, B.w, B.h); ctx.restore();
+  };
+  drawBand(160, 1, -0.035); drawBand(440, -1, 0.035);
+  // the plate: slams down, throbs, the WARNING blinking over the word BOSS; the boss's name under it
+  const P = MAN.drama.warning_plate;
+  if (t > 0.18) {
+    const k = backOut((t - 0.18) / 0.26), sc = (2.1 - 1.1 * k) * (1 + 0.025 * Math.sin(t * 13)) * (1 - 0.3 * outK);
+    ctx.save(); ctx.globalAlpha = Math.min(1, (t - 0.18) / 0.08) * (1 - outK);
+    ctx.translate(W / 2 + (t < 0.5 ? rnd(-1, 1) * 6 : 0), 300); ctx.scale(sc, sc);
+    ctx.drawImage(IMG.fx_warning_plate, -P.w / 2, -P.h / 2, P.w, P.h);
+    if (Math.sin(t * 18) > -0.3) text('WARNING', 0, -58, 32, '#FFD45E', 5, 'center', '#4A0A0A');
+    text('BOSS', 0, 4, 86, '#FFFFFF', 8, 'center', '#5A0A10');
+    text(w.name.toUpperCase(), 0, P.h / 2 + 26, 40, '#FFE6A0', 6, 'center', '#3A0A0A');
+    ctx.restore();
+  }
+  ctx.restore();
+}
+function drawWaveIntro(dt) {   // a new wave: its number sweeps in on the ribbon, speed lines behind it, and on out
+  const w = waveIntro;
+  if (!w || floorUp) return;
+  w.t += dt;
+  const T = 1.25, t = w.t;
+  if (t < 0) return;
+  if (!w.sound) { w.sound = true; sfx('whoosh'); }
+  if (t > T) { waveIntro = null; return; }
+  const inK = backOut(t / 0.3), outK = t > T - 0.3 ? ease((t - (T - 0.3)) / 0.3) : 0;
+  const x = W / 2 + (1 - inK) * W * 0.8 - outK * W * 0.85, y = 300;
+  const img = IMG.fx_ribbon, rw = 460, rh = img.height * rw / img.width;
+  const fast = t < 0.3 ? 1 - t / 0.3 : outK > 0 ? Math.sin(Math.PI * outK) : 0;   // speed lines while it moves
+  ctx.save(); ctx.globalAlpha = Math.min(1, t / 0.08) * (1 - outK * 0.8);
+  if (fast > 0.02) {
+    ctx.strokeStyle = `rgba(255,255,255,${0.8 * fast})`; ctx.lineCap = 'round'; ctx.lineWidth = 6;
+    for (let i = 0; i < 6; i++) {
+      const ly = y - rh * 0.32 + i * rh * 0.13, x0 = x + rw * 0.42 + 10 + (i % 3) * 14, len = (90 + (i * 53) % 70) * fast;
+      ctx.beginPath(); ctx.moveTo(x0, ly); ctx.lineTo(x0 + len, ly); ctx.stroke();
+    }
+  }
+  ctx.translate(x, y); ctx.rotate(-0.03);
+  ctx.drawImage(img, -rw / 2, -rh / 2, rw, rh);
+  const label = w.boss ? 'BOSS WAVE!' : `WAVE ${w.n}`;
+  text(label, 0, -rh * 0.13, Math.min(50, 50 * rw * 0.62 / textW(label, 50)), w.boss ? '#C0182A' : '#8B1E2B', 0, 'center');
+  ctx.restore();
+}
+function drawBossBar(dt) {   // the boss's health: Gemini's spiked bar, its face in the medallion (only bosses: Artem)
+  if (floorUp) return;
+  const D = MAN.drama.boss_bar_frame, e = enemies.find(o => CONFIG.enemies[o.kind].boss && o.barT >= 0);
+  let kind, name, k = 0, shown = 0, trail = 0, fury = false, hitK = 0, out = 0, inK = 1;
+  if (e) {
+    e.barT += dt; inK = backOut(e.barT / 0.45);
+    kind = e.kind; name = CONFIG.enemies[kind].name; k = clamp(e.hp / e.hpMax, 0, 1);
+    e.hpShown = e.hpShown === undefined ? k : e.hpShown + (k - e.hpShown) * Math.min(1, dt * 14);   // slides down fast
+    if (e.trail === undefined || e.trail < e.hpShown) e.trail = e.hpShown;
+    if (time - e.lastHit > 0.35) e.trail = Math.max(e.hpShown, e.trail - dt * 0.5);   // the damage done drains after
+    shown = e.hpShown; trail = e.trail; fury = e.fury; hitK = clamp(1 - (time - e.lastHit) / 0.15, 0, 1);
+  } else if (bossBarOut) {                                  // it died: the empty bar drops away
+    bossBarOut.t += dt;
+    if (bossBarOut.t > 0.7) { bossBarOut = null; return; }
+    kind = bossBarOut.kind; name = bossBarOut.name; out = bossBarOut.t / 0.7;
+  } else return;
+  const pulse = fury ? 0.5 + 0.5 * Math.sin(rtime * 14) : 0;
+  ctx.save();
+  ctx.globalAlpha = 1 - ease(out);
+  ctx.translate(W / 2 - D.w / 2 + 6 + rnd(-1, 1) * (5 * hitK + (fury ? 2 : 0)),
+    148 - (1 - inK) * 260 + 80 * out * out + rnd(-1, 1) * 3 * hitK);
+  if (out) { ctx.translate(D.w / 2, D.h / 2); ctx.rotate(0.3 * out); ctx.translate(-D.w / 2, -D.h / 2); }
+  const h = D.hole;
+  ctx.save(); roundRect(h.x - 3, h.y - 3, h.w + 6, h.h + 6, (h.h + 6) / 2); ctx.clip();
+  ctx.fillStyle = '#3B1518'; ctx.fillRect(h.x - 3, h.y - 3, h.w + 6, h.h + 6);
+  if (trail > shown) { ctx.fillStyle = '#FFE7A3'; ctx.fillRect(h.x - 3, h.y - 3, (h.w + 3) * trail + 3, h.h + 6); }
+  const g = ctx.createLinearGradient(0, h.y, 0, h.y + h.h);
+  g.addColorStop(0, fury ? `rgb(255,${120 + 70 * pulse},${90 + 50 * pulse})` : '#FF7062');
+  g.addColorStop(0.55, fury ? '#F0302A' : '#E23B35'); g.addColorStop(1, '#A51C23');
+  if (shown > 0) { ctx.fillStyle = g; ctx.fillRect(h.x - 3, h.y - 3, (h.w + 3) * shown + 3, h.h + 6); }
+  ctx.fillStyle = 'rgba(255,255,255,0.3)'; ctx.fillRect(h.x, h.y + h.h * 0.1, h.w * shown, h.h * 0.22);
+  ctx.fillStyle = 'rgba(40,0,0,0.25)';
+  for (let i = 1; i < 10; i++) ctx.fillRect(h.x + h.w * i / 10 - 1, h.y + h.h * 0.55, 2, h.h * 0.45);   // tens of %
+  if (hitK > 0) { ctx.fillStyle = `rgba(255,255,255,${0.3 * hitK})`; ctx.fillRect(h.x - 3, h.y - 3, h.w + 6, h.h + 6); }
+  ctx.restore();
+  const md = D.med, fs = md.r * 2.2, fx = fury ? rnd(-1, 1) * 2.5 : 0;   // the face, inside the medallion's ring
+  ctx.save(); ctx.beginPath(); ctx.arc(md.cx, md.cy, md.r + 3, 0, 6.29); ctx.clip();
+  ctx.fillStyle = fury ? `rgb(${110 + 70 * pulse | 0},28,28)` : '#6A4434'; ctx.fillRect(md.cx - fs, md.cy - fs, 2 * fs, 2 * fs);
+  ctx.drawImage(IMG['face_' + kind], md.cx - fs / 2 + fx, md.cy - fs / 2 + 3, fs, fs);
+  if (hitK > 0) { ctx.fillStyle = `rgba(255,255,255,${0.45 * hitK})`; ctx.fillRect(md.cx - fs, md.cy - fs, 2 * fs, 2 * fs); }
+  ctx.restore();
+  ctx.drawImage(IMG.fx_boss_bar_frame, 0, 0, D.w, D.h);
+  text(name.toUpperCase(), h.x + 18, h.y + h.h / 2 + 1, 25, '#FFFFFF', 5, 'left', '#3A0E10');
+  text(`${Math.ceil(k * 100)}%`, h.x + h.w - 16, h.y + h.h / 2 + 1, 24, fury ? '#FFD0C0' : '#FFFFFF', 5, 'right', '#3A0E10');
+  ctx.restore();
+}
+function drawCombo(dt) {   // the streak: Gemini's slanted badge with speed lines, "x12", a fuse running down; hotter as it grows
+  const c = CONFIG.combo, age = rtime - COMBO.last, D = MAN.drama.combo_badge;
+  const live = COMBO.n >= c.showFrom && age < c.window;
+  if (live) COMBO.shown = COMBO.n;
+  const n = COMBO.shown || 0;
+  if (floorUp || n < c.showFrom || age > c.window + 0.3) { if (!live) COMBO.shown = 0; embers = []; return; }
+  const out = live ? 0 : ease((age - c.window) / 0.3), fresh = Math.max(0, 1 - (rtime - COMBO.popAt) * 7);
+  const pop = 1 + 0.42 * fresh, heat = n >= 20 ? 2 : n >= 10 ? 1 : 0, cx = 168 - out * 300, cy = 322;
+  if (heat === 2 && Math.random() < dt * 30)                // red-hot: embers fly up off it
+    embers.push({ x: cx + rnd(-90, 120), y: cy + rnd(-20, 40), vx: rnd(-30, 30), vy: rnd(-200, -120), t: 0, d: rnd(0.5, 0.9) });
+  ctx.save();
+  for (const p of embers) {
+    p.t += dt; p.x += p.vx * dt; p.y += p.vy * dt;
+    const a = Math.max(0, 1 - p.t / p.d);
+    ctx.fillStyle = `rgba(255,${150 + 80 * a | 0},60,${a})`; ctx.beginPath(); ctx.arc(p.x, p.y, 3 + 3 * a, 0, 6.29); ctx.fill();
+  }
+  embers = embers.filter(p => p.t < p.d);
+  ctx.globalAlpha = 1 - out;
+  ctx.translate(cx, cy); ctx.rotate(-0.05); ctx.scale(pop, pop);
+  if (heat) {                                               // a glow behind: orange from x10, red-hot from x20
+    const col = heat === 2 ? '255,70,30' : '255,170,40', a = 0.55 + 0.25 * Math.sin(rtime * 11);
+    const gl = ctx.createRadialGradient(30, 0, 10, 30, 0, 200);
+    gl.addColorStop(0, `rgba(${col},${a})`); gl.addColorStop(1, `rgba(${col},0)`);
+    ctx.fillStyle = gl; ctx.fillRect(-180, -160, 420, 320);
+  }
+  ctx.drawImage(IMG.fx_combo_badge, -D.w / 2 + Math.sin(rtime * 45) * 4 * fresh, -D.h / 2, D.w, D.h);
+  const num = `x${n}`, px = Math.min(62, 62 * 170 / textW(num, 62)), q = D.w / 300;
+  text(num, 36 * q, -9 * q, px, '#FFFFFF', 7, 'center', heat === 2 ? '#8A0E0E' : '#7A2A12');
+  text('COMBO', 36 * q, 34 * q, 23, heat === 2 ? '#8A0E0E' : '#7A2A12', 0, 'center');
+  const left = live ? 1 - age / c.window : 0, fw = 150 * q;   // the fuse: how long the streak has left
+  ctx.fillStyle = 'rgba(60,20,10,0.75)'; roundRect(-40 * q, D.h / 2 - 8, fw, 11, 5.5); ctx.fill();
+  ctx.fillStyle = left > 0.3 ? '#FFD45E' : '#FF6A3D'; roundRect(-40 * q, D.h / 2 - 8, Math.max(11, fw * left), 11, 5.5); ctx.fill();
+  ctx.restore();
+}
+function drawStamps(dt) {   // WAVE CLEAR!, PERFECT!, BOSS!: slammed in over the fight for a moment
+  for (const st of stamps) {
+    st.t += dt;
+    const t = st.t - st.delay;
+    if (t < 0) continue;
+    const inK = backOut(t / 0.22), out = t > st.dur - 0.3 ? 1 - ease((t - st.dur + 0.3) / 0.3) : 1, sc = 1.9 - 0.9 * inK;
+    ctx.save(); ctx.globalAlpha = clamp(Math.min(t / 0.06, out), 0, 1); ctx.translate(st.x, st.y); ctx.scale(sc, sc);
+    if (st.kind === 'banner') {   // WAVE CLEAR!, BOSS DOWN!: the winged banner on a turning sunburst, the bonus under it
+      const D = MAN.drama.winged_banner, sb = MAN.drama.sunburst, k2 = st.big ? 1.3 : 1;
+      ctx.save(); ctx.rotate(rtime * 0.9); ctx.globalAlpha *= 0.92;
+      ctx.drawImage(IMG.fx_sunburst, -sb.w / 2 * k2, -sb.h / 2 * k2, sb.w * k2, sb.h * k2); ctx.restore();
+      ctx.drawImage(IMG.fx_winged_banner, -D.w / 2, -D.h / 2, D.w, D.h);
+      text(st.s, 0, D.h * 0.04, Math.min(48, 48 * D.w * 0.52 / textW(st.s, 48)), '#FFFFFF', 6, 'center', '#7A4A12');
+      if (st.bonus) {
+        const v = `+${fmt(st.bonus)}`, vw = textW(v, 42), x0 = -(40 + 8 + vw) / 2;
+        fitDraw(IMG.seed, x0 + 20, D.h / 2 + 20, 40, 48);
+        text(v, x0 + 48, D.h / 2 + 22, 42, '#FFFFFF', 5);
+      }
+    } else if (st.kind === 'ribbon') {
+      const img = IMG.fx_ribbon, w = 620, h = img.height * w / img.width;
+      ctx.drawImage(img, -w / 2, -h / 2, w, h);
+      text(st.s, 0, -h * 0.13, 54, '#8B1E2B', 0, 'center');       // on the ribbon's cream middle
+      if (st.bonus) {
+        const v = `+${fmt(st.bonus)}`, vw = textW(v, 42), x0 = -(40 + 8 + vw) / 2;
+        fitDraw(IMG.seed, x0 + 20, h / 2 + 34, 40, 48);
+        text(v, x0 + 48, h / 2 + 36, 42, '#FFFFFF', 5);
+      }
+    } else {
+      fitDraw(IMG.fx_burst, 0, 0, 290, 236);
+      text(st.s, 0, 0, 46, '#FFFFFF', 6, 'center', '#AA1E30');
+    }
+    ctx.restore();
+  }
+  stamps = stamps.filter(st => st.t < st.delay + st.dur);
+}
+function drawSparkles(dt) {
+  for (const p of sparkles) {
+    p.t += dt; p.vy += 520 * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.r += dt * 4;
+    const k = p.t / p.d, a = k < 0.6 ? 1 : 1 - (k - 0.6) / 0.4, w = p.s * (0.5 + 0.5 * Math.sin(Math.PI * Math.min(1, k * 1.2)));
+    ctx.save(); ctx.globalAlpha = clamp(a, 0, 1); ctx.translate(p.x, p.y); ctx.rotate(p.r);
+    ctx.drawImage(IMG.fx_sparkle, -w / 2, -w / 2, w, w); ctx.restore();
+  }
+  sparkles = sparkles.filter(p => p.t < p.d);
+}
+let uiFloats = [];
+function drawUiFloats(dt) {   // what a milestone gave, rising over its card: "x1.5!"
+  for (const f of uiFloats) {
+    f.t += dt;
+    const k = f.t / 1.2, pop = 1 + 0.5 * (1 - ease(f.t / 0.16));
+    ctx.globalAlpha = k < 0.7 ? 1 : 1 - (k - 0.7) / 0.3;
+    text(f.s, f.x, f.y - 60 * ease(k), 60 * pop, '#FFD45E', 6, 'center', '#7A2A12');
+    ctx.globalAlpha = 1;
+  }
+  uiFloats = uiFloats.filter(f => f.t < 1.2);
+}
+
+function drawNotice(dt) {   // NEW SKILL! / NEW FRIEND! / NEW GUN!: the ribbon, the picture, its name, and a button
+  const n = notices[0];
+  if (!n || floorUp || offline) return;
+  if (n.t === undefined) { n.t = 0; sfx('unlock'); }
+  n.t += dt;
+  const k = backOut(n.t / 0.3), pw = 760, ph = 600, cx = W / 2, cy = H * 0.4;
+  ctx.fillStyle = `rgba(20,12,8,${0.62 * Math.min(1, n.t / 0.2)})`; ctx.fillRect(0, 0, W, H);
+  ctx.save(); ctx.translate(cx, cy); ctx.scale(0.6 + 0.4 * k, 0.6 + 0.4 * k);
+  nine(IMG.fx_popup_panel, -pw / 2, -ph / 2, pw, ph, 40, 1.4);
+  const rb = IMG.fx_ribbon, rw = 640, rh = rb.height * rw / rb.width;
+  ctx.drawImage(rb, -rw / 2, -ph / 2 - rh * 0.42, rw, rh);
+  text(n.title, 0, -ph / 2 - rh * 0.42 + rh * 0.37, 52, '#8B1E2B', 0, 'center');
+  ctx.save(); ctx.rotate(0.04 * Math.sin(rtime * 3));
+  if (n.img) fitDraw(IMG[n.img], 0, -64, 190, 190, 1 + 0.04 * Math.sin(rtime * 4));
+  else { const m = MAN[n.unit], i = IMG[n.unit + '_idle'], sc = 1.5; ctx.drawImage(i, -m.ax * sc, 40 - m.ay * sc, i.width * sc, i.height * sc); }
+  ctx.restore();
+  text(n.name, 0, 92, 56, '#4A2E1A', 0, 'center');
+  text(n.desc, 0, 142, 32, '#7A4A2A', 0, 'center');
+  const bw = 300, bh = 130, by = ph / 2 - bh - 34;
+  three(IMG.button_green, -bw / 2, by, bw, bh, 60);
+  text('Nice!', 0, by + bh * 0.4, 50, '#FFFFFF', 5, 'center');
+  ctx.restore();
+  UI.noticeBtn = [cx - bw / 2, cy + by, bw, bh];
+}
+function drawOffline(dt) {   // "while you were away": the moon, the seeds earned and a Collect button
+  if (!offline) return;
+  offline.t += dt;
+  const k = backOut(offline.t / 0.3), pw = 760, ph = 540, cx = W / 2, cy = H * 0.42;
+  ctx.fillStyle = `rgba(20,12,8,${0.62 * Math.min(1, offline.t / 0.2)})`; ctx.fillRect(0, 0, W, H);
+  ctx.save(); ctx.translate(cx, cy); ctx.scale(0.6 + 0.4 * k, 0.6 + 0.4 * k);
+  nine(IMG.fx_popup_panel, -pw / 2, -ph / 2, pw, ph, 40, 1.4);
+  fitDraw(IMG.fx_moon, 0, -ph / 2 + 6, 170, 170);
+  text('While you were away', 0, -112, 46, '#7A4A2A', 0, 'center');
+  const hrs = Math.floor(offline.secs / 3600), mins = Math.floor(offline.secs % 3600 / 60);
+  text(hrs ? `${hrs}h ${mins}m` : `${Math.max(1, mins)} min`, 0, -62, 34, '#7A4A2A', 0, 'center');
+  const v = `+${fmt(offline.seeds)}`, vw = textW(v, 76), x0 = -(70 + 14 + vw) / 2;
+  fitDraw(IMG.seed, x0 + 35, 26, 70, 84);
+  text(v, x0 + 84, 28, 76, '#4A2E1A');
+  const bw = 330, bh = 140, by = ph / 2 - bh - 40;
+  three(IMG.button_green, -bw / 2, by, bw, bh, 60);
+  text('Collect', 0, by + bh * 0.4, 52, '#FFFFFF', 5, 'center');
+  ctx.restore();
+  UI.offlineBtn = [cx - bw / 2, cy + by, bw, bh];
 }
 
 // ---------------------------------------------------------------- the stage line (as squished_assets/ui/stage_banner)
@@ -841,7 +1530,8 @@ function drawTop() {
   const w2 = 230, x2 = W - 20 - w2;
   three(IMG.pill_dark, x2, y, w2, ph, 55);
   const gw = IMG.sugar_cube.width * 80 / IMG.sugar_cube.height;
-  ctx.drawImage(IMG.sugar_cube, x2 - 14, y + ph / 2 - 40, gw, 80);
+  const gk = 1 + 0.2 * gemPulse;
+  ctx.drawImage(IMG.sugar_cube, x2 - 14 + gw / 2 - gw * gk / 2, y + ph / 2 - 40 * gk, gw * gk, 80 * gk);
   text(fmt(S.gems), x2 + gw - 14 + (w2 - gw + 14) / 2, y + ph / 2 + 2, 34, '#FFFFFF', 4, 'center');
   // between them the DPS box: your DPS / what this wave needs (yours is red while it's below; it pops when it goes up)
   const dw = 300, dx = (x + w + x2) / 2 - dw / 2;
@@ -864,9 +1554,27 @@ function drawBand() {
   UI.slots = [];
   const s = 100, gap = 12, sy = FIGHT_H + (BAND_H - s) / 2 - 4;
   for (let i = 0; i < 6; i++) {
-    const img = i === 0 ? IMG.skill_slot_add : IMG.skill_slot_locked, h = img.height * s / img.width, x = 24 + i * (s + gap);
-    const pr = UI.pressed && UI.pressed.kind === 'slot' && UI.pressed.i === i ? 0.92 : 1;
-    ctx.drawImage(img, x + s * (1 - pr) / 2, sy + h * (1 - pr) / 2, s * pr, h * pr);
+    const k = CONFIG.skills[i], open = k && skillOpen(k), img = open ? IMG.skill_slot_empty : IMG.skill_slot_locked;
+    const h = img.height * s / img.width, x = 24 + i * (s + gap);
+    const pr = (UI.pressed && UI.pressed.kind === 'slot' && UI.pressed.i === i ? 0.92 : 1) *
+      (open ? 1 + 0.12 * Math.max(0, 1 - (rtime - (SK.popAt[k.key] || -9)) * 5) : 1);
+    ctx.save(); ctx.translate(x + s / 2, sy + h / 2); ctx.scale(pr, pr);
+    ctx.drawImage(img, -s / 2, -h / 2, s, h);
+    if (open) {
+      const cd = SK.cd[k.key] || 0, on = SK.on[k.key] || 0;
+      fitDraw(IMG[k.icon], 0, -2, 66, 66);
+      if (cd > 0) {                                                   // recharging: a dark pie that shrinks, and the seconds
+        ctx.fillStyle = 'rgba(26,18,12,0.62)'; ctx.beginPath(); ctx.moveTo(0, 0);
+        ctx.arc(0, 0, s * 0.42, -Math.PI / 2, -Math.PI / 2 + 2 * Math.PI * cd / k.cooldown); ctx.closePath(); ctx.fill();
+        text(String(Math.ceil(cd)), 0, 2, 36, '#FFFFFF', 4, 'center');
+      } else {                                                        // ready: it glows a little
+        ctx.globalAlpha = 0.25 + 0.2 * Math.sin(rtime * 5); ctx.strokeStyle = '#FFE6A0'; ctx.lineWidth = 6;
+        ctx.beginPath(); ctx.arc(0, 0, s * 0.44, 0, 6.29); ctx.stroke(); ctx.globalAlpha = 1;
+      }
+      if (on > 0) { ctx.strokeStyle = '#FFD45E'; ctx.lineWidth = 7; ctx.beginPath();
+        ctx.arc(0, 0, s * 0.47, -Math.PI / 2, -Math.PI / 2 + 2 * Math.PI * on / k.time); ctx.stroke(); }
+    }
+    ctx.restore();
     UI.slots.push([x, sy, s, h]);
   }
 }
@@ -874,17 +1582,31 @@ function drawUpgrades() {
   nine(IMG.bottom_panel_board, 0, BOARD_Y, W, H - BOARD_Y, 100, 0.85);
   const ups = CONFIG.upgrades, y0 = BOARD_Y + CARD_PAD;
   const gap = Math.max(14, Math.min(26, (1920 - CARD_PAD - y0 - ups.length * CARD_H) / (ups.length - 1)));
-  UI.buttons = [];
+  UI.buttons = []; UI.cards = [];
   ups.forEach((u, i) => {
     const y = Math.round(y0 + i * (CARD_H + gap));
+    const pop = Math.max(0, 1 - (rtime - (cardPop[i] || -9)) * 6), mt = rtime - (cardMs[i] || -9), msk = Math.max(0, 1 - mt * 1.4);
+    const sc = 1 + 0.03 * pop + 0.06 * msk * Math.sin(Math.min(1, mt * 3) * Math.PI);
+    ctx.save(); ctx.translate(W / 2, y + CARD_H / 2); ctx.scale(sc, sc); ctx.translate(-W / 2, -(y + CARD_H / 2));
     three(IMG.upgrade_card, CARD_X, y, W - 2 * CARD_X, CARD_H, 70);
+    if (msk > 0) {                                                    // a milestone: the card flashes gold
+      ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.5 * msk;
+      three(IMG.upgrade_card, CARD_X, y, W - 2 * CARD_X, CARD_H, 70);
+      ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
+    }
     const cx = CARD_X + 92;
     fitDraw(IMG[u.icon], cx, y + 0.42 * CARD_H, 124, 104);
     text(`Lv ${S.lv[u.key]}`, cx, y + 0.76 * CARD_H, 28, '#FFFFFF', 4, 'center');
+    if (!maxed(u)) {                                                  // how close the next milestone is
+      const into = (S.lv[u.key] % CONFIG.milestone.every) / CONFIG.milestone.every, bw2 = 96, bx2 = cx - bw2 / 2 - 10, by2 = y + 0.87 * CARD_H;
+      ctx.fillStyle = '#DEC8A2'; roundRect(bx2, by2, bw2, 9, 4.5); ctx.fill();
+      if (into > 0) { ctx.fillStyle = '#F2B33D'; roundRect(bx2, by2, Math.max(9, bw2 * into), 9, 4.5); ctx.fill(); }
+      fitDraw(IMG.fx_star, bx2 + bw2 + 13, by2 + 4.5, 26, 26);
+    }
     const tx = CARD_X + 186;
     ctx.fillStyle = '#DEC8A2'; ctx.fillRect(tx - 18 - 2.5, y + 0.18 * CARD_H, 5, 0.56 * CARD_H);
     text(u.name, tx, y + 0.33 * CARD_H, 34, '#7A4A2A');
-    text(u.show(stat(u.key)), tx, y + 0.61 * CARD_H, 50, '#4A2E1A');
+    text(u.show(stat(u.key)), tx, y + 0.61 * CARD_H, 50 * (1 + 0.14 * pop + 0.2 * msk), '#4A2E1A');
     const bw = 252, bh = 118, bx = W - CARD_X - 26 - bw, by = y + 0.48 * CARD_H - bh / 2;
     const mx = maxed(u), cost = price(u), can = !mx && S.seeds >= cost;
     const pr = UI.pressed && UI.pressed.kind === 'buy' && UI.pressed.i === i ? 0.94 : 1;
@@ -899,7 +1621,8 @@ function drawUpgrades() {
       text(c, sx + sw + 8, bh * 0.585 + 2, 33, can ? '#FFFFFF' : '#EBEBEB', 4);
     }
     ctx.restore();
-    UI.buttons.push([bx, by, bw, bh]);
+    ctx.restore();
+    UI.buttons.push([bx, by, bw, bh]); UI.cards.push([CARD_X, y, W - 2 * CARD_X, CARD_H]);
   });
 }
 function drawToast() {
@@ -912,19 +1635,20 @@ function drawToast() {
   text(toast.s, W / 2, y + 37, 36, '#FFFFFF', 4, 'center');
   ctx.globalAlpha = 1;
 }
-function drawFlyers(dt) {
+function drawFlyers(dt) {   // seeds fly to the seed counter, sugar cubes (gem: true) to the sugar cube counter
   const tx = 10 + IMG.seed.width * 40 / IMG.seed.height, ty = 50;
+  const gx = W - 20 - 230 - 14 + IMG.sugar_cube.width * 40 / IMG.sugar_cube.height, gy = 50;
   for (const f of flyers) {
     f.t += dt;
     if (f.t < 0) continue;
-    const k = clamp(f.t / f.d, 0, 1), e = k * k;
-    const x = f.x0 + (tx - f.x0) * e, y = f.y0 + (ty - f.y0) * e - f.arc * Math.sin(Math.PI * k) * 0.6;
-    const h = 46 - 12 * k, w = IMG.seed.width * h / IMG.seed.height;
-    ctx.drawImage(IMG.seed, x - w / 2, y - h / 2, w, h);
-    if (k >= 1 && !f.done) { f.done = true; seedPulse = 1; }
+    const k = clamp(f.t / f.d, 0, 1), e = k * k, X = f.gem ? gx : tx, Y = f.gem ? gy : ty;
+    const x = f.x0 + (X - f.x0) * e, y = f.y0 + (Y - f.y0) * e - f.arc * Math.sin(Math.PI * k) * 0.6;
+    const img = f.gem ? IMG.sugar_cube : IMG.seed, h = (f.gem ? 58 : 46) - 12 * k, w = img.width * h / img.height;
+    ctx.drawImage(img, x - w / 2, y - h / 2, w, h);
+    if (k >= 1 && !f.done) { f.done = true; if (f.gem) { gemPulse = 1; sfx('gem'); } else { seedPulse = 1; sfx('seed'); } }
   }
   flyers = flyers.filter(f => !f.done);
-  seedPulse = Math.max(0, seedPulse - dt * 5);
+  seedPulse = Math.max(0, seedPulse - dt * 5); gemPulse = Math.max(0, gemPulse - dt * 5);
 }
 function drawFloorUp() {
   const f = floorUp; if (!f) return;
@@ -980,13 +1704,28 @@ function buy(i) {
   const oldMax = stat('health');
   S.lv[u.key]++;
   if (u.key === 'health') hp += stat('health') - oldMax;
+  cardPop[i] = rtime; sfx('buy');                                     // the card bounces; every 10 levels a milestone
+  const cr = UI.cards && UI.cards[i];
+  if (S.lv[u.key] % CONFIG.milestone.every === 0) {
+    cardMs[i] = rtime; sfx('milestone');
+    if (cr) { burstSparkles(cr[0] + 320, cr[1] + 100, 16, 100, 48); uiFloats.push({ x: cr[0] + 440, y: cr[1] + 70, s: msText(u), t: 0 }); }
+  } else if (cr) burstSparkles(cr[0] + 250 + rnd(0, 120), cr[1] + 105, 4, 40, 30);
   save(); return true;
 }
 cv.addEventListener('pointerdown', ev => {
+  audioOn();                                                          // sound can only start after a tap
+  if (offline) { if (inside(toLogical(ev), UI.offlineBtn)) collectOffline(); return; }
+  if (notices.length && !floorUp) { if (inside(toLogical(ev), UI.noticeBtn)) { notices.shift(); save(); } return; }
   if (floorUp) return;
   const p = toLogical(ev);
   UI.buttons.forEach((b, i) => { if (inside(p, b)) { UI.pressed = { kind: 'buy', i }; buy(i); holdT = 0.45; } });
-  UI.slots.forEach((b, i) => { if (inside(p, b)) { UI.pressed = { kind: 'slot', i }; toast = { s: 'Skills are coming soon', t: 0 }; } });
+  UI.slots.forEach((b, i) => {
+    if (!inside(p, b)) return;
+    UI.pressed = { kind: 'slot', i };
+    const k = CONFIG.skills[i];
+    if (skillOpen(k)) useSkill(i);
+    else toast = { s: `${k.name}: unlocks at ${Math.ceil(k.at / CONFIG.wavesPerFloor)}-${(k.at - 1) % CONFIG.wavesPerFloor + 1}`, t: 0 };
+  });
   if (inside(p, UI.dps)) toast = { s: `Your DPS / this wave needs ${fmt(Math.ceil(WAVE.rec))}`, t: 0 };
   WAVE.muts.forEach((k, i) => { if (inside(p, sideRect(i))) sideInfo = { i, t: time }; });
   if (inside(p, [830, 10, 230, 80])) { UI.pressed = { kind: 'gems' }; resetT = 3; toast = { s: 'Hold 3 s to restart from zero', t: 0 }; }
@@ -1019,30 +1758,49 @@ function resize() {
 function frame(now) {
   const dt = Math.min(0.05, (now - last) / 1000 || 0.016); last = now;
   if (window.__simulating) { requestAnimationFrame(frame); return; }
-  update(dt); updateHold(dt);
+  rtime += dt;
+  let k = 1;                                                          // slow motion on the last kill of a wave
+  if (slowmo) { slowmo.t += dt; if (slowmo.t >= slowmo.dur) slowmo = null; else k = CONFIG.slowmo.scale; }
+  if (!offline && !(notices.length && !floorUp)) { update(dt * k); updateHold(dt); }   // a popup pauses the fight
+  earnT += dt;                                                        // seeds/sec, averaged slowly, for offline seeds
+  if (earnT >= 1 && !offline && !floorUp) { earnT = 0; S.earnRate = (S.earnRate || 0) * 0.97 + seedRate() * 0.03; }
   const glow = hp < stat('health') * CONFIG.lowHp.below ? 0.5 + 0.5 * lowHpK() : 0;
   lowGlow += (glow - lowGlow) * Math.min(1, dt * 6);
   if (toast) { toast.t += dt; if (toast.t > 1.4) toast = null; }
+  if (flashFx) { flashFx.t += dt; if (flashFx.t > flashFx.d) flashFx = null; }
+  for (const l of later.slice()) if (rtime >= l.at) { notices.push(l.n); later.splice(later.indexOf(l), 1); }
+  punch = Math.max(0, punch - dt * 2.6);
+  const bossOn = !!bossWarn || enemies.some(e => CONFIG.enemies[e.kind].boss);
+  bossDim += ((bossOn && !floorUp ? CONFIG.bossFx.dim : 0) - bossDim) * Math.min(1, dt * 3);
   saveT += dt; if (saveT > 3) { saveT = 0; save(); }
   ctx.setTransform(cv.width / W, 0, 0, cv.height / H, 0, 0);
   ctx.fillStyle = '#7A4E2C'; ctx.fillRect(0, 0, W, H);
   drawFight();
+  drawBossWarn(dt);
   drawTop();
   drawStageLine();
+  drawBossBar(dt);
   drawSide();
+  drawCombo(dt);
+  drawStamps(dt);
+  drawWaveIntro(dt);
   drawUpgrades();
   drawBand();
+  drawUiFloats(dt);
+  drawSparkles(dt);
   drawToast();
   drawFlyers(dt);
   drawFloorUp();
+  drawNotice(dt);
+  drawOffline(dt);
   requestAnimationFrame(frame);
 }
 window.addEventListener('resize', resize);
-document.addEventListener('visibilitychange', () => { if (document.hidden) save(); });
+document.addEventListener('visibilitychange', () => { if (document.hidden) save(); else checkOffline(); });
 window.addEventListener('pagehide', save);
 
 load().then(() => {
-  restore();
+  restore(); checkOffline();
   hp = stat('health');
   resize(); startWave();
   document.getElementById('loading').remove();

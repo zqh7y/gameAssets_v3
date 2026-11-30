@@ -1,0 +1,337 @@
+{
+ "boss_brute": {
+  "on_screen": 0.5892,
+  "height_on_screen": 175,
+  "frame_size": [
+   458,
+   412
+  ],
+  "style": "poses",
+  "poses": true,
+  "pose_scale": 1.074,
+  "sheet": "enemies/boss/poses/gemini/gemini_boss_brute_poses.png",
+  "walk": {
+   "file": "boss_brute_walk.png",
+   "frames": 8,
+   "fps": 7,
+   "loop": true,
+   "stomp_frames": [
+    2,
+    6
+   ]
+  },
+  "attack": {
+   "file": "boss_brute_attack.png",
+   "frames": 8,
+   "fps": 10,
+   "hit_frame": 4
+  },
+  "attack2": {
+   "file": "boss_brute_attack2.png",
+   "frames": 8,
+   "fps": 10,
+   "hit_frame": 4
+  },
+  "roar": {
+   "file": "boss_brute_roar.png",
+   "frames": 8,
+   "fps": 12,
+   "loop": true
+  },
+  "feet_y": 401,
+  "center_x": 227.0,
+  "death": {
+   "files": [
+    "boss_brute_death_0.png",
+    "boss_brute_death_1.png"
+   ],
+   "frames": 22,
+   "fps": 24,
+   "center_x": 715.0,
+   "ground_y": 739,
+   "floor_y": 739.0,
+   "size": [
+    1432,
+    748
+   ],
+   "splash_frame": 1
+  },
+  "fly_height_on_screen": 0
+ },
+ "boss_warrior": {
+  "on_screen": 0.6154,
+  "height_on_screen": 160,
+  "frame_size": [
+   432,
+   372
+  ],
+  "style": "poses",
+  "poses": true,
+  "pose_scale": 0.9339,
+  "sheet": "enemies/boss/poses/gemini/gemini_boss_warrior_poses.png",
+  "walk": {
+   "file": "boss_warrior_walk.png",
+   "frames": 8,
+   "fps": 7,
+   "loop": true,
+   "stomp_frames": [
+    2,
+    6
+   ]
+  },
+  "attack": {
+   "file": "boss_warrior_attack.png",
+   "frames": 8,
+   "fps": 10,
+   "hit_frame": 4
+  },
+  "attack2": {
+   "file": "boss_warrior_attack2.png",
+   "frames": 8,
+   "fps": 10,
+   "hit_frame": 4
+  },
+  "roar": {
+   "file": "boss_warrior_roar.png",
+   "frames": 8,
+   "fps": 12,
+   "loop": true
+  },
+  "feet_y": 361,
+  "center_x": 173.0,
+  "death": {
+   "files": [
+    "boss_warrior_death_0.png",
+    "boss_warrior_death_1.png"
+   ],
+   "frames": 22,
+   "fps": 24,
+   "center_x": 640.0,
+   "ground_y": 648,
+   "floor_y": 648.0,
+   "size": [
+    1281,
+    657
+   ],
+   "splash_frame": 1
+  },
+  "fly_height_on_screen": 0
+ },
+ "boss_mandible": {
+  "on_screen": 0.6089,
+  "height_on_screen": 165,
+  "frame_size": [
+   413,
+   389
+  ],
+  "style": "poses",
+  "poses": true,
+  "pose_scale": 1.0028,
+  "sheet": "enemies/boss/poses/gemini/gemini_boss_mandible_poses.png",
+  "walk": {
+   "file": "boss_mandible_walk.png",
+   "frames": 8,
+   "fps": 7,
+   "loop": true,
+   "stomp_frames": [
+    2,
+    6
+   ]
+  },
+  "attack": {
+   "file": "boss_mandible_attack.png",
+   "frames": 8,
+   "fps": 10,
+   "hit_frame": 4
+  },
+  "attack2": {
+   "file": "boss_mandible_attack2.png",
+   "frames": 8,
+   "fps": 10,
+   "hit_frame": 4
+  },
+  "roar": {
+   "file": "boss_mandible_roar.png",
+   "frames": 8,
+   "fps": 12,
+   "loop": true
+  },
+  "feet_y": 378,
+  "center_x": 206.5,
+  "death": {
+   "files": [
+    "boss_mandible_death_0.png",
+    "boss_mandible_death_1.png"
+   ],
+   "frames": 22,
+   "fps": 24,
+   "center_x": 640.0,
+   "ground_y": 675,
+   "floor_y": 675.0,
+   "size": [
+    1281,
+    684
+   ],
+   "splash_frame": 1
+  },
+  "fly_height_on_screen": 0
+ },
+ "boss_king": {
+  "on_screen": 0.6226,
+  "height_on_screen": 165,
+  "frame_size": [
+   384,
+   338
+  ],
+  "style": "poses",
+  "poses": true,
+  "pose_scale": 0.9213,
+  "sheet": "enemies/boss/poses/gemini/gemini_boss_king_poses.png",
+  "walk": {
+   "file": "boss_king_walk.png",
+   "frames": 8,
+   "fps": 7,
+   "loop": true,
+   "stomp_frames": [
+    2,
+    6
+   ]
+  },
+  "attack": {
+   "file": "boss_king_attack.png",
+   "frames": 8,
+   "fps": 10,
+   "hit_frame": 4
+  },
+  "attack2": {
+   "file": "boss_king_attack2.png",
+   "frames": 8,
+   "fps": 10,
+   "hit_frame": 4
+  },
+  "roar": {
+   "file": "boss_king_roar.png",
+   "frames": 8,
+   "fps": 12,
+   "loop": true
+  },
+  "feet_y": 327,
+  "center_x": 162.0,
+  "death": {
+   "files": [
+    "boss_king_death_0.png",
+    "boss_king_death_1.png"
+   ],
+   "frames": 22,
+   "fps": 24,
+   "center_x": 645.0,
+   "ground_y": 659,
+   "floor_y": 659.0,
+   "size": [
+    1292,
+    668
+   ],
+   "splash_frame": 1
+  },
+  "fly_height_on_screen": 0
+ },
+ "boss_quad": {
+  "on_screen": 0.5952,
+  "height_on_screen": 175,
+  "frame_size": [
+   401,
+   384
+  ],
+  "style": "poses",
+  "poses": true,
+  "pose_scale": 1.0882,
+  "sheet": "enemies/boss/poses/gemini/gemini_boss_quad_poses.png",
+  "walk": {
+   "file": "boss_quad_walk.png",
+   "frames": 8,
+   "fps": 7,
+   "loop": true,
+   "stomp_frames": [
+    2,
+    6
+   ]
+  },
+  "attack": {
+   "file": "boss_quad_attack.png",
+   "frames": 8,
+   "fps": 10,
+   "hit_frame": 4
+  },
+  "attack2": {
+   "file": "boss_quad_attack2.png",
+   "frames": 8,
+   "fps": 10,
+   "hit_frame": 4
+  },
+  "roar": {
+   "file": "boss_quad_roar.png",
+   "frames": 8,
+   "fps": 12,
+   "loop": true
+  },
+  "feet_y": 373,
+  "center_x": 161.5,
+  "death": {
+   "files": [
+    "boss_quad_death_0.png",
+    "boss_quad_death_1.png"
+   ],
+   "frames": 22,
+   "fps": 24,
+   "center_x": 508.5,
+   "ground_y": 732,
+   "floor_y": 732.0,
+   "size": [
+    1019,
+    741
+   ],
+   "splash_frame": 1
+  },
+  "fly_height_on_screen": 0
+ },
+ "boss_radioactive": {
+  "on_screen": 0.5923,
+  "height_on_screen": 170,
+  "frame_size": [
+   588,
+   381
+  ],
+  "style": "bug",
+  "walk": {
+   "file": "boss_radioactive_walk.png",
+   "frames": 8,
+   "fps": 11,
+   "loop": true
+  },
+  "attack": {
+   "file": "boss_radioactive_bite.png",
+   "frames": 8,
+   "fps": 12,
+   "hit_frame": 4
+  },
+  "feet_y": 372,
+  "center_x": 293.5,
+  "death": {
+   "files": [
+    "boss_radioactive_death_0.png",
+    "boss_radioactive_death_1.png"
+   ],
+   "frames": 22,
+   "fps": 24,
+   "center_x": 763.5,
+   "ground_y": 714,
+   "floor_y": 714.0,
+   "size": [
+    1528,
+    723
+   ],
+   "splash_frame": 1
+  },
+  "fly_height_on_screen": 0
+ }
+}

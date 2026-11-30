@@ -1,0 +1,433 @@
+{
+ "fruit": "cherry",
+ "gun": "sniper",
+ "frame_size": [
+  672,
+  329
+ ],
+ "ground_y": 299,
+ "body_center_x": 336,
+ "strips": {
+  "idle": {
+   "file": "cherry_sniper_idle.png",
+   "frames": 1
+  },
+  "walk": {
+   "file": "cherry_sniper_walk.png",
+   "frames": 8,
+   "fps": 10,
+   "loop": true
+  },
+  "shoot": {
+   "file": "cherry_sniper_shoot.png",
+   "frames": 23,
+   "fps": 24,
+   "loop": false
+  }
+ },
+ "events": [
+  {
+   "frame": 0,
+   "spawn": [
+    "bullet",
+    "smoke"
+   ]
+  },
+  {
+   "frame": 15,
+   "spawn": [
+    "shell"
+   ]
+  }
+ ],
+ "idle": {
+  "muzzle": [
+   559.1,
+   164.8
+  ],
+  "angle": 0.0,
+  "eject": [
+   414.3,
+   165.4
+  ]
+ },
+ "walk": [
+  {
+   "muzzle": [
+    559.1,
+    164.8
+   ],
+   "angle": 0.0,
+   "eject": [
+    414.3,
+    165.4
+   ]
+  },
+  {
+   "muzzle": [
+    563.9,
+    166.0
+   ],
+   "angle": -1.8,
+   "eject": [
+    419.3,
+    162.2
+   ]
+  },
+  {
+   "muzzle": [
+    566.0,
+    166.5
+   ],
+   "angle": -2.5,
+   "eject": [
+    421.3,
+    160.9
+   ]
+  },
+  {
+   "muzzle": [
+    563.9,
+    166.0
+   ],
+   "angle": -1.8,
+   "eject": [
+    419.3,
+    162.2
+   ]
+  },
+  {
+   "muzzle": [
+    559.1,
+    164.8
+   ],
+   "angle": -0.0,
+   "eject": [
+    414.3,
+    165.4
+   ]
+  },
+  {
+   "muzzle": [
+    554.0,
+    152.3
+   ],
+   "angle": 1.8,
+   "eject": [
+    409.4,
+    157.4
+   ]
+  },
+  {
+   "muzzle": [
+    551.9,
+    147.2
+   ],
+   "angle": 2.5,
+   "eject": [
+    407.3,
+    154.2
+   ]
+  },
+  {
+   "muzzle": [
+    554.0,
+    152.3
+   ],
+   "angle": 1.8,
+   "eject": [
+    409.4,
+    157.4
+   ]
+  }
+ ],
+ "shoot": [
+  {
+   "muzzle": [
+    515.2,
+    114.7
+   ],
+   "angle": 14.6,
+   "eject": [
+    375.3,
+    151.8
+   ]
+  },
+  {
+   "muzzle": [
+    520.1,
+    119.1
+   ],
+   "angle": 13.1,
+   "eject": [
+    379.4,
+    152.6
+   ]
+  },
+  {
+   "muzzle": [
+    529.6,
+    128.3
+   ],
+   "angle": 10.2,
+   "eject": [
+    387.3,
+    154.6
+   ]
+  },
+  {
+   "muzzle": [
+    539.6,
+    139.0
+   ],
+   "angle": 7.0,
+   "eject": [
+    396.0,
+    157.4
+   ]
+  },
+  {
+   "muzzle": [
+    548.1,
+    149.4
+   ],
+   "angle": 4.1,
+   "eject": [
+    403.7,
+    160.4
+   ]
+  },
+  {
+   "muzzle": [
+    554.1,
+    157.5
+   ],
+   "angle": 1.9,
+   "eject": [
+    409.5,
+    163.0
+   ]
+  },
+  {
+   "muzzle": [
+    557.5,
+    162.5
+   ],
+   "angle": 0.6,
+   "eject": [
+    412.8,
+    164.7
+   ]
+  },
+  {
+   "muzzle": [
+    559.1,
+    164.8
+   ],
+   "angle": 0.0,
+   "eject": [
+    414.3,
+    165.4
+   ]
+  },
+  {
+   "muzzle": [
+    559.1,
+    164.8
+   ],
+   "angle": 0.0,
+   "eject": [
+    414.3,
+    165.4
+   ]
+  },
+  {
+   "muzzle": [
+    559.1,
+    164.8
+   ],
+   "angle": 0.0,
+   "eject": [
+    414.3,
+    165.4
+   ]
+  },
+  {
+   "muzzle": [
+    559.1,
+    164.8
+   ],
+   "angle": 0.0,
+   "eject": [
+    414.3,
+    165.4
+   ]
+  },
+  {
+   "muzzle": [
+    559.1,
+    164.8
+   ],
+   "angle": 0.0,
+   "eject": [
+    414.3,
+    165.4
+   ]
+  },
+  {
+   "muzzle": [
+    559.1,
+    164.8
+   ],
+   "angle": 0.0,
+   "eject": [
+    414.3,
+    165.4
+   ]
+  },
+  {
+   "muzzle": [
+    559.1,
+    164.8
+   ],
+   "angle": 0.0,
+   "eject": [
+    414.3,
+    165.4
+   ]
+  },
+  {
+   "muzzle": [
+    559.1,
+    164.8
+   ],
+   "angle": 0.0,
+   "eject": [
+    414.3,
+    165.4
+   ]
+  },
+  {
+   "muzzle": [
+    559.1,
+    164.8
+   ],
+   "angle": 0.0,
+   "eject": [
+    414.3,
+    165.4
+   ]
+  },
+  {
+   "muzzle": [
+    559.1,
+    164.8
+   ],
+   "angle": 0.0,
+   "eject": [
+    414.3,
+    165.4
+   ]
+  },
+  {
+   "muzzle": [
+    559.1,
+    164.8
+   ],
+   "angle": 0.0,
+   "eject": [
+    414.3,
+    165.4
+   ]
+  },
+  {
+   "muzzle": [
+    559.1,
+    164.8
+   ],
+   "angle": 0.0,
+   "eject": [
+    414.3,
+    165.4
+   ]
+  },
+  {
+   "muzzle": [
+    559.1,
+    164.8
+   ],
+   "angle": 0.0,
+   "eject": [
+    414.3,
+    165.4
+   ]
+  },
+  {
+   "muzzle": [
+    559.1,
+    164.8
+   ],
+   "angle": 0.0,
+   "eject": [
+    414.3,
+    165.4
+   ]
+  },
+  {
+   "muzzle": [
+    559.1,
+    164.8
+   ],
+   "angle": 0.0,
+   "eject": [
+    414.3,
+    165.4
+   ]
+  },
+  {
+   "muzzle": [
+    559.1,
+    164.8
+   ],
+   "angle": 0.0,
+   "eject": [
+    414.3,
+    165.4
+   ]
+  }
+ ],
+ "bullet": {
+  "file": "fx/sniper_bullet.png",
+  "speed_px_per_s": 5812,
+  "anchor": "the tip of the sprite is at its right edge, middle"
+ },
+ "smoke": {
+  "file": "fx/sniper_smoke.png",
+  "start_scale": 0.33,
+  "end_scale": 1.0,
+  "life_s": 0.8,
+  "drift_px_per_s": [
+   34,
+   -29
+  ],
+  "start_alpha": 0.8
+ },
+ "shell": {
+  "file": "fx/sniper_shell.png",
+  "start_velocity_px_per_s": [
+   -53,
+   -204
+  ],
+  "random_px_per_s": [
+   29,
+   36
+  ],
+  "gravity_px_per_s2": 922,
+  "spin_deg_per_s": [
+   600,
+   960
+  ],
+  "bounce": 0.32,
+  "lands_on": "ground_y +- 12 px, then lies flat; fade after 1.5 s"
+ }
+}

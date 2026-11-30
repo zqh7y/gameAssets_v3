@@ -1,4 +1,4 @@
-"""The kitchen with the enemies: the cherry holds the counter while small ants, fast ants and the butterfly come at
+"""The kitchen with the enemies (the Nov 29 set: the clips still show the butterfly, dropped Nov 30): the cherry holds the counter while small ants, fast ants and the butterfly come at
 it, and it pops every one of them apart (the mouse was dropped Nov 29: Artem removed it from the game). Real art and the real strips throughout. No other
 fruits: Artem only uses the cherry for now.
 
@@ -43,7 +43,12 @@ KINDS = {
     'fast': dict(strip='ant_fast_walk.png', fps=18, sc=0.5 * 0.220 / CHERRY, speed=17.0, hp=3, death='fast',
                  splash='ant_fast'),
     'butterfly': dict(strip='butterfly_fly.png', fps=18, sc=0.181 / CHERRY, speed=16.0, hp=3, death='butterfly',
-                      splash='butterfly', fly=True),
+                      splash='butterfly', fly=True),      # dropped Nov 30 (its files are in squished_assets/unused/)
+    # Nov 30: every enemy is an ant; the mixed ants Artem kept, at their main-screen size (on_screen / the cherry's 0.455)
+    'fire_ant': dict(strip='ant_enemies/fire_ant_walk.png', fps=24, sc=0.3085 / 0.455, splash='fire_ant'),
+    'wasp_ant': dict(strip='ant_enemies/wasp_ant_fly.png', fps=24, sc=0.3117 / 0.455, splash='wasp_ant', fly=True),
+    'butterfly_ant': dict(strip='ant_enemies/butterfly_ant_fly.png', fps=18, sc=0.3509 / 0.455, splash='butterfly_ant',
+                          fly=True),
 }
 # who comes, when, where its centre starts (None: just off the right edge), and its wave (0 = the first one shown)
 # floor 2's waves come in after the floor-up screen (it starts about 10 frames after wave 10 is cleared, at ~183)
@@ -78,7 +83,7 @@ def kind(name):
     """the kind's frames (facing left, at scene size) and their measures"""
     if name not in _K:
         k = dict(KINDS[name])
-        k['frames'] = [scaled(f, k['sc'], flip=True) for f in SP.load_strip(A + k['strip'], 8)]
+        k['frames'] = [scaled(f, k['sc'], flip=True) for f in SP.load_strip(AD.in_use_or_unused(A + k['strip']), 8)]
         al = [np.asarray(f)[..., 3] > 60 for f in k['frames']]
         k['w'], k['h'] = k['frames'][0].size
         k['feet'] = max(np.where(a.any(1))[0].max() for a in al)
@@ -94,7 +99,7 @@ def kind(name):
 def splash_strip(name, v):
     cache = kind(name)['splash_cache']
     if v not in cache:
-        cache[v] = SP.load_strip(A + f"death_splashes/{KINDS[name]['splash']}_splash_{v}_anim.png", 14)
+        cache[v] = SP.load_strip(AD.in_use_or_unused(A + f"death_splashes/{KINDS[name]['splash']}_splash_{v}_anim.png"), 14)
     return cache[v]
 
 

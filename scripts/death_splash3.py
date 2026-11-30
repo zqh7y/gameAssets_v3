@@ -38,6 +38,16 @@ UNITS = {
     'hedgehog':    ((128, 92, 64), 142),
     'squirrel':    ((176, 108, 62), 158),
     'wasp':        ((228, 186, 50), 145),
+    # Nov 30: every enemy is an ant now (the Nov 29 animals above are dropped): the mixed ants and the 6 boss ants
+    'fire_ant':         ((200, 64, 36), 210),
+    'wasp_ant':         ((228, 186, 50), 230),
+    'butterfly_ant':    ((138, 134, 128), 200),
+    'boss_brute':       ((60, 56, 64), 260),
+    'boss_warrior':     ((70, 64, 70), 240),
+    'boss_mandible':    ((110, 36, 44), 240),
+    'boss_king':        ((150, 30, 44), 240),
+    'boss_quad':        ((64, 58, 70), 200),
+    'boss_radioactive': ((110, 210, 70), 280),
 }
 
 

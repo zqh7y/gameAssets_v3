@@ -1,0 +1,122 @@
+{
+ "fire_ant": {
+  "on_screen": 0.3085,
+  "height_on_screen": 62,
+  "frame_size": [
+   444,
+   269
+  ],
+  "style": "bug",
+  "walk": {
+   "file": "fire_ant_walk.png",
+   "frames": 8,
+   "fps": 24,
+   "loop": true
+  },
+  "attack": {
+   "file": "fire_ant_bite.png",
+   "frames": 8,
+   "fps": 12,
+   "hit_frame": 4
+  },
+  "feet_y": 260,
+  "center_x": 221.5,
+  "death": {
+   "files": [
+    "fire_ant_death_0.png",
+    "fire_ant_death_1.png"
+   ],
+   "frames": 22,
+   "fps": 24,
+   "center_x": 576.5,
+   "ground_y": 502,
+   "floor_y": 502.0,
+   "size": [
+    1154,
+    511
+   ],
+   "splash_frame": 1
+  },
+  "fly_height_on_screen": 0
+ },
+ "wasp_ant": {
+  "on_screen": 0.3117,
+  "height_on_screen": 72,
+  "frame_size": [
+   491,
+   308
+  ],
+  "style": "fly",
+  "walk": {
+   "file": "wasp_ant_fly.png",
+   "frames": 8,
+   "fps": 24,
+   "loop": true
+  },
+  "attack": {
+   "file": "wasp_ant_sting.png",
+   "frames": 8,
+   "fps": 12,
+   "hit_frame": 4
+  },
+  "feet_y": 299,
+  "center_x": 245.0,
+  "death": {
+   "files": [
+    "wasp_ant_death_0.png",
+    "wasp_ant_death_1.png"
+   ],
+   "frames": 22,
+   "fps": 24,
+   "center_x": 637.0,
+   "ground_y": 576,
+   "floor_y": 1217.7,
+   "size": [
+    1276,
+    1226
+   ],
+   "splash_frame": 8
+  },
+  "fly_height_on_screen": 200
+ },
+ "butterfly_ant": {
+  "on_screen": 0.3509,
+  "height_on_screen": 100,
+  "frame_size": [
+   444,
+   378
+  ],
+  "style": "fly",
+  "walk": {
+   "file": "butterfly_ant_fly.png",
+   "frames": 8,
+   "fps": 18,
+   "loop": true
+  },
+  "attack": {
+   "file": "butterfly_ant_sting.png",
+   "frames": 8,
+   "fps": 12,
+   "hit_frame": 4
+  },
+  "feet_y": 369,
+  "center_x": 221.5,
+  "death": {
+   "files": [
+    "butterfly_ant_death_0.png",
+    "butterfly_ant_death_1.png"
+   ],
+   "frames": 22,
+   "fps": 24,
+   "center_x": 576.5,
+   "ground_y": 709,
+   "floor_y": 1279.0,
+   "size": [
+    1154,
+    1288
+   ],
+   "splash_frame": 8
+  },
+  "fly_height_on_screen": 200
+ }
+}

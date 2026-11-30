@@ -126,12 +126,12 @@ def fight():
     bullet = Image.open(fx + 'ak47_bullet.png').convert('RGBA')
     for x in (mz[0] + 260, mz[0] + 520):
         SP.put(sc, bullet, x, mz[1] + 2, 0, 1.0, anchor=(1.0, 0.5))
-    for name, x, fi in (('ant', 1180, 1), ('ant', 1420, 5), ('fast', 1640, 2), ('ant', 1990, 3)):
+    for name, x, fi in (('ant', 1180, 1), ('fire_ant', 1420, 5), ('fast', 1640, 2), ('ant', 1990, 3)):
         k = EK.kind(name)
         sc.alpha_composite(k['frames'][fi], (int(x - k['w'] / 2), int(G - k['feet'])))
     k = EK.kind('ant')
     SP.put(sc, SP.load_strip(fx + 'hit_spark_1.png', 5)[1], 1180 - k['w'] / 2 + k['left'] + 16, G - 60, 0, 1.0)
-    SP.put(sc, EK.kind('butterfly')['frames'][2], 1250, G - 640, -4, 1.0)
+    SP.put(sc, EK.kind('butterfly_ant')['frames'][2], 1250, G - 640, -4, 1.0)   # Nov 30: the butterfly ant
     fr = sc.resize((KA.W, KA.H), Image.LANCZOS)
     room.alpha_composite(fr.crop((0, -EK.DY, KA.W, KA.H)), (0, 0))
     big = room.resize((W, int(round(KA.H * KS))), Image.LANCZOS)
@@ -242,7 +242,10 @@ def main():
     LAYOUT['units_on_screen'] = dict(note='multiply the art (every strip of the unit) by this', cherry=round(f, 4),
                                      small_ant=round(f * EK.KINDS['ant']['sc'], 4),
                                      fast_ant=round(f * EK.KINDS['fast']['sc'], 4),
-                                     butterfly=round(f * EK.KINDS['butterfly']['sc'], 4))
+                                     fire_ant=round(f * EK.KINDS['fire_ant']['sc'], 4),
+                                     wasp_ant=round(f * EK.KINDS['wasp_ant']['sc'], 4),
+                                     butterfly_ant=round(f * EK.KINDS['butterfly_ant']['sc'], 4),
+                                     bosses='squished_assets/anim_export/bosses/bosses.json: on_screen of each boss')
     json.dump(dict(screen=[W, H], note='x, y, width, height in px on a 1080 x 1920 portrait screen', **LAYOUT),
               open(M + 'layout.json', 'w'), indent=1)
     return out

@@ -18,6 +18,19 @@ Later on Nov 29 (Artem): the DPS box between the seeds and the sugar cubes (Arte
 button deleted ("its useless"; its art is in unused/ui/main_screen/); no health bars over enemies; the fight's edges glow
 red when the cherry's health is low; the juice splashes fade away every new wave; every enemy keeps one size.
 
+Nov 30 (Artem: "do everything except the 7. use gemini tho."; all new art from Gemini):
+  - every enemy is an ant: small, fast, fire (groups of 3), wasp ant (flies, stings), butterfly ant (flies high); wave 10
+    of every floor has one of 6 mutant ant bosses (squished_assets/enemies/boss/), which drops sugar cubes
+  - the 6 skill slots work (squished_assets/ui/skills/README.txt), a fruit friend for every boss beaten (they stand on
+    the back of the counter and shoot), a stronger gun for the cherry every 5 floors
+  - sounds (made in code for now), kill streaks (the combo badge) and DOUBLE!/TRIPLE!, WAVE CLEAR! with bonus seeds,
+    PERFECT! (x2 when nothing touched the cherry), slow motion on a wave's last kill, a milestone every 10 upgrade
+    levels (gold flash and star), seeds earned while away (the moon popup)
+  - later the same day (Artem: boss moves, cooler alerts, a better combo, a dramatic boss wave, a better boss bar): the
+    bosses move with Gemini's poses (hands, head, roar), the WARNING before a boss, the dark kitchen, stomps, the new
+    boss bar with the boss's face, the combo badge, the winged banner: squished_assets/ui/drama/README.txt
+  The mockup shows the fight's layout (it now has a butterfly ant and a fire ant); the play test shows all of it moving.
+
 SCREEN, TOP TO BOTTOM
   0-558      the fight: the whole kitchen (squished_assets/battle_area/kitchen, its README tells how it moves)
              scaled 0.785 (= 1080 / 1376) to fit the width, cut at y 558, just under the counter top.
@@ -91,8 +104,10 @@ HOW IT BEHAVES (suggested, Artem can change it)
   - Every new wave the last wave's juice splashes fade away in 0.5 s, so each wave starts on a clean floor (Artem).
 
 UNIT SIZES ON THIS SCREEN (multiply the art by these; the same for walk, shoot, bite and death strips)
-  cherry 0.455   small ant 0.268 and fast ant 0.227 (ants at half size, as Artem asked)   butterfly 0.373
-  (= the unit table's scale x 2.060; ants x 1.030). The mouse was dropped (Nov 29).
+  cherry 0.455   small ant 0.268 and fast ant 0.227 (ants at half size, as Artem asked)
+  (= the unit table's scale x 2.060; ants x 1.030). The mouse was dropped (Nov 29), the butterfly on Nov 30.
+  Nov 30: fire ant 0.3085, wasp ant 0.3117, butterfly ant 0.3509 (anim_export/ant_enemies/ant_enemies.json "on_screen");
+  the bosses about 0.59-0.62 (anim_export/bosses/bosses.json "on_screen", 160-175 px tall on screen).
   Every enemy is always its own size: no road, mutation or split makes it bigger or smaller (Artem).
   death splashes lie flat on the counter: turn to a random angle, then squash to 50% height; they fade away when the
   next wave starts.

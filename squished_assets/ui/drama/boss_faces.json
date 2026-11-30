@@ -1,0 +1,41 @@
+{
+ "note": "the face of each boss in its approved picture (x0, y0, x1, y1), for the boss health bar medallion",
+ "faces": {
+  "boss_brute": [
+   155,
+   20,
+   265,
+   130
+  ],
+  "boss_warrior": [
+   115,
+   25,
+   245,
+   155
+  ],
+  "boss_mandible": [
+   120,
+   30,
+   280,
+   190
+  ],
+  "boss_king": [
+   180,
+   15,
+   290,
+   125
+  ],
+  "boss_quad": [
+   35,
+   10,
+   235,
+   210
+  ],
+  "boss_radioactive": [
+   195,
+   15,
+   365,
+   185
+  ]
+ }
+}

@@ -1,0 +1,227 @@
+{
+ "fruit": "cherry",
+ "gun": "uzi",
+ "frame_size": [
+  498,
+  329
+ ],
+ "ground_y": 299,
+ "body_center_x": 249,
+ "strips": {
+  "idle": {
+   "file": "cherry_uzi_idle.png",
+   "frames": 1
+  },
+  "walk": {
+   "file": "cherry_uzi_walk.png",
+   "frames": 8,
+   "fps": 10,
+   "loop": true
+  },
+  "shoot": {
+   "file": "cherry_uzi_shoot.png",
+   "frames": 4,
+   "fps": 24,
+   "loop": true
+  }
+ },
+ "events": [
+  {
+   "frame": 0,
+   "spawn": [
+    "bullet",
+    "smoke",
+    "shell"
+   ]
+  },
+  {
+   "frame": 2,
+   "spawn": [
+    "bullet",
+    "smoke",
+    "shell"
+   ]
+  }
+ ],
+ "idle": {
+  "muzzle": [
+   443.9,
+   142.6
+  ],
+  "angle": 6.0,
+  "eject": [
+   386.7,
+   144.9
+  ]
+ },
+ "walk": [
+  {
+   "muzzle": [
+    443.9,
+    142.6
+   ],
+   "angle": 6.0,
+   "eject": [
+    386.7,
+    144.9
+   ]
+  },
+  {
+   "muzzle": [
+    446.6,
+    145.8
+   ],
+   "angle": 4.2,
+   "eject": [
+    389.4,
+    146.3
+   ]
+  },
+  {
+   "muzzle": [
+    447.6,
+    147.0
+   ],
+   "angle": 3.5,
+   "eject": [
+    390.4,
+    146.8
+   ]
+  },
+  {
+   "muzzle": [
+    446.6,
+    145.8
+   ],
+   "angle": 4.2,
+   "eject": [
+    389.4,
+    146.3
+   ]
+  },
+  {
+   "muzzle": [
+    443.9,
+    142.6
+   ],
+   "angle": 6.0,
+   "eject": [
+    386.7,
+    144.9
+   ]
+  },
+  {
+   "muzzle": [
+    433.3,
+    126.0
+   ],
+   "angle": 7.8,
+   "eject": [
+    376.2,
+    130.1
+   ]
+  },
+  {
+   "muzzle": [
+    428.7,
+    119.4
+   ],
+   "angle": 8.5,
+   "eject": [
+    371.7,
+    124.1
+   ]
+  },
+  {
+   "muzzle": [
+    433.3,
+    126.0
+   ],
+   "angle": 7.8,
+   "eject": [
+    376.2,
+    130.1
+   ]
+  }
+ ],
+ "shoot": [
+  {
+   "muzzle": [
+    426.2,
+    134.0
+   ],
+   "angle": 15.5,
+   "eject": [
+    370.2,
+    145.7
+   ]
+  },
+  {
+   "muzzle": [
+    438.7,
+    139.5
+   ],
+   "angle": 8.8,
+   "eject": [
+    381.7,
+    144.7
+   ]
+  },
+  {
+   "muzzle": [
+    428.9,
+    135.0
+   ],
+   "angle": 14.1,
+   "eject": [
+    372.6,
+    145.3
+   ]
+  },
+  {
+   "muzzle": [
+    439.5,
+    140.0
+   ],
+   "angle": 8.4,
+   "eject": [
+    382.5,
+    144.7
+   ]
+  }
+ ],
+ "bullet": {
+  "file": "fx/uzi_bullet.png",
+  "speed_px_per_s": 2733,
+  "anchor": "the tip of the sprite is at its right edge, middle"
+ },
+ "smoke": {
+  "file": "fx/uzi_smoke.png",
+  "start_scale": 0.33,
+  "end_scale": 1.0,
+  "life_s": 0.8,
+  "drift_px_per_s": [
+   14,
+   -12
+  ],
+  "start_alpha": 0.8
+ },
+ "shell": {
+  "file": "fx/uzi_shell.png",
+  "start_velocity_px_per_s": [
+   -23,
+   -87
+  ],
+  "random_px_per_s": [
+   12,
+   15
+  ],
+  "gravity_px_per_s2": 394,
+  "spin_deg_per_s": [
+   600,
+   960
+  ],
+  "bounce": 0.32,
+  "lands_on": "ground_y +- 12 px, then lies flat; fade after 1.5 s"
+ }
+}
